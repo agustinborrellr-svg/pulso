@@ -451,3 +451,8 @@ Límite: el plan gratuito da unos 200 minutos de Mac al mes en repos privados. N
 - «Qué ha influido» (04) = puntos reales vs. la media de 30 noches con los pesos de `SleepCoach.performance`; «Cómo se formó» (05) solo si base + esfuerzo + deuda − siestas cuadra con la necesidad guardada. «Qué lo mueve» oculto en fases/reparador/latencia (no se calcula).
 - Rutas en `Routes+Sueno.swift`; estados de captura sin tocar el modelo: `.demo(.napMenu|.bandTest|.ringing|.noNight)` → `r.sueno.siestaMenu|pruebaPulsera|alarmaSonando|sinNoche`. Interruptores y días de alarma en violeta de Sueño.
 
+## Estado (2026-11-24, rediseño: Actividad)
+
+- Pestaña Actividad rehecha (studio `APP/C-actividad`): raíz `ActivityRootView` (App/Views/Actividad/; `LiveView` solo la envuelve) con esfuerzo + pasos/kcal/zonas, actividades del día, semana, Tu forma (carga | VO₂), plan, Respira, Recupera y Mídete; sin pulsera, aviso «Conectar» y Iniciar/Recupera/Mídete desactivados.
+- Entreno en vivo a pantalla completa (`LiveWorkoutView`, ruta `.entrenoVivo` cover; se abre solo al empezar desde la pestaña): FC + rampa Z1–Z5, gráfica con banda objetivo, plan de intervalos con línea de tiempo, menú propio de zona y confirmación al terminar (Guardar abre `HoyRoute.workout`). Respiración (detalle/ajuste/preparación/sesión/resumen), pruebas, plan semanal (estados Por detrás/Al límite/Al ritmo = niveles del plan, sin cambiar reglas) y fichas pasos/kcal/zonas/carga/VO₂ en DS.
+- Capturas: `r.actividad.<sinPulsera|entrenoVivo|entrenoIntervalos|entrenoZona|entrenoTerminar|respiraAjuste|respiraSesion478|respiraSesionAlerta|ortostaticoEnCurso|planVacio…>`; `ActShots.prepare` arranca el pulso de demostración, el entreno o el test solo en modo capturas.
