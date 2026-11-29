@@ -358,7 +358,7 @@ extension DayActivity {
     var route: Route {
         switch kind {
         case .sleep, .nap: return .sueno(.noche(day: nil))
-        case .workout(let w): return isBreathing ? .actividad(.respiraResumen) : .hoy(.workout(start: w.start))
+        case .workout(let w): return isBreathing ? .actividad(.respiraResumen(start: w.start)) : .hoy(.workout(start: w.start))
         }
     }
 }
