@@ -18,7 +18,7 @@ struct BedtimeView: View {
         let avail = UIScreen.main.bounds.width - 2 * DS.gutter - 28
         for key in quickHabits {
             let label = JournalCatalog.items.first { $0.key == key }?.label ?? key
-            let w = CGFloat(label.count) * 9 + 58
+            let w = CGFloat(label.count) * 7.4 + 46
             if width > 0 && width + w > avail { out.append([]); width = 0 }
             out[out.count - 1].append(key)
             width += w + 8
@@ -187,10 +187,10 @@ struct BedtimeView: View {
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: item?.icon ?? "circle").font(.system(size: 14))
-                Text(item?.label ?? key).dsFont(16, .semibold).lineLimit(1)
+                Text(item?.label ?? key).dsFont(15, .semibold).lineLimit(1)
             }
             .foregroundStyle(DS.t1)
-            .padding(.horizontal, 14)
+            .padding(.horizontal, 12)
             .frame(height: 42)
             .background(on ? DS.sueno.opacity(0.35) : DS.fill, in: Capsule())
         }
