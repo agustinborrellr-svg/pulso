@@ -219,10 +219,10 @@ struct SaludNotableChanges: View {
                 .dsFont(15).foregroundStyle(DS.t2).frame(maxWidth: .infinity, alignment: .leading).dsCard(padding: 16)
         } else {
             DSGroup {
-                ForEach(notable.prefix(5), id: \.0) { m, c in
-                    SaludTrendLink(metric: m) {
-                        DSRow(icon: m.icon, iconColor: SaludTrends.color(m), label: SaludTrends.shortTitle(m), chevron: true) {
-                            SaludChange(metric: m, now: c.recent, before: c.baseline, absolute: true)
+                ForEach(Array(notable.prefix(5)), id: \.0) { row in
+                    SaludTrendLink(metric: row.0) {
+                        DSRow(icon: row.0.icon, iconColor: SaludTrends.color(row.0), label: SaludTrends.shortTitle(row.0), chevron: true) {
+                            SaludChange(metric: row.0, now: row.1.recent, before: row.1.baseline, absolute: true)
                         }
                     }
                 }
