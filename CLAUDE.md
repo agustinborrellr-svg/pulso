@@ -445,3 +445,9 @@ Límite: el plan gratuito da unos 200 minutos de Mac al mes en repos privados. N
   `HoyEstresView`, `HoyTendenciasView`, `HoyEdadPulsoView` (sin márgenes), `HoyWorkoutView`, `HoyActividadesDiaView`, `HoyStartActivitySheet`; piezas en `HoyDetailKit`.
 - Hojas Agregar/Elegir actividad rehechas en `AddActivitySheet.swift`; calendario = `HomeDayPicker` (4 niveles); ruta `.calendario` vuelve a Hoy y lo abre.
 - Hoy enlaza todo por rutas (arcos, monitor, cabeceras, filas, batería → `.metric(.bateria)`). «Qué la mueve en ti» omitido en las constantes (solo existe en el explorador).
+## Estado (2026-11-24, rediseño: Sueño)
+
+- Pestaña Sueño (studio B-sueno 01–20) en `App/Views/Tabs/SleepTab.swift` + `App/Views/Sueno/` (`SuenoKit`: niveles 4 pasos de los factores, `SuenoSpec.make` = plantilla de métrica nocturna con tu normal/ayer/7 d·30 d·6 m, `SuenoHero`, `SuenoMetricScreen`; `SuenoMetrics` 03–09; `SuenoNaps` 10–11; `SuenoHistory` 19). `SleepDetailView` = «Anoche» (02); `SleepEditSheet`, `BedtimeView`, `AlarmsView` (+ editor, guía, `WakeCallTestCard`) rehechos solo en UI.
+- «Qué ha influido» (04) = puntos reales vs. la media de 30 noches con los pesos de `SleepCoach.performance`; «Cómo se formó» (05) solo si base + esfuerzo + deuda − siestas cuadra con la necesidad guardada. «Qué lo mueve» oculto en fases/reparador/latencia (no se calcula).
+- Rutas en `Routes+Sueno.swift`; estados de captura sin tocar el modelo: `.demo(.napMenu|.bandTest|.ringing|.noNight)` → `r.sueno.siestaMenu|pruebaPulsera|alarmaSonando|sinNoche`. Interruptores y días de alarma en violeta de Sueño.
+
