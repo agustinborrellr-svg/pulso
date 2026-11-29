@@ -56,7 +56,7 @@ struct SleepEditSheet: View {
                             DSDivider(inset: 14)
                             Toggle("Es una siesta", isOn: $isNap)
                                 .dsFont(17).foregroundStyle(DS.t1)
-                                .tint(DS.sueno)
+                                .toggleStyle(.switch).tint(DS.sueno)
                                 .padding(.horizontal, 14).frame(minHeight: 52)
                         }
                     }

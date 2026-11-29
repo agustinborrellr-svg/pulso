@@ -80,7 +80,7 @@ struct SuenoHistoryView: View {
                 }
             }
             .frame(height: 16)
-            .padding(.leading, 74).padding(.trailing, 116)
+            .padding(.leading, 74).padding(.trailing, 134)
             ForEach(nights, id: \.day) { d in
                 if d.day != nights.first?.day { DSDivider() }
                 Button {
@@ -100,7 +100,8 @@ struct SuenoHistoryView: View {
                                 Text("\(Int((p * 100).rounded()))").dsFont(14).foregroundStyle(DS.t2)
                             }
                         }
-                        .frame(width: 36, alignment: .trailing)
+                        .fixedSize()
+                        .frame(width: 44, alignment: .trailing)
                         DSChevron()
                     }
                     .frame(minHeight: span == 7 ? 50 : 40)

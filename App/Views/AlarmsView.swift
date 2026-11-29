@@ -129,13 +129,13 @@ struct AlarmsView: View {
             }
             HStack(spacing: 10) {
                 Button { if demo == nil { model.alarmSnooze() } } label: {
-                    Text("Posponer \(alarm?.snoozeMinutes ?? 9) min").frame(maxWidth: .infinity)
+                    Text("Posponer \(alarm?.snoozeMinutes ?? 9) min").minimumScaleFactor(0.8).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(DSButtonStyle(tint: DS.sueno, fullWidth: true))
                 Button { if demo == nil { model.alarmStop() } } label: {
-                    Text("Apagar").foregroundStyle(DSLevel.baja.ink).frame(maxWidth: .infinity)
+                    Text("Apagar").foregroundStyle(DSLevel.baja.ink)
                 }
-                .buttonStyle(DSButtonStyle(gray: true, fullWidth: true))
+                .buttonStyle(DSButtonStyle(gray: true))
             }
             Text("Doble toque en la pulsera para \(alarm?.doubleTap == .stop ? "apagar" : "posponer")")
                 .dsFont(14, .semibold).foregroundStyle(DS.t2).frame(maxWidth: .infinity)
@@ -191,7 +191,7 @@ struct AlarmRow: View {
             Spacer()
             Toggle("Activa", isOn: Binding(get: { alarm.enabled }, set: { model.toggleAlarm(id: alarm.id, on: $0) }))
                 .labelsHidden()
-                .tint(DS.sueno)
+                .toggleStyle(.switch).tint(DS.sueno)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
@@ -206,7 +206,7 @@ struct AlarmRow: View {
     }
 
     private var subtitle: String {
-        var parts = [alarm.label, alarm.hasDayTimes ? alarm.dayTimesText : (alarm.weekdays.isEmpty ? "una vez" : alarm.daysText)]
+        var parts = [alarm.label, alarm.weekdays.isEmpty ? "una vez" : alarm.daysText + (alarm.hasDayTimes ? ", hora distinta cada día" : "")]
         switch alarm.mode {
         case .fixed: break
         case .smart: parts.append("inteligente \(alarm.windowMinutes) min")
@@ -434,7 +434,7 @@ struct AlarmEditor: View {
 
     private func toggleRow(_ label: String, _ on: Binding<Bool>) -> some View {
         Toggle(isOn: on) { Text(label).dsFont(16).foregroundStyle(DS.t1) }
-            .tint(DS.sueno)
+            .toggleStyle(.switch).tint(DS.sueno)
             .padding(.horizontal, 14).frame(minHeight: 50)
             .dsRowInset(14)
     }

@@ -87,7 +87,7 @@ struct SuenoScoreDetail: View {
     var body: some View {
         let spec = SuenoSpec.make(model: model, pairs: SuenoSpec.pairs(model) { $0.sleepPerformance.map { $0 * 100 } },
                                   title: "Calificación", format: intText, unit: "/100", statUnit: "",
-                                  level: { DSLevel(score: $0) }, yDomain: 0...100,
+                                  level: { DSLevel(score: $0) }, bounds: 0...100,
                                   whatIs: "Resume tres cosas de la noche: cuánto dormiste frente a lo que necesitabas, lo parecido que fue tu horario a los días anteriores y lo poco que estuviste despierto.")
         SuenoMetricScreen(spec: spec) {
             EmptyView()
@@ -189,8 +189,8 @@ struct SuenoNeedDetail: View {
     @State private var debtSel: Date?
 
     var body: some View {
-        var spec = SuenoSpec.make(model: model, pairs: SuenoSpec.pairs(model) { $0.sleepNeedMinutes }, title: "Necesidad y deuda",
-                                  subtitle: "Anoche", format: { DSFmt.duration($0) }, higherIsBetter: nil,
+        var spec = SuenoSpec.make(model: model, pairs: SuenoSpec.pairs(model) { $0.sleepNeedMinutes }, title: "Necesidad",
+                                  subtitle: "Y deuda · anoche", format: { DSFmt.duration($0) }, higherIsBetter: nil,
                                   whatIs: "Lo que tu cuerpo pide dormir: tu base, más lo que añade el esfuerzo del día y la deuda que arrastras. Las siestas la reducen.")
         let d = model.selected
         var suffix: String?
@@ -242,17 +242,18 @@ struct SuenoNeedDetail: View {
             DSSectionHeader("Cómo se formó")
             VStack(alignment: .leading, spacing: 0) {
                 GeometryReader { g in
-                    let total = max(base + strain + debt, 1)
-                    let w = { (m: Double) in max(0, g.size.width * CGFloat(m / total) - 3) }
+                    let from = (base * 0.75 / 60).rounded(.down) * 60
+                    let total = max(base + strain + debt - from, 1)
+                    let w = { (m: Double) in max(6, g.size.width * CGFloat(m / total) - 3) }
                     HStack(spacing: 3) {
-                        Capsule().fill(DS.fill2).frame(width: w(base))
+                        Capsule().fill(DS.fill2).frame(width: w(base - from))
                         if strain >= 1 { Capsule().fill(DS.act).frame(width: w(strain)) }
                         if debt >= 1 { Capsule().fill(DS.sueno).frame(width: w(debt)) }
                     }
                 }
                 .frame(height: 8)
                 HStack {
-                    Text("desde \(DSFmt.duration(base))")
+                    Text("desde \(DSFmt.duration((base * 0.75 / 60).rounded(.down) * 60))")
                     Spacer()
                     Text("necesitabas")
                 }
@@ -357,7 +358,7 @@ struct SuenoRegularityDetail: View {
 
     var body: some View {
         let spec = SuenoSpec.make(model: model, pairs: SuenoSpec.pairs(model) { $0.sleepConsistency }, title: "Regularidad",
-                                  format: intText, unit: "%", level: SuenoLevel.regularity,
+                                  format: intText, unit: "%", level: SuenoLevel.regularity, bounds: 0...100,
                                   whatIs: "Lo parecido que es tu horario de sueño al de los días anteriores: si te duermes y te levantas a la misma hora, sube.")
         SuenoMetricScreen(spec: spec, chart: false) {
             EmptyView()
@@ -457,7 +458,7 @@ struct SuenoEfficiencyDetail: View {
 
     var body: some View {
         let spec = SuenoSpec.make(model: model, pairs: SuenoSpec.pairs(model) { $0.sleepEfficiency.map { $0 * 100 } }, title: "Eficiencia",
-                                  subtitle: "Estimada · anoche", format: intText, unit: "%", level: SuenoLevel.efficiency,
+                                  subtitle: "Estimada · anoche", format: intText, unit: "%", level: SuenoLevel.efficiency, bounds: 0...100,
                                   whatIs: "Tiempo dormido dentro del bloque detectado. La pulsera no sabe cuándo te metes en la cama: el bloque empieza cuando te quedas quieto y tu pulso baja, así que el rato leyendo o con el móvil no cuenta.")
         SuenoMetricScreen(spec: spec) {
             if let d = model.selected, let s = model.sleep(for: d) {

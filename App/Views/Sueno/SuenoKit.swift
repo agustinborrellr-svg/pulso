@@ -79,7 +79,8 @@ enum SuenoSpec {
     static func make(model: AppModel, pairs: NightPairs, title: String, subtitle: String? = nil, back: String? = "Sueño",
                      format: @escaping (Double) -> String, unit: String = "", statUnit: String? = nil,
                      higherIsBetter: Bool? = true, level: ((Double) -> DSLevel)? = nil, initial: DSPeriod = .month,
-                     periods: [DSPeriod] = DSPeriod.standard, yDomain: ClosedRange<Double>? = nil, whatIs: String?) -> DSMetricSpec {
+                     periods: [DSPeriod] = DSPeriod.standard, yDomain: ClosedRange<Double>? = nil, bounds: ClosedRange<Double>? = nil,
+                     whatIs: String?) -> DSMetricSpec {
         let key = model.selectedDay
         let current = pairs.last { $0.day <= key }
         var spec = DSMetricSpec(title: title, value: current.map { format($0.v) } ?? "–", unit: current == nil ? "" : unit)
@@ -104,7 +105,9 @@ enum SuenoSpec {
             let mean = base.reduce(0, +) / Double(base.count)
             sd = sqrt(base.map { ($0 - mean) * ($0 - mean) }.reduce(0, +) / Double(base.count - 1))
             let half = max(sd, abs(mean) * 0.01, 0.01)
-            spec.normal = (mean - half)...(mean + half)
+            var lo = mean - half, hi = mean + half
+            if let b = bounds { lo = max(lo, b.lowerBound); hi = min(hi, b.upperBound) }
+            spec.normal = lo...max(hi, lo + 0.01)
             spec.mean = mean
             sd = half
         }
@@ -176,11 +179,14 @@ struct SuenoHero: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            let split = spec.unit.isEmpty && spec.value.hasSuffix(" min")
+            let value = split ? String(spec.value.dropLast(4)) : spec.value
+            let unit = split ? "min" : spec.unit
             HStack(alignment: .firstTextBaseline, spacing: 5) {
-                Text(spec.value).dsFont(56, .semibold, relativeTo: .largeTitle, maxScale: 1.15)
+                Text(value).dsFont(56, .semibold, relativeTo: .largeTitle, maxScale: 1.15)
                     .foregroundStyle(DS.t1).lineLimit(1).minimumScaleFactor(0.5)
-                if !spec.unit.isEmpty {
-                    Text(spec.unit).dsFont(20, .medium).foregroundStyle(DS.t2).lineLimit(1)
+                if !unit.isEmpty {
+                    Text(unit).dsFont(20, .medium).foregroundStyle(DS.t2).lineLimit(1)
                 }
             }
             HStack(spacing: 6) {
@@ -455,7 +461,7 @@ struct SuenoNightBars: View {
 
     var body: some View {
         let vals = bars.compactMap(\.minutes) + bars.compactMap(\.mark) + [normal?.lowerBound, normal?.upperBound].compactMap { $0 }
-        let lo = max(0, ((vals.min() ?? 360) - 90) / 60).rounded(.down) * 60
+        let lo = max(0, ((vals.min() ?? 360) - 45) / 60).rounded(.down) * 60
         let hi = (((vals.max() ?? 480) + 30) / 60).rounded(.up) * 60
         Chart {
             if let n = normal {
@@ -602,7 +608,7 @@ struct SuenoNapRow: View {
                             .background(DS.fill, in: RoundedRectangle(cornerRadius: 5))
                     }
                 }
-                Text(nap.isNap ? "baja tu necesidad de esta noche" : "cuenta en tus horas")
+                Text(nap.isNap ? "baja tu necesidad" : "cuenta en tus horas")
                     .dsFont(13).foregroundStyle(DS.t2).lineLimit(1)
             }
             Spacer(minLength: 6)

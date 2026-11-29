@@ -437,3 +437,10 @@ Límite: el plan gratuito da unos 200 minutos de Mac al mes en repos privados. N
 - **Capturas**: `-PulsoScreen tab.<hoy|sueno|actividad|salud|tu>` abre una pestaña; `r.<área>.<nombre>` (p. ej. `r.hoy.monitor`, `r.metric.hrv`) abre la
   ruta en su pestaña, con la barra y la píldora atrás. CI: `gh workflow run ios.yml --ref <rama> -f pantallas="tab.sueno r.sueno.alarmas"` o
   `-f paginas="r.metric.hrv"`. Los nombres antiguos de `ShotScreen` siguen valiendo.
+
+## Estado (2026-11-24, rediseño: Sueño)
+
+- Pestaña Sueño (studio B-sueno 01–20) en `App/Views/Tabs/SleepTab.swift` + `App/Views/Sueno/` (`SuenoKit`: niveles 4 pasos de los factores, `SuenoSpec.make` = plantilla de métrica nocturna con tu normal/ayer/7 d·30 d·6 m, `SuenoHero`, `SuenoMetricScreen`; `SuenoMetrics` 03–09; `SuenoNaps` 10–11; `SuenoHistory` 19). `SleepDetailView` = «Anoche» (02); `SleepEditSheet`, `BedtimeView`, `AlarmsView` (+ editor, guía, `WakeCallTestCard`) rehechos solo en UI.
+- «Qué ha influido» (04) = puntos reales vs. la media de 30 noches con los pesos de `SleepCoach.performance`; «Cómo se formó» (05) solo si base + esfuerzo + deuda − siestas cuadra con la necesidad guardada. «Qué lo mueve» oculto en fases/reparador/latencia (no se calcula).
+- Rutas en `Routes+Sueno.swift`; estados de captura sin tocar el modelo: `.demo(.napMenu|.bandTest|.ringing|.noNight)` → `r.sueno.siestaMenu|pruebaPulsera|alarmaSonando|sinNoche`. Interruptores y días de alarma en violeta de Sueño.
+

@@ -116,7 +116,8 @@ struct SleepDetailView: View {
                 }
             }
             if detailed && s.trend.contains(where: { $0.hr != nil }) {
-                NightHRChart(session: s, highlight: stage, selected: $scrub).frame(height: 170)
+                NightHRChart(session: s, highlight: stage, selected: $scrub).frame(height: 160)
+                NightAxis(start: s.start, end: s.end).padding(.trailing, 30)
             }
             ForEach(items, id: \.0) { item in
                 DSDivider()
@@ -264,7 +265,7 @@ struct NightHRChart: View {
         Chart {
             ForEach(segs) { seg in
                 RectangleMark(xStart: .value("a", seg.start), xEnd: .value("b", seg.end))
-                    .foregroundStyle(shade.opacity(0.28))
+                    .foregroundStyle(shade.opacity(0.2))
             }
             ForEach(pts, id: \.0) { p in
                 LineMark(x: .value("Hora", p.0), y: .value("FC", p.1))
@@ -288,13 +289,7 @@ struct NightHRChart: View {
                 AxisValueLabel { Text("\(v.as(Int.self) ?? 0)").dsFont(11, .medium).foregroundStyle(DS.t3) }
             }
         }
-        .chartXAxis {
-            AxisMarks(values: [Date(timeIntervalSince1970: TimeInterval(session.start)), Date(timeIntervalSince1970: TimeInterval(session.end))]) { v in
-                AxisValueLabel {
-                    Text(SFmt.clock(Int(v.as(Date.self)?.timeIntervalSince1970 ?? 0))).dsFont(12, .bold).foregroundStyle(DS.t1)
-                }
-            }
-        }
+        .chartXAxis(.hidden)
         .accessibilityLabel("Pulso durante la noche")
     }
 }

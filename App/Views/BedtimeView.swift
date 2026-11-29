@@ -11,6 +11,21 @@ struct BedtimeView: View {
 
     private static let quickHabits = ["alcohol", "late_caffeine", "late_meal", "screens_bed", "high_stress", "meditation", "reading", "magnesium"]
 
+    /// The chips in rows that fit the card (estimated from the label length: ~9 pt a letter + icon and padding).
+    private static var rows: [[String]] {
+        var out: [[String]] = [[]]
+        var width: CGFloat = 0
+        let avail = UIScreen.main.bounds.width - 2 * DS.gutter - 28
+        for key in quickHabits {
+            let label = JournalCatalog.items.first { $0.key == key }?.label ?? key
+            let w = CGFloat(label.count) * 9 + 58
+            if width > 0 && width + w > avail { out.append([]); width = 0 }
+            out[out.count - 1].append(key)
+            width += w + 8
+        }
+        return out
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -26,8 +41,12 @@ struct BedtimeView: View {
                     .padding(.bottom, 6)
                     planCard
                     DSSectionHeader("¿Qué ha habido hoy?")
-                    SuenoFlow(spacing: 8) {
-                        ForEach(Self.quickHabits, id: \.self) { key in chip(key) }
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(Self.rows.indices, id: \.self) { r in
+                            HStack(spacing: 8) {
+                                ForEach(Self.rows[r], id: \.self) { key in chip(key) }
+                            }
+                        }
                     }
                     .dsCard(padding: 14)
                     Button {
