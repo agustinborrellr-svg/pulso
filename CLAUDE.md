@@ -456,3 +456,11 @@ Límite: el plan gratuito da unos 200 minutos de Mac al mes en repos privados. N
 - Pestaña Actividad rehecha (studio `APP/C-actividad`): raíz `ActivityRootView` (App/Views/Actividad/; `LiveView` solo la envuelve) con esfuerzo + pasos/kcal/zonas, actividades del día, semana, Tu forma (carga | VO₂), plan, Respira, Recupera y Mídete; sin pulsera, aviso «Conectar» y Iniciar/Recupera/Mídete desactivados.
 - Entreno en vivo a pantalla completa (`LiveWorkoutView`, ruta `.entrenoVivo` cover; se abre solo al empezar desde la pestaña): FC + rampa Z1–Z5, gráfica con banda objetivo, plan de intervalos con línea de tiempo, menú propio de zona y confirmación al terminar (Guardar abre `HoyRoute.workout`). Respiración (detalle/ajuste/preparación/sesión/resumen), pruebas, plan semanal (estados Por detrás/Al límite/Al ritmo = niveles del plan, sin cambiar reglas) y fichas pasos/kcal/zonas/carga/VO₂ en DS.
 - Capturas: `r.actividad.<sinPulsera|entrenoVivo|entrenoIntervalos|entrenoZona|entrenoTerminar|respiraAjuste|respiraSesion478|respiraSesionAlerta|ortostaticoEnCurso|planVacio…>`; `ActShots.prepare` arranca el pulso de demostración, el entreno o el test solo en modo capturas.
+## Estado (2026-11-24, rediseño: Salud)
+
+- Raíz `HealthView` (D-salud 01) y Análisis = `TrendsView` (segmentado Inteligencia · Tendencias; `IntelligenceContent`, `TrendsContent`).
+  Pantallas reescritas con el DS sin tocar fórmulas: `IntelTodayView`, `WhatIfView`, `BehaviorsView`, `IntelSectionView`, `IntelMoreView`,
+  `MetricDetailView` (plantilla de las 20 métricas), explorador, informe mensual, ECG (lista/grabando/registro), tensión (+ hoja y vacío), ciclo, laboratorio.
+- Nuevos en `App/Views/Salud/`: `SaludKit` (franja con punto, tarjeta de métrica, por desbloquear…) y `SaludAge` (ritmo 22 y hábito 23 sobre
+  `DSMetricDetail`, historial = Edad Pulso recalculada los 26 últimos lunes; informe de salud 17 con las páginas reales en miniatura).
+- Capturas de estados vacíos: `r.salud.tensionVacia`, `r.salud.analisisAprendiendo`. El menú «Más métricas» (13) es un `Menu` del sistema (sin captura).

@@ -22,31 +22,54 @@ struct DSNavBar<Trailing: View>: View {
         self.trailing = trailing()
     }
 
+    @State private var sides: [Int: CGFloat] = [:]
+    @State private var titleWidth: CGFloat = 0
+
     var body: some View {
-        ZStack {
-            VStack(spacing: 1) {
-                Text(title).dsFont(17, .semibold, relativeTo: .headline).foregroundStyle(DS.t1)
-                    .lineLimit(1).minimumScaleFactor(0.75)
-                    .accessibilityAddTraits(.isHeader)
-                if let subtitle, !subtitle.isEmpty {
-                    Text(subtitle).dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t2)
-                        .lineLimit(1).minimumScaleFactor(0.8)
+        // Centred title when it fits between the two sides; otherwise it starts right after the back pill (long titles
+        // used to slide under it).
+        GeometryReader { g in
+            let side = max(sides[0] ?? 0, sides[1] ?? 0)
+            let centred = g.size.width - 2 * (side + 10)
+            let fits = titleWidth <= centred
+            ZStack(alignment: .leading) {
+                titleBlock
+                    .frame(width: fits ? g.size.width : max(0, g.size.width - (sides[0] ?? 0) - (sides[1] ?? 0) - 20),
+                           alignment: fits ? .center : .leading)
+                    .offset(x: fits ? 0 : (sides[0] ?? 0) + 10)
+                HStack {
+                    if onBack != nil || isPresented {
+                        Button { if let onBack { onBack() } else { dismiss() } } label: { backLabel }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(back.map { "Volver a \($0)" } ?? "Atrás")
+                            .background(GeometryReader { Color.clear.preference(key: DSNavSideKey.self, value: [0: $0.size.width]) })
+                    }
+                    Spacer(minLength: 0)
+                    trailing
+                        .background(GeometryReader { Color.clear.preference(key: DSNavSideKey.self, value: [1: $0.size.width]) })
                 }
             }
-            .frame(maxWidth: 210)
-            HStack {
-                if onBack != nil || isPresented {
-                    Button { if let onBack { onBack() } else { dismiss() } } label: { backLabel }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(back.map { "Volver a \($0)" } ?? "Atrás")
-                }
-                Spacer(minLength: 0)
-                trailing
-            }
+            .frame(height: g.size.height)
         }
+        .background(titleBlock.fixedSize().hidden()
+            .background(GeometryReader { Color.clear.preference(key: DSNavTitleKey.self, value: $0.size.width) }))
+        .onPreferenceChange(DSNavSideKey.self) { sides = $0 }
+        .onPreferenceChange(DSNavTitleKey.self) { titleWidth = $0 }
         .frame(height: 52)
         .padding(.top, 4)
         .padding(.horizontal, DS.gutter)
+    }
+
+    private var titleBlock: some View {
+        VStack(spacing: 1) {
+            Text(title).dsFont(17, .semibold, relativeTo: .headline).foregroundStyle(DS.t1)
+                .lineLimit(1).minimumScaleFactor(0.75)
+                .accessibilityAddTraits(.isHeader)
+            if let subtitle, !subtitle.isEmpty {
+                Text(subtitle).dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t2)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+            }
+        }
     }
 
     @ViewBuilder
@@ -162,4 +185,14 @@ extension DSTabScreen where Header == DSLargeTitle {
         self.header = DSLargeTitle(title)
         self.content = content()
     }
+}
+
+private struct DSNavSideKey: PreferenceKey {
+    static var defaultValue: [Int: CGFloat] = [:]
+    static func reduce(value: inout [Int: CGFloat], nextValue: () -> [Int: CGFloat]) { value.merge(nextValue()) { $1 } }
+}
+
+private struct DSNavTitleKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }

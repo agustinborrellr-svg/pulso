@@ -4,82 +4,124 @@ import PulsoStore
 import PulsoAnalytics
 import PulsoIntelligence
 
-// MARK: - «Inteligencia»: last night, tomorrow, what moves you, your patterns
+// MARK: - «Inteligencia» (studio D-salud 02, 24)
 
-/// The analysis as four plain blocks, each a chart and a sentence: last night against your normal, tomorrow and what
-/// changes it, what your own data says moves your recovery, and your patterns. The technical metrics sit behind
-/// «Todas las métricas».
+/// Análisis › Inteligencia: last night against your normal, tomorrow, discoveries, your patterns and the tools. While
+/// there is too little data, the «aprendiendo» state (24) with what unlocks next.
 struct IntelligenceContent: View {
     @EnvironmentObject var model: AppModel
     @State private var behaviors: Behaviors.Report?
+    /// Screenshot of the empty state (24) whatever the data.
+    var forceLearning = false
 
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(alignment: .leading, spacing: DS.stack) {
             if let r = model.intelligence {
-                IntelNightCard(report: r)
-                IntelTomorrowCard(report: r)
-                IntelDiscoveries(report: behaviors)
-                SectionHeading(text: "Tus patrones")
-                IntelLoadPatternCard(report: r)
-                IntelSchedulePatternCard()
-                IntelWeekdayPatternCard()
-                IntelToolsRow(report: r)
-                Text("Solo con tus datos y comparado solo contigo. Asociaciones, no causas; no es un diagnóstico.")
-                    .font(.caption2).foregroundStyle(Theme.tertiary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            } else {
-                PCard {
-                    HStack {
-                        PulseLoader(phase: .running(progress: nil), style: .compact)
-                        Text("Calculando tu análisis…").foregroundStyle(Theme.secondary)
-                    }
+                if forceLearning || (r.deviation.isEmpty && r.outlook == nil) {
+                    IntelLearning(report: r)
+                } else {
+                    IntelNightCard(report: r)
+                    IntelTomorrowCard(report: r)
+                    IntelDiscoveries(report: behaviors)
+                    IntelLoadPatternCard(report: r)
+                    IntelSchedulePatternCard()
+                    IntelWeekdayPatternCard()
+                    IntelToolsRow(report: r)
+                    SaludFootnote("Solo con tus datos y comparado solo contigo. Asociaciones, no causas; no es un diagnóstico.")
                 }
+            } else {
+                DSEmptyState(icon: "sparkles", title: "Calculando tu análisis", message: "Aparece en unos segundos.")
             }
         }
         .task(id: model.intelligence?.generated) { behaviors = model.behaviorReport() }
     }
 }
 
+/// 24: the first days, before any analysis is ready.
+struct IntelLearning: View {
+    @EnvironmentObject var model: AppModel
+    let report: IntelligenceReport
+
+    var body: some View {
+        let nights = model.days.filter { $0.sleepMinutes != nil }.count
+        let locked = report.sections.flatMap(\.metrics).filter(\.isLocked).sorted { progress($0) > progress($1) }
+        VStack(spacing: 8) {
+            Image(systemName: "chart.line.uptrend.xyaxis").font(.system(size: 26, weight: .light)).foregroundStyle(DS.t3)
+            Text("Aún aprendiendo tu patrón").dsFont(20, .semibold).foregroundStyle(DS.t1)
+            Text("Con unas noches más, Pulso sabrá qué es normal para ti. Llevas \(nights) \(nights == 1 ? "noche" : "noches") con la pulsera.")
+                .dsFont(16).foregroundStyle(DS.t1).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 22).padding(.horizontal, 16)
+        .background(DS.card, in: RoundedRectangle(cornerRadius: DS.radius, style: .continuous))
+        if !locked.isEmpty {
+            DSSectionHeader("Lo próximo que se activa")
+            SaludLockedCard(metrics: Array(locked.prefix(4)), title: "Noches o días que llevas")
+        }
+        SaludFootnote("Nada se inventa: cada análisis aparece cuando hay datos para que sea fiable.")
+    }
+
+    private func progress(_ m: MetricResult) -> Double {
+        m.unlock.map { Double($0.have) / Double(max($0.need, 1)) } ?? 0
+    }
+}
+
+enum SaludIntel {
+    static func coherenceInk(_ c: Double) -> Color { c >= 50 ? DSLevel.buena.ink : (c >= 10 ? DSLevel.justa.ink : DSLevel.baja.ink) }
+    static func coherenceMark(_ c: Double) -> Color { c >= 50 ? DSLevel.buena.mark : (c >= 10 ? DSLevel.justa.mark : DSLevel.baja.mark) }
+    static func coherenceWord(_ c: Double) -> String { c >= 50 ? "Noche típica" : (c >= 10 ? "Algo inusual" : "Muy inusual") }
+
+    static func route(section: String) -> Route? {
+        switch section {
+        case "Respuesta a la carga": return .salud(.respuestaCarga)
+        case "Sueño y ritmo": return .salud(.suenoRitmo)
+        case "Hábitos y predicción": return .salud(.habitosPrediccion)
+        case "Hoy": return .salud(.tuEstado)
+        default: return nil
+        }
+    }
+}
+
 // MARK: Last night
 
-/// How usual last night was for you, the signal that stands out, and each signal against its normal band.
 struct IntelNightCard: View {
     let report: IntelligenceReport
 
     var body: some View {
         let night = report.lastNight
         let point = night?.point ?? report.deviation.last
-        // Only "anoche" when it is: otherwise the latest night with every signal, and why last night isn't it.
         let isLastNight = night?.point != nil
-        NavigationLink { IntelTodayView() } label: {
-            PCard {
-                CardHeader(title: isLastNight || point == nil ? "Anoche frente a tu normal" : "Tu última noche completa",
-                           subtitle: point.map { "Noche del \(Deviation.shortDate($0.day)), comparada con tus \($0.baselineNights) noches anteriores" },
-                           chevron: true)
-                if !isLastNight, point != nil, let night {
-                    Text(night.hasNight && !night.missing.isEmpty
-                         ? "A la de anoche le falta: \(night.missing.map(Self.lowerFirst).joined(separator: ", "))."
-                         : "De anoche aún no hay datos de la pulsera.")
-                        .font(.caption).foregroundStyle(Theme.secondary)
-                }
+        NavigationLink(value: Route.salud(.tuEstado)) {
+            DSSectionHeader(isLastNight || point == nil ? "Anoche frente a tu normal" : "Tu última noche completa", chevron: true)
+        }
+        .buttonStyle(.plain)
+        NavigationLink(value: Route.salud(.tuEstado)) {
+            VStack(alignment: .leading, spacing: 14) {
                 if let p = point {
-                    Text(Self.verdict(p.coherence))
-                        .scaledFont(26, weight: .bold, design: .rounded, relativeTo: .title1)
-                        .foregroundStyle(CoherenceCard.color(p.coherence))
-                    Text(Self.standout(p)).font(.subheadline).foregroundStyle(.white)
-                        .fixedSize(horizontal: false, vertical: true)
-                    VStack(spacing: 14) {
-                        ForEach(p.signals, id: \.key) { IntelSignalRow(signal: $0) }
+                    VStack(alignment: .leading, spacing: 6) {
+                        SaludDotWord(text: Self.verdict(p.coherence) + (isLastNight ? " para ti" : ""), color: SaludIntel.coherenceInk(p.coherence), size: 14)
+                        Text(Self.standout(p)).dsFont(16).foregroundStyle(DS.t1).fixedSize(horizontal: false, vertical: true)
+                            .multilineTextAlignment(.leading)
+                        if !isLastNight, let night {
+                            Text(night.hasNight && !night.missing.isEmpty
+                                 ? "A la de anoche le falta: \(night.missing.map(Self.lowerFirst).joined(separator: ", "))."
+                                 : "De anoche aún no hay datos de la pulsera.")
+                                .dsFont(13).foregroundStyle(DS.t3)
+                        }
                     }
-                    .padding(.top, 4)
-                    Text("Franja gris: tu normal (8 de cada 10 noches). Punto: anoche.")
-                        .font(.caption2).foregroundStyle(Theme.tertiary)
+                    ForEach(p.signals, id: \.key) { SaludSignalRow(signal: $0) }
+                    HStack(spacing: 14) {
+                        SaludLegend(mark: .box(DS.fill2), text: "Tu normal · 8 de cada 10 noches")
+                        SaludLegend(mark: .dot(DS.t1), text: "Anoche")
+                    }
                 } else {
-                    Text("Aún aprendiendo tu patrón").scaledFont(24, weight: .bold, design: .rounded, relativeTo: .title1).foregroundStyle(.white)
+                    Text("Aún aprendiendo tu patrón").dsFont(18, .semibold).foregroundStyle(DS.t1)
                     Text(report.metric("coherence")?.summary ?? "Con unas noches más Pulso sabrá qué es normal para ti.")
-                        .font(.subheadline).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
+                        .dsFont(14).foregroundStyle(DS.t2).fixedSize(horizontal: false, vertical: true)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .dsCard(padding: 16)
         }
         .buttonStyle(.plain)
     }
@@ -92,53 +134,20 @@ struct IntelNightCard: View {
     }
 
     static func verdict(_ coherence: Double) -> String {
-        coherence >= 50 ? "Noche normal para ti" : (coherence >= 10 ? "Noche algo inusual" : "Noche muy inusual")
+        coherence >= 50 ? "Noche normal" : (coherence >= 10 ? "Noche algo inusual" : "Noche muy inusual")
     }
 
-    /// The signal furthest from your usual, in words.
     static func standout(_ p: Deviation.Point) -> String {
         guard let s = p.signals.filter({ abs($0.z) >= 1 }).max(by: { abs($0.z) < abs($1.z) }) else {
             return "Todas tus señales de anoche estaban dentro de lo habitual."
         }
         let dir = s.z > 0 ? "más alta" : "más baja"
-        return "Lo que más se sale: \(lowerFirst(s.label)) \(dir) de lo habitual" + (s.adverse ? "." : ", y eso es buena señal.")
-    }
-}
-
-/// One signal: last night's value, your normal, and where it falls against the band your nights usually land in.
-struct IntelSignalRow: View {
-    let signal: Deviation.Contributor
-
-    var body: some View {
-        // Coloured when the dot falls outside the grey band, so the colour and the drawing always agree.
-        let off = !signal.band.contains(signal.z)
-        let color = !off ? Color.white : (signal.adverse ? Theme.worse : Theme.better)
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(signal.label).font(.subheadline).foregroundStyle(.white)
-                Spacer()
-                Text(SignalBar.format(signal.key, signal.value)).font(.subheadline.bold().monospacedDigit()).foregroundStyle(color)
-                Text("normal \(SignalBar.format(signal.key, signal.usual))").font(.caption.monospacedDigit()).foregroundStyle(Theme.secondary)
-            }
-            GeometryReader { g in
-                let w = g.size.width
-                let x = { (z: Double) in CGFloat((min(max(z, -3), 3) + 3) / 6) * w }
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Color.white.opacity(0.06)).frame(height: 6)
-                    Capsule().fill(Color.white.opacity(0.22))
-                        .frame(width: max(4, x(signal.band.upperBound) - x(signal.band.lowerBound)), height: 6)
-                        .offset(x: x(signal.band.lowerBound))
-                    Circle().fill(color).frame(width: 10, height: 10).offset(x: x(signal.z) - 5)
-                }
-            }
-            .frame(height: 10)
-        }
+        return "Lo que más se sale: tu \(lowerFirst(s.label)), \(dir) de lo habitual." + (s.adverse ? "" : " Buena señal.")
     }
 }
 
 // MARK: Tomorrow
 
-/// Tomorrow's forecast with its range, and the things you can still do tonight that the model says move it.
 struct IntelTomorrowCard: View {
     let report: IntelligenceReport
 
@@ -152,45 +161,50 @@ struct IntelTomorrowCard: View {
         if let o = report.outlook {
             let f = o.model.forecast(o.todayInputs)
             let levers = Self.levers(o)
-            NavigationLink { WhatIfView() } label: {
-                PCard {
-                    CardHeader(title: "Mañana", subtitle: "Recuperación prevista si duermes tus \(Fmt.hm(o.usualSleepHours * 60)) habituales", chevron: true)
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text("\(Int(f.value.rounded())) %").scaledFont(32, weight: .bold, design: .rounded, relativeTo: .title1).monospacedDigit()
-                            .foregroundStyle(Theme.recoveryColor(f.value))
-                        Text("entre \(Int(f.interval.lowerBound)) y \(Int(f.interval.upperBound)) %").font(.caption).foregroundStyle(Theme.secondary)
+            NavigationLink(value: Route.salud(.simulador)) { DSSectionHeader("Mañana", chevron: true) }.buttonStyle(.plain)
+            NavigationLink(value: Route.salud(.simulador)) {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(alignment: .top) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                Text("\(Int(f.value.rounded()))").dsFont(32, .semibold).foregroundStyle(DS.t1)
+                                Text("Recarga").dsFont(15).foregroundStyle(DS.t2)
+                            }
+                            DSLevelWord(level: DSLevel(score: f.value), size: 14)
+                        }
                         Spacer()
+                        Text("si duermes tus\n\(DSFmt.duration(o.usualSleepHours * 60)) habituales").dsFont(12.5).foregroundStyle(DS.t3)
+                            .multilineTextAlignment(.trailing)
                     }
-                    IntervalBar(value: f.value, interval: f.interval)
-                    Caps("Qué la cambia esta noche", size: 10, color: Theme.secondary, weight: .semibold).padding(.top, 6)
+                    SaludIntervalBar(value: f.value, interval: f.interval)
+                    DSDivider()
+                    Text("Qué la cambia esta noche").dsFont(13, .semibold).foregroundStyle(DS.t2)
                     if levers.isEmpty {
                         Text("Ninguno de los cambios que puedes hacer esta noche mueve la previsión más de un punto.")
-                            .font(.caption).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
+                            .dsFont(14).foregroundStyle(DS.t2).fixedSize(horizontal: false, vertical: true)
                     } else {
                         ForEach(levers, id: \.title) { l in
                             HStack(spacing: 10) {
-                                Image(systemName: l.icon).font(.subheadline).foregroundStyle(Theme.secondary).frame(width: 22)
-                                Text(l.title).font(.subheadline).foregroundStyle(.white)
+                                Image(systemName: l.icon).font(.system(size: 14)).foregroundStyle(l.icon == "moon.fill" ? DS.sueno : DS.t2).frame(width: 22)
+                                Text(l.title).dsFont(15).foregroundStyle(DS.t1)
                                 Spacer()
-                                Text(String(format: "%+d", l.points)).font(.subheadline.bold().monospacedDigit())
-                                    .foregroundStyle(l.points > 0 ? Theme.better : Theme.worse)
+                                Text(String(format: "%+d", l.points).replacingOccurrences(of: "-", with: "−")).dsFont(15, .semibold)
+                                    .foregroundStyle(l.points > 0 ? DSLevel.buena.ink : DSLevel.baja.ink)
                             }
                         }
                     }
-                    Text(Self.honesty(o)).font(.caption2).foregroundStyle(Theme.tertiary).fixedSize(horizontal: false, vertical: true)
+                    Text(Self.honesty(o)).dsFont(12.5).foregroundStyle(DS.t3).fixedSize(horizontal: false, vertical: true)
+                        .multilineTextAlignment(.leading)
                 }
+                .dsCard(padding: 16)
             }
             .buttonStyle(.plain)
         } else if let m = report.metric("forecast") {
-            PCard {
-                CardHeader(title: "Mañana", subtitle: "Recuperación prevista")
-                Text(m.summary).font(.subheadline).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
-            }
+            DSSectionHeader("Mañana")
+            Text(m.summary).dsFont(14).foregroundStyle(DS.t2).frame(maxWidth: .infinity, alignment: .leading).dsCard(padding: 16)
         }
     }
 
-    /// What the model says one more hour of sleep, or each habit it has learnt, does to tomorrow (in points). Only
-    /// what you can still change tonight: a habit already logged today has happened.
     static func levers(_ o: RecoveryModel.Outlook) -> [Lever] {
         let x = o.todayInputs
         let base = o.model.forecast(x).value
@@ -201,8 +215,8 @@ struct IntelTomorrowCard: View {
         var out: [Lever] = []
         let more = o.usualSleepHours + 1
         let sleep = Int((run(more, on) - base).rounded())
-        if sleep >= 1 { out.append(Lever(icon: "bed.double", title: "Dormir 1 h más (\(Fmt.hm(more * 60)))", points: sleep)) }
-        let habits = [("Si tomas alcohol", "wineglass"), ("Si tomas cafeína por la tarde", "cup.and.saucer"), ("Si cenas tarde", "fork.knife")]
+        if sleep >= 1 { out.append(Lever(icon: "moon.fill", title: "Dormir 1 h más (\(DSFmt.duration(more * 60)))", points: sleep)) }
+        let habits = [("Si tomas alcohol", "drop"), ("Si tomas cafeína por la tarde", "cup.and.saucer"), ("Si cenas tarde", "calendar")]
         for i in 0..<3 where o.model.usesHabit(i) && !on[i] {
             var h = on
             h[i] = true
@@ -215,45 +229,94 @@ struct IntelTomorrowCard: View {
     static func honesty(_ o: RecoveryModel.Outlook) -> String {
         guard let ev = o.evaluation else { return "Aún sin validar con tus días: tómalo como orientación." }
         return ev.predictability > 0.05
-            ? "Probado en \(ev.tested) días: acierta mejor que tu media de la última semana."
-            : "Probado en \(ev.tested) días: aún no acierta mejor que tu media de la última semana. Tómalo como orientación."
+            ? "Probado en \(ev.tested) días: acierta mejor que tu media de la semana."
+            : "Probado en \(ev.tested) días: aún no acierta mejor que tu media de la semana. Tómalo como orientación."
+    }
+}
+
+/// 0…100 track with the forecast range and the centre dot, labelled 0 · low · high · 100.
+struct SaludIntervalBar: View {
+    let value: Double
+    let interval: ClosedRange<Double>
+
+    var body: some View {
+        VStack(spacing: 6) {
+            GeometryReader { g in
+                let w = g.size.width
+                let x = { (v: Double) in CGFloat(min(max(v, 0), 100) / 100) * w }
+                ZStack(alignment: .leading) {
+                    Capsule().fill(DS.fill).frame(height: 4)
+                    RoundedRectangle(cornerRadius: 4).fill(DS.recarga.opacity(0.30))
+                        .frame(width: max(8, x(interval.upperBound) - x(interval.lowerBound)), height: 12)
+                        .offset(x: x(interval.lowerBound))
+                    Circle().fill(DS.recarga).overlay(Circle().stroke(DS.card, lineWidth: 2)).frame(width: 12, height: 12)
+                        .offset(x: x(value) - 6)
+                }
+                .frame(height: g.size.height)
+                .animation(.snappy, value: value)
+            }
+            .frame(height: 14)
+            GeometryReader { g in
+                let w = g.size.width
+                ForEach([0, interval.lowerBound, interval.upperBound, 100].indices, id: \.self) { i in
+                    let v = [0, interval.lowerBound, interval.upperBound, 100][i]
+                    Text("\(Int(v.rounded()))").dsFont(12).foregroundStyle(DS.t3).fixedSize()
+                        .position(x: min(max(CGFloat(v / 100) * w, 8), w - 12), y: 7)
+                }
+            }
+            .frame(height: 14)
+        }
+        .accessibilityElement()
+        .accessibilityLabel("Previsión \(Int(value.rounded())), entre \(Int(interval.lowerBound)) y \(Int(interval.upperBound))")
     }
 }
 
 // MARK: Discoveries
 
-/// What your days say moves your recovery: one card per behaviour with a clear effect, with and without.
 struct IntelDiscoveries: View {
     let report: Behaviors.Report?
 
     var body: some View {
         if let report {
             let items = Self.findings(report)
-            VStack(alignment: .leading, spacing: 10) {
-                SectionHeading(text: "Descubrimientos")
-                if items.isEmpty {
-                    NavigationLink { BehaviorsView() } label: { waiting(report) }.buttonStyle(.plain)
-                } else {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(alignment: .top, spacing: 10) {
-                            ForEach(items) { it in
-                                NavigationLink { BehaviorsView() } label: { DiscoveryCard(item: it) }
-                                    .buttonStyle(.plain)
-                                    .containerRelativeFrame(.horizontal) { w, _ in w * 0.82 }
+            NavigationLink(value: Route.salud(.comportamientos)) { DSSectionHeader("Descubrimientos", chevron: true) }.buttonStyle(.plain)
+            if items.isEmpty {
+                NavigationLink(value: Route.salud(.comportamientos)) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Pulso compara tus días con y sin cada comportamiento. Cada uno aparece con al menos \(Behaviors.minEach) días de cada.")
+                            .dsFont(14).foregroundStyle(DS.t2).fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
+                        ForEach(report.locked.prefix(3)) { it in
+                            HStack {
+                                Image(systemName: "lock.fill").font(.system(size: 11)).foregroundStyle(DS.t3)
+                                Text(it.label).dsFont(15).foregroundStyle(DS.t1).lineLimit(1)
+                                Spacer()
+                                Text("\(min(it.yes, Behaviors.minEach))/\(Behaviors.minEach) con").dsFont(13).foregroundStyle(DS.t2)
                             }
                         }
-                        .fixedSize(horizontal: false, vertical: true)
-                        .scrollTargetLayout()
                     }
-                    .scrollTargetBehavior(.viewAligned)
-                    .contentMargins(.horizontal, 16, for: .scrollContent)
-                    .padding(.horizontal, -16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .dsCard(padding: 16)
                 }
+                .buttonStyle(.plain)
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(alignment: .top, spacing: 10) {
+                        ForEach(items) { it in
+                            NavigationLink(value: Route.salud(.comportamientos)) { DiscoveryCard(item: it) }
+                                .buttonStyle(.plain)
+                                .containerRelativeFrame(.horizontal) { w, _ in w * 0.78 }
+                        }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .scrollTargetLayout()
+                }
+                .scrollTargetBehavior(.viewAligned)
+                .contentMargins(.horizontal, DS.gutter, for: .scrollContent)
+                .padding(.horizontal, -DS.gutter)
             }
         }
     }
 
-    /// Unlocked behaviours with an effect (beyond ±2 %) whose raw means point the same way, strongest first.
     static func findings(_ r: Behaviors.Report) -> [Behaviors.Item] {
         let clear = r.impact.filter { it in
             guard it.helps != nil, let p = it.impactPct, let a = it.withMean, let b = it.withoutMean else { return false }
@@ -261,168 +324,202 @@ struct IntelDiscoveries: View {
         }
         return Array(clear.sorted { abs($0.impactPct ?? 0) > abs($1.impactPct ?? 0) }.prefix(6))
     }
-
-    private func waiting(_ r: Behaviors.Report) -> some View {
-        PCard {
-            Text("Pulso compara tus días con y sin cada comportamiento. Cada uno aparece cuando hay al menos \(Behaviors.minEach) días de cada.")
-                .font(.subheadline).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
-            ForEach(r.locked.prefix(3)) { it in
-                HStack {
-                    Image(systemName: "lock").font(.caption).foregroundStyle(Theme.tertiary)
-                    Text(it.label).font(.subheadline).foregroundStyle(.white).lineLimit(1)
-                    Spacer()
-                    Text("\(min(it.yes, Behaviors.minEach))/\(Behaviors.minEach) con · \(min(it.no, Behaviors.minEach))/\(Behaviors.minEach) sin")
-                        .font(.caption.monospacedDigit()).foregroundStyle(Theme.secondary)
-                }
-            }
-        }
-    }
 }
 
 struct DiscoveryCard: View {
     let item: Behaviors.Item
-    /// Sleep behaviours act on that same day's recovery; the rest on the next day's.
     static let sameDay: Set<String> = ["auto.sleepScore", "auto.wakeConsistent", "auto.bedConsistent"]
 
     var body: some View {
         let p = item.impactPct ?? 0
-        let tint = p >= 0 ? Theme.better : Theme.worse
-        VStack(alignment: .leading, spacing: 10) {
-            Caps(item.automatic ? "Detectado por Pulso" : "De tu diario", size: 9.5, color: Theme.secondary, weight: .semibold)
-            Text(item.label).font(.headline).foregroundStyle(.white).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+        let tint = p >= 0 ? DSLevel.buena : DSLevel.baja
+        VStack(alignment: .leading, spacing: 8) {
+            Text(item.automatic ? "Detectado por Pulso" : "De tu diario").dsFont(12.5).foregroundStyle(DS.t3)
+            Text(item.label).dsFont(17, .semibold).foregroundStyle(DS.t1).lineLimit(2).fixedSize(horizontal: false, vertical: true)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(String(format: "%+.0f %%", p)).scaledFont(26, weight: .bold, design: .rounded, relativeTo: .title2).monospacedDigit()
-                    .foregroundStyle(tint)
-                Text("de recuperación \(Self.sameDay.contains(item.key) ? "ese día" : "al día siguiente")")
-                    .font(.caption).foregroundStyle(Theme.secondary)
+                Text(SaludFmt.pct(p)).dsFont(26, .semibold).foregroundStyle(tint.ink)
+                Text("de Recarga \(Self.sameDay.contains(item.key) ? "ese día" : "al día siguiente")").dsFont(13).foregroundStyle(DS.t2)
             }
             Spacer(minLength: 0)
-            VStack(spacing: 6) {
-                bar("Con", item.withMean ?? 0, tint)
-                bar("Sin", item.withoutMean ?? 0, Color.white.opacity(0.35))
-            }
-            Text("Recuperación media · \(item.yes) días con, \(item.no) sin").font(.caption2).foregroundStyle(Theme.tertiary)
+            bar("Con", item.withMean ?? 0, tint.mark)
+            bar("Sin", item.withoutMean ?? 0, DS.fill2)
+            Text("\(item.yes) días con · \(item.no) sin").dsFont(12.5).foregroundStyle(DS.t3)
         }
         .padding(14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .cardSurface()
+        .background(DS.card, in: RoundedRectangle(cornerRadius: DS.radius, style: .continuous))
     }
 
     private func bar(_ k: String, _ v: Double, _ c: Color) -> some View {
         HStack(spacing: 8) {
-            Text(k).font(.caption).foregroundStyle(Theme.secondary).frame(width: 26, alignment: .leading)
+            Text(k).dsFont(13).foregroundStyle(DS.t2).frame(width: 28, alignment: .leading)
             GeometryReader { g in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Color.white.opacity(0.06))
+                    Capsule().fill(DS.fill)
                     Capsule().fill(c).frame(width: max(4, g.size.width * CGFloat(min(max(v, 0), 100) / 100)))
                 }
             }
-            .frame(height: 8)
-            Text("\(Int(v.rounded())) %").font(.caption.monospacedDigit()).foregroundStyle(.white).frame(width: 40, alignment: .trailing)
+            .frame(height: 6)
+            Text("\(Int(v.rounded()))").dsFont(13, .semibold).foregroundStyle(DS.t1).frame(width: 28, alignment: .trailing)
         }
     }
 }
 
 // MARK: Patterns
 
-/// After each demanding day, how many nights your signals took to come back to your normal.
+/// The demanding days of the last weeks and how many nights each took (bars), your usual (dashed), the latest in orange.
+struct SaludLoadChart: View {
+    let events: [LoadResponse.Event]
+    let median: Double
+
+    var body: some View {
+        let last = events.last
+        VStack(alignment: .leading, spacing: 6) {
+            Chart {
+                ForEach(events, id: \.day) { e in
+                    BarMark(x: .value("Día", e.day), y: .value("Noches", max(0.12, e.nightsAtLeast ?? 0)), width: .ratio(0.5))
+                        .foregroundStyle(e.day == last?.day ? DS.act : DS.fill2)
+                        .cornerRadius(2)
+                }
+                RuleMark(y: .value("Lo habitual", max(0.1, median)))
+                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 3])).foregroundStyle(DS.t2)
+            }
+            .chartYScale(domain: 0...Double(LoadResponse.maxNights))
+            .chartXScale(domain: events.map(\.day))
+            .chartXAxis(.hidden)
+            .chartYAxis {
+                AxisMarks(position: .trailing, values: [0, 2, 4]) { v in
+                    AxisGridLine().foregroundStyle(DS.sep)
+                    AxisValueLabel { Text("\(v.as(Int.self) ?? 0) n").dsFont(11).foregroundStyle(DS.t3) }
+                }
+            }
+            .frame(height: 120)
+            SaludXLabels(days: events.map(\.day), endLabel: last.map { DSFmt.dayMonth($0.day) } ?? "")
+            HStack(spacing: 14) {
+                SaludLegend(mark: .dash, text: "Lo habitual en ti")
+                if let last { SaludLegend(mark: .dot(DS.act), text: "\(DSFmt.dayMonth(last.day)) · \(last.sport.lowercased())") }
+            }
+            .padding(.top, 4)
+        }
+    }
+}
+
+/// Three date labels under a chart: first, middle and the last one in bold.
+struct SaludXLabels: View {
+    let days: [String]
+    var endLabel: String
+
+    var body: some View {
+        HStack {
+            Text(days.first.map { DSFmt.dayMonth($0) } ?? "")
+            Spacer()
+            if days.count > 4 { Text(DSFmt.dayMonth(days[days.count / 2])) }
+            Spacer()
+            Text(endLabel).foregroundStyle(DS.t1).fontWeight(.bold)
+        }
+        .dsFont(12.5).foregroundStyle(DS.t3)
+        .padding(.trailing, 30)
+        .lineLimit(1)
+    }
+}
+
 struct IntelLoadPatternCard: View {
     let report: IntelligenceReport
 
     var body: some View {
         let m = report.metric("recoveryVelocity")
-        let events = Array(report.events.filter { !$0.chained && $0.nightsAtLeast != nil }.suffix(10))
-        NavigationLink { IntelSectionView(title: "Respuesta a la carga") } label: {
-            PCard {
-                CardHeader(title: "Tras un día exigente", subtitle: "Noches hasta que tus constantes vuelven a tu normal", chevron: true)
+        let events = Self.events(report)
+        NavigationLink(value: Route.salud(.respuestaCarga)) { DSSectionHeader("Tras un día exigente", chevron: true) }.buttonStyle(.plain)
+        NavigationLink(value: Route.salud(.respuestaCarga)) {
+            VStack(alignment: .leading, spacing: 8) {
                 if let m, m.isAvailable, let med = m.value, events.count >= 3 {
-                    Text(IntelArea.headline(m)).scaledFont(26, weight: .bold, design: .rounded, relativeTo: .title2).foregroundStyle(.white)
-                    Text(m.summary).font(.subheadline).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
-                    Chart {
-                        ForEach(events, id: \.day) { e in
-                            BarMark(x: .value("Día", e.day), y: .value("Noches", max(0.1, e.nightsAtLeast ?? 0)), width: .ratio(0.5))
-                                .foregroundStyle(Color(white: 0.45))
-                                .cornerRadius(2)
-                        }
-                        RuleMark(y: .value("Lo habitual", max(0.1, med)))
-                            .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4])).foregroundStyle(.white.opacity(0.6))
-                    }
-                    .chartYScale(domain: 0...Double(LoadResponse.maxNights))
-                    .chartXScale(domain: events.map(\.day))
-                    .chartYAxis {
-                        AxisMarks(position: .leading, values: [0, 1, 2, 3, 4, 5]) { v in
-                            AxisGridLine().foregroundStyle(Theme.hairline)
-                            AxisValueLabel { Text("\(v.as(Int.self) ?? 0)").scaledFont(11, relativeTo: .caption1).foregroundStyle(Theme.secondary) }
-                        }
-                    }
-                    .chartXAxis {
-                        AxisMarks(values: Self.ticks(events.map(\.day), every: max(2, events.count / 4))) { v in
-                            AxisValueLabel { Text(Deviation.shortDate(v.as(String.self) ?? "")).scaledFont(11, relativeTo: .caption1).foregroundStyle(Theme.secondary) }
-                        }
-                    }
-                    .frame(height: 130)
-                    Caps("- - - Lo habitual en ti · cada barra, un día exigente", size: 9, color: Theme.secondary, weight: .semibold)
+                    HoyValue(value: MetricFormat.value(med), unit: med == 1 ? "noche" : "noches", size: 26)
+                    Text("hasta que tus constantes vuelven a tu normal").dsFont(14).foregroundStyle(DS.t2)
+                    SaludLoadChart(events: events, median: med).padding(.top, 6)
                 } else {
                     Text(m?.summary ?? "Aparece tras unos días exigentes con las noches siguientes medidas.")
-                        .font(.subheadline).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
+                        .dsFont(14).foregroundStyle(DS.t2).fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .dsCard(padding: 16)
         }
         .buttonStyle(.plain)
     }
 
-    /// Axis days counted back from the newest, leaving out the first bar (its label would be clipped at the edge).
-    static func ticks(_ days: [String], every: Int) -> [String] {
-        stride(from: days.count - 1, through: 1, by: -every).map { days[$0] }
+    static func events(_ r: IntelligenceReport) -> [LoadResponse.Event] {
+        Array(r.events.filter { !$0.chained && $0.nightsAtLeast != nil }.suffix(10))
     }
 }
 
-/// Bed and wake times of the last two weeks, with your usual ones.
+/// Bed and wake of the last nights as floating bars (latest in violet) and your usual times dashed.
+struct SaludScheduleChart: View {
+    let nights: [(String, Double, Double)]
+    let bed: Double
+    let wake: Double
+
+    var body: some View {
+        let last = nights.last?.0
+        VStack(alignment: .leading, spacing: 6) {
+            Chart {
+                ForEach(nights, id: \.0) { n in
+                    BarMark(x: .value("Noche", n.0), yStart: .value("Dormir", n.1), yEnd: .value("Despertar", n.2), width: .ratio(0.45))
+                        .foregroundStyle(n.0 == last ? DS.sueno : DS.fill2)
+                        .cornerRadius(3)
+                }
+                RuleMark(y: .value("Acostarte", bed)).lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 3])).foregroundStyle(DS.t2)
+                RuleMark(y: .value("Levantarte", wake)).lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 3])).foregroundStyle(DS.t2)
+            }
+            .chartYScale(domain: .automatic(includesZero: false, reversed: true))
+            .chartXScale(domain: nights.map(\.0))
+            .chartXAxis(.hidden)
+            .chartYAxis {
+                AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { v in
+                    AxisGridLine().foregroundStyle(DS.sep)
+                    AxisValueLabel {
+                        Text(String(IntelSchedulePatternCard.clock((v.as(Double.self) ?? 0).rounded()).prefix(2))).dsFont(11).foregroundStyle(DS.t3)
+                    }
+                }
+            }
+            .frame(height: 150)
+            SaludXLabels(days: nights.map(\.0), endLabel: "Anoche")
+        }
+    }
+}
+
 struct IntelSchedulePatternCard: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
-        let nights = model.days.suffix(14).compactMap { d -> (String, Double, Double)? in
-            guard let a = d.sleepStart, let b = d.sleepEnd else { return nil }
-            return (d.day, Self.hours(a), Self.hours(b))
-        }
+        let nights = Self.nights(model.days)
         if nights.count >= 5, let bed = Stats.median(nights.map(\.1)), let wake = Stats.median(nights.map(\.2)) {
-            NavigationLink { IntelSectionView(title: "Sueño y ritmo") } label: {
-                PCard {
-                    CardHeader(title: "Tu horario de sueño", subtitle: "Últimas \(nights.count) noches", chevron: true)
+            NavigationLink(value: Route.salud(.suenoRitmo)) {
+                DSSectionHeader("Tu horario de sueño", chevron: true, note: "últimas \(nights.count) noches")
+            }
+            .buttonStyle(.plain)
+            NavigationLink(value: Route.salud(.suenoRitmo)) {
+                VStack(alignment: .leading, spacing: 10) {
                     Text("Sueles acostarte hacia las \(Self.clock(bed)) y levantarte hacia las \(Self.clock(wake)).")
-                        .font(.subheadline).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
-                    Chart {
-                        ForEach(nights, id: \.0) { n in
-                            BarMark(x: .value("Noche", n.0), yStart: .value("Dormir", n.1), yEnd: .value("Despertar", n.2), width: .ratio(0.4))
-                                .foregroundStyle(Color(white: 0.45))
-                                .cornerRadius(2)
-                        }
-                        RuleMark(y: .value("Hora habitual de acostarte", bed)).lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4])).foregroundStyle(.white.opacity(0.6))
-                        RuleMark(y: .value("Hora habitual de levantarte", wake)).lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4])).foregroundStyle(.white.opacity(0.6))
+                        .dsFont(16).foregroundStyle(DS.t1).fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
+                    SaludScheduleChart(nights: nights, bed: bed, wake: wake)
+                    HStack(spacing: 14) {
+                        SaludLegend(mark: .dash, text: "Tu hora habitual")
+                        SaludLegend(mark: .dot(DS.sueno), text: "Anoche")
                     }
-                    .chartYScale(domain: .automatic(includesZero: false, reversed: true))
-                    .chartXScale(domain: nights.map(\.0))
-                    .chartYAxis {
-                        AxisMarks(position: .leading) { v in
-                            AxisGridLine().foregroundStyle(Theme.hairline)
-                            AxisValueLabel { Text(Self.clock((v.as(Double.self) ?? 0).rounded())).scaledFont(11, relativeTo: .caption1).foregroundStyle(Theme.secondary) }
-                        }
-                    }
-                    .chartXAxis {
-                        AxisMarks(values: IntelLoadPatternCard.ticks(nights.map(\.0), every: max(2, nights.count / 4))) { v in
-                            AxisValueLabel { Text(Deviation.shortDate(v.as(String.self) ?? "")).scaledFont(11, relativeTo: .caption1).foregroundStyle(Theme.secondary) }
-                        }
-                    }
-                    .frame(height: 160)
-                    Caps("- - - Tu hora habitual de acostarte y levantarte", size: 9, color: Theme.secondary, weight: .semibold)
                 }
+                .dsCard(padding: 16)
             }
             .buttonStyle(.plain)
         }
     }
 
-    /// Hours since 18:00 the day before, so a night draws as one block.
+    static func nights(_ days: [DaySummary]) -> [(String, Double, Double)] {
+        days.suffix(14).compactMap { d in
+            guard let a = d.sleepStart, let b = d.sleepEnd else { return nil }
+            return (d.day, hours(a), hours(b))
+        }
+    }
+
     static func hours(_ ts: Int) -> Double {
         let c = Calendar.current.dateComponents([.hour, .minute], from: Date(timeIntervalSince1970: TimeInterval(ts)))
         var h = Double(c.hour ?? 0) + Double(c.minute ?? 0) / 60
@@ -436,7 +533,6 @@ struct IntelSchedulePatternCard: View {
     }
 }
 
-/// Mean recovery by weekday over the last 90 days.
 struct IntelWeekdayPatternCard: View {
     @EnvironmentObject var model: AppModel
     static let letters = ["L", "M", "X", "J", "V", "S", "D"]
@@ -444,19 +540,17 @@ struct IntelWeekdayPatternCard: View {
     static let minEach = 3
 
     var body: some View {
-        let means = Self.means(model.days)
-        PCard {
-            CardHeader(title: "Según el día de la semana", subtitle: "Tu recuperación media de los últimos 90 días")
-            if let means {
-                Text(Self.sentence(means)).font(.subheadline).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+        if let means = Self.means(model.days) {
+            DSSectionHeader("Según el día de la semana", note: "Recarga · 90 días")
+            VStack(alignment: .leading, spacing: 12) {
+                Text(Self.sentence(means)).dsFont(16).foregroundStyle(DS.t1).fixedSize(horizontal: false, vertical: true)
                 Chart {
                     ForEach(0..<7, id: \.self) { i in
-                        BarMark(x: .value("Día", Self.letters[i]), y: .value("Recuperación", means[i]), width: .ratio(0.5))
-                            .foregroundStyle(Theme.recoveryColor(means[i]))
-                            .cornerRadius(2)
+                        BarMark(x: .value("Día", Self.letters[i]), y: .value("Recarga", means[i]), width: .ratio(0.55))
+                            .foregroundStyle(DSLevel(score: means[i]).mark)
+                            .cornerRadius(3)
                             .annotation(position: .top, spacing: 4) {
-                                Text("\(Int(means[i].rounded()))").font(.system(size: 11, weight: .bold)).monospacedDigit()
-                                    .foregroundStyle(Theme.recoveryColor(means[i]))
+                                Text("\(Int(means[i].rounded()))").dsFont(11, .semibold).foregroundStyle(DSLevel(score: means[i]).ink)
                             }
                     }
                 }
@@ -464,19 +558,14 @@ struct IntelWeekdayPatternCard: View {
                 .chartXScale(domain: Self.letters)
                 .chartYAxis(.hidden)
                 .chartXAxis {
-                    AxisMarks { v in
-                        AxisValueLabel { Text(v.as(String.self) ?? "").scaledFont(11, relativeTo: .caption1).foregroundStyle(Theme.secondary) }
-                    }
+                    AxisMarks { v in AxisValueLabel { Text(v.as(String.self) ?? "").dsFont(12).foregroundStyle(DS.t3) } }
                 }
-                .frame(height: 130)
-            } else {
-                Text("Aparece cuando tengas al menos \(Self.minEach) recuperaciones de cada día de la semana.")
-                    .font(.subheadline).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
+                .frame(height: 120)
             }
+            .dsCard(padding: 16)
         }
     }
 
-    /// Monday first; nil until every weekday has `minEach` recoveries.
     static func means(_ days: [DaySummary], calendar: Calendar = .current) -> [Double]? {
         var by = [[Double]](repeating: [], count: 7)
         guard let last = days.last?.day else { return nil }
@@ -491,10 +580,8 @@ struct IntelWeekdayPatternCard: View {
 
     static func sentence(_ m: [Double]) -> String {
         guard let hi = m.indices.max(by: { m[$0] < m[$1] }), let lo = m.indices.min(by: { m[$0] < m[$1] }) else { return "" }
-        if m[hi] - m[lo] >= 5 {
-            return "Sueles amanecer mejor los \(names[hi]) (\(Int(m[hi].rounded())) %) y peor los \(names[lo]) (\(Int(m[lo].rounded())) %)."
-        }
-        return "Tu recuperación es parecida todos los días de la semana: entre \(Int(m[lo].rounded())) y \(Int(m[hi].rounded())) %."
+        if m[hi] - m[lo] >= 5 { return "Amaneces mejor los \(names[hi]) y peor los \(names[lo])." }
+        return "Tu Recarga es parecida todos los días de la semana."
     }
 }
 
@@ -504,45 +591,27 @@ struct IntelToolsRow: View {
     let report: IntelligenceReport
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeading(text: "Herramientas")
-            HStack(spacing: 8) {
-                tool("Simular", "slider.horizontal.3") { WhatIfView() }
-                tool("Explorar", "point.3.connected.trianglepath.dotted") { RelationExplorerView() }
-                tool("Calendario", "calendar") { CalendarRecordsView() }
-                tool("Informe", "doc.richtext") { MonthlyReportView() }
+        let all = report.sections.flatMap(\.metrics)
+        DSSectionHeader("Herramientas")
+        DSGroup {
+            RouteLink(.salud(.simulador)) { SaludLinkRow(icon: "slider.horizontal.3", title: "Simulador", subtitle: "Qué pasa mañana si…") }
+            RouteLink(.salud(.explorador)) { SaludLinkRow(icon: "chart.dots.scatter", title: "Explorador", subtitle: "Cruza dos métricas") }
+            RouteLink(.hoy(.calendario)) { SaludLinkRow(icon: "calendar", title: "Calendario y récords", subtitle: "Tus días por Recarga") }
+            RouteLink(.salud(.informeMensual)) { SaludLinkRow(icon: "doc.text", title: "Informe mensual", subtitle: "Resumen del mes en PDF") }
+            RouteLink(.salud(.todasMetricas)) {
+                SaludLinkRow(icon: "square.grid.2x2", title: "Todas las métricas", subtitle: "Cada análisis con su fórmula",
+                             value: "\(all.filter { !$0.isLocked }.count) de \(all.count)")
             }
-            NavigationLink { IntelMoreView() } label: {
-                IntelAreaRow(area: IntelArea(section: "", icon: "square.grid.2x2", title: "Todas las métricas",
-                                             value: IntelArea.readyText(report), caption: "Cada análisis con su fórmula, y los que faltan por desbloquear",
-                                             color: Theme.link))
-            }
-            .buttonStyle(.plain)
         }
-    }
-
-    private func tool<D: View>(_ title: String, _ icon: String, @ViewBuilder destination: @escaping () -> D) -> some View {
-        NavigationLink { destination() } label: {
-            VStack(spacing: 8) {
-                Image(systemName: icon).font(.title3).foregroundStyle(Theme.link)
-                Text(title).font(.caption).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.8)
-            }
-            .padding(.vertical, 14)
-            .frame(maxWidth: .infinity)
-            .cardSurface()
-        }
-        .buttonStyle(.plain)
     }
 }
 
 /// One area of the analysis reduced to its headline number and one sentence.
 struct IntelArea: Identifiable {
     let section: String
-    let icon: String
     let title: String
     let value: String
     let caption: String
-    let color: Color
     var id: String { title }
 
     static func rows(_ r: IntelligenceReport) -> [IntelArea] {
@@ -550,32 +619,29 @@ struct IntelArea: Identifiable {
         func section(_ t: String) -> IntelligenceReport.Section? { r.sections.first { $0.title == t } }
         if let s = section("Respuesta a la carga") {
             let m = r.metric("recoveryVelocity").flatMap { $0.isAvailable ? $0 : nil } ?? s.metrics.first(where: \.isAvailable)
-            out.append(IntelArea(section: s.title, icon: "figure.run", title: "Cómo asimilas el esfuerzo",
-                                 value: m.map(headline) ?? "Pronto", caption: m.map { firstSentence($0.summary) } ?? lockedText(s),
-                                 color: Theme.strain))
+            out.append(IntelArea(section: s.title, title: "Cómo asimilas el esfuerzo", value: m.map(headline) ?? "Pronto",
+                                 caption: m == nil ? lockedText(s) : "Lo que tardas en volver a tu normal"))
         }
         if let s = section("Sueño y ritmo") {
             let m = s.metrics.first(where: \.isAvailable)
-            out.append(IntelArea(section: s.title, icon: "moon.stars", title: "Sueño y ritmo",
-                                 value: m.map(headline) ?? "Pronto", caption: m.map { "\($0.name): " + firstSentence($0.summary) } ?? lockedText(s),
-                                 color: Theme.sleep))
+            let more = s.metrics.filter(\.isAvailable).count - 1
+            out.append(IntelArea(section: s.title, title: "Sueño y ritmo", value: m.map(headline) ?? "Pronto",
+                                 caption: m.map { $0.name + (more > 0 ? " y \(more) análisis más" : "") } ?? lockedText(s)))
         }
         if let s = section("Hábitos y predicción") {
             let clear = r.habits.filter(\.isClear).sorted { abs($0.recoveryDelta) > abs($1.recoveryDelta) }
             let value: String, caption: String
             if let h = clear.first {
-                value = (h.recoveryDelta >= 0 ? "+" : "−") + "\(Int(abs(h.recoveryDelta).rounded())) %"
-                caption = "\(h.label) es lo que más mueve tu recuperación"
-                    + (clear.count > 1 ? " (y \(clear.count - 1) más)." : ".")
+                value = SaludFmt.pct(h.recoveryDelta)
+                caption = h.label + (clear.count > 1 ? ", y \(clear.count - 1) hábitos más con efecto claro" : "")
             } else if !r.habits.isEmpty {
                 value = "Sin efecto claro"
-                caption = "Ningún hábito de tu diario cambia tu recuperación de forma clara todavía."
+                caption = "Ningún hábito de tu diario cambia tu Recarga de forma clara."
             } else {
                 value = "Pronto"
-                caption = "Registra el diario unos días para ver qué te ayuda y qué te afecta."
+                caption = "Registra el diario unos días."
             }
-            out.append(IntelArea(section: s.title, icon: "checklist", title: "Lo que más te afecta", value: value, caption: caption,
-                                 color: Theme.hrv))
+            out.append(IntelArea(section: s.title, title: "Lo que más te afecta", value: value, caption: caption))
         }
         return out
     }
@@ -587,69 +653,124 @@ struct IntelArea: Identifiable {
         return MetricFormat.value(v) + unit
     }
 
-    static func firstSentence(_ s: String) -> String {
-        if let r = s.range(of: ". ") { return String(s[..<r.lowerBound]) + "." }
-        return s
-    }
-
     static func lockedText(_ s: IntelligenceReport.Section) -> String {
-        let ready = s.metrics.filter { !$0.isLocked }.count
-        return "\(ready) de \(s.metrics.count) análisis listos: se activan cuando hay datos suficientes."
-    }
-
-    static func readyText(_ r: IntelligenceReport) -> String {
-        let all = r.sections.flatMap(\.metrics)
-        return "\(all.filter { !$0.isLocked }.count)/\(all.count)"
+        "\(s.metrics.filter { !$0.isLocked }.count) de \(s.metrics.count) análisis listos"
     }
 }
 
-struct IntelAreaRow: View {
-    let area: IntelArea
+// MARK: - 03 Tu estado
 
-    var body: some View {
-        HStack(spacing: 14) {
-            Image(systemName: area.icon).font(.title3).foregroundStyle(area.color)
-                .frame(width: 42, height: 42)
-                .background(area.color.opacity(0.14), in: RoundedRectangle(cornerRadius: 12))
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(alignment: .firstTextBaseline) {
-                    Caps(area.title, size: 11, weight: .semibold)
-                    Spacer(minLength: 6)
-                    Text(area.value).scaledFont(17, weight: .bold, design: .rounded, relativeTo: .body).monospacedDigit()
-                        .foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
-                }
-                Text(area.caption).font(.caption).foregroundStyle(Theme.secondary)
-                    .lineLimit(2).multilineTextAlignment(.leading)
-            }
-            Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(Theme.tertiary)
-        }
-        .padding(14)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-    }
-}
-
-// MARK: - Level 2: each area in full
-
-/// «Tu estado» opened: today, why this %, last night's coherence and tomorrow.
 struct IntelTodayView: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
-        DetailScreen(title: "Tu estado") {
-            AnalysisTodayCard()
-            if let d = model.today ?? model.days.last(where: { $0.recovery != nil }) { WaterfallCard(day: d) }
+        let d = model.today ?? model.days.last(where: { $0.recovery != nil })
+        DSScreen("Tu estado", subtitle: d.map { SaludDates.long($0.day) }, back: "Análisis") {
+            if let d { summary(d) }
+            if let d { SaludWaterfall(day: d) }
             if let r = model.intelligence {
-                CoherenceCard(report: r)
-                ForecastCard(report: r)
-                if let s = r.sections.first(where: { $0.title == "Hoy" }) {
-                    IntelMetricList(metrics: s.metrics.filter { !["coherence", "forecast"].contains($0.id) })
+                coherence(r)
+                let metrics = r.sections.first { $0.title == "Hoy" }?.metrics.filter { $0.id != "coherence" } ?? []
+                let ready = metrics.filter { !$0.isLocked }
+                if !ready.isEmpty {
+                    DSSectionHeader("Más de hoy")
+                    ForEach(ready) { SaludMetricCard(metric: $0) }
+                }
+                SaludLockedCard(metrics: metrics.filter(\.isLocked))
+            }
+            SaludFootnote("Calculado solo con tus datos y comparado solo contigo.")
+        }
+    }
+
+    private func summary(_ d: DaySummary) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Hoy, en resumen").dsFont(15, .semibold).foregroundStyle(DS.t2)
+            HStack(spacing: 0) {
+                big(Fmt.int(d.recovery), "Recarga", first: true)
+                big(Fmt.one(model.liveDayStrain ?? d.strain), "Esfuerzo")
+                big(Fmt.hmm(d.sleepMinutes), "Sueño")
+            }
+            if d.recovery != nil {
+                let a = model.coachAdvice(for: d)
+                DSDivider()
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(a.headline).dsFont(16).foregroundStyle(DS.t1).fixedSize(horizontal: false, vertical: true)
+                    Text("Esfuerzo recomendado hoy: \(Int(a.strainTarget.lowerBound))–\(Int(a.strainTarget.upperBound))").dsFont(14).foregroundStyle(DS.t2)
                 }
             }
+        }
+        .dsCard(padding: 16)
+    }
+
+    private func big(_ v: String, _ k: String, first: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(v).dsFont(28, .semibold).foregroundStyle(DS.t1)
+            Text(k).dsFont(13).foregroundStyle(DS.t2)
+        }
+        .padding(.leading, first ? 0 : 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .leading) { if !first { Rectangle().fill(DS.sep).frame(width: 0.5) } }
+    }
+
+    @ViewBuilder
+    private func coherence(_ r: IntelligenceReport) -> some View {
+        if let p = r.lastNight?.point ?? r.deviation.last {
+            NavigationLink(value: Route.metric(.intel("coherence"))) { DSSectionHeader("Coherencia de anoche", chevron: true) }.buttonStyle(.plain)
+            NavigationLink(value: Route.metric(.intel("coherence"))) {
+                HStack(alignment: .bottom) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        HoyValue(value: "\(Int(p.coherence.rounded()))", unit: "/ 100", size: 30)
+                        SaludDotWord(text: SaludIntel.coherenceWord(p.coherence) + " para ti", color: SaludIntel.coherenceInk(p.coherence), size: 14)
+                    }
+                    Spacer()
+                    Text("frente a tus\n\(p.baselineNights) noches anteriores").dsFont(13).foregroundStyle(DS.t3).multilineTextAlignment(.trailing)
+                }
+                .dsCard(padding: 16)
+            }
+            .buttonStyle(.plain)
         }
     }
 }
 
-/// One section of the report: its own cards first, then its metrics (each opens its detail).
+/// «Por qué este 67»: from a normal day for you, factor by factor (`RecoveryWaterfall`).
+struct SaludWaterfall: View {
+    let day: DaySummary
+
+    var body: some View {
+        let steps = RecoveryWaterfall.steps(day.contributors)
+        if let score = day.recovery, !steps.isEmpty {
+            DSSectionHeader("Por qué este \(Int(score))", note: "desde un día normal")
+            VStack(spacing: 0) {
+                row("Día normal", from: 0, to: RecoveryWaterfall.neutral, color: DS.fill2, value: "\(Int(RecoveryWaterfall.neutral))", valueColor: DS.t1)
+                ForEach(Array(steps.enumerated()), id: \.offset) { i, s in
+                    let from = i == 0 ? RecoveryWaterfall.neutral : steps[i - 1].total
+                    row(s.label, from: from, to: s.total, color: s.points >= 0 ? DS.buena : DS.baja,
+                        value: SaludFmt.points(s.points), valueColor: s.points >= 0 ? DSLevel.buena.ink : DSLevel.baja.ink)
+                }
+                row("Hoy", from: 0, to: steps.last?.total ?? score, color: DS.recarga, value: "\(Int(score))", valueColor: DS.t1, bold: true)
+            }
+            .dsCard(padding: 16)
+        }
+    }
+
+    private func row(_ label: String, from: Double, to: Double, color: Color, value: String, valueColor: Color, bold: Bool = false) -> some View {
+        HStack(spacing: 10) {
+            Text(label).dsFont(15, bold ? .semibold : .regular).foregroundStyle(bold ? DS.t1 : DS.t2).lineLimit(1).minimumScaleFactor(0.75)
+                .frame(width: 132, alignment: .leading)
+            GeometryReader { g in
+                let w = g.size.width
+                let a = CGFloat(min(from, to) / 100) * w, b = CGFloat(max(from, to) / 100) * w
+                RoundedRectangle(cornerRadius: 3).fill(color).frame(width: max(5, b - a), height: 12).offset(x: a)
+                    .frame(maxHeight: .infinity)
+            }
+            Text(value).dsFont(15, .semibold).foregroundStyle(valueColor).frame(width: 36, alignment: .trailing)
+        }
+        .frame(height: 34)
+    }
+}
+
+// MARK: - 06 / 07 sections
+
 struct IntelSectionView: View {
     @EnvironmentObject var model: AppModel
     let title: String
@@ -657,110 +778,214 @@ struct IntelSectionView: View {
     var body: some View {
         let r = model.intelligence
         let section = r?.sections.first { $0.title == title }
-        DetailScreen(title: title, subtitle: section?.subtitle) {
+        DSScreen(title, subtitle: Self.subtitle(title), back: "Análisis") {
             if let r, let section {
                 switch title {
-                case "Respuesta a la carga":
-                    if !r.fingerprints.isEmpty { FingerprintCard(items: r.fingerprints) }
-                case "Hábitos y predicción":
-                    ImpactCard(items: r.habits)
-                    IntelLink(title: "Comportamientos", subtitle: "Qué ayuda y qué afecta a tu recuperación", icon: "chart.bar.xaxis") { BehaviorsView() }
-                default:
-                    EmptyView()
+                case "Respuesta a la carga": load(r, section)
+                case "Sueño y ritmo": rhythm(section)
+                default: habits(r, section)
                 }
-                IntelMetricList(metrics: section.metrics)
             } else {
-                EmptyState(icon: "sparkles", title: "Calculando", message: "Tu análisis aparece en unos segundos.")
+                DSEmptyState(icon: "sparkles", title: "Calculando", message: "Tu análisis aparece en unos segundos.")
             }
         }
     }
-}
 
-/// Ready metrics as cards; the ones still waiting for data folded into one line each.
-struct IntelMetricList: View {
-    let metrics: [MetricResult]
-
-    var body: some View {
-        let ready = metrics.filter { !$0.isLocked }
-        let locked = metrics.filter(\.isLocked)
-        ForEach(ready) { m in
-            NavigationLink { MetricDetailView(metric: m) } label: { MetricCard(metric: m) }.buttonStyle(.plain)
+    static func subtitle(_ t: String) -> String? {
+        switch t {
+        case "Respuesta a la carga": return "Tras un día exigente"
+        case "Sueño y ritmo": return "Horarios y regularidad"
+        case "Hábitos y predicción": return "Tu diario y tu Recarga"
+        default: return nil
         }
-        if !locked.isEmpty {
-            PCard {
-                CardHeader(title: "Por desbloquear", subtitle: "Se activan solos cuando hay datos suficientes para que sean fiables")
-                ForEach(locked) { m in
+    }
+
+    @ViewBuilder
+    private func list(_ metrics: [MetricResult]) -> some View {
+        let ready = metrics.filter { !$0.isLocked }
+        if !ready.isEmpty {
+            DSSectionHeader("Métricas")
+            ForEach(ready) { SaludMetricCard(metric: $0) }
+        }
+        SaludLockedCard(metrics: metrics.filter(\.isLocked))
+    }
+
+    @ViewBuilder
+    private func load(_ r: IntelligenceReport, _ s: IntelligenceReport.Section) -> some View {
+        let m = r.metric("recoveryVelocity")
+        let events = IntelLoadPatternCard.events(r)
+        if let m, m.isAvailable, let med = m.value {
+            NavigationLink(value: Route.metric(.intel(m.id))) {
+                VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Image(systemName: "lock").font(.caption).foregroundStyle(Theme.tertiary)
-                        Text(m.name).font(.subheadline).foregroundStyle(.white)
+                        Text(m.name).dsFont(15, .semibold).foregroundStyle(DS.t2)
                         Spacer()
-                        if let u = m.unlock { Text("\(u.have)/\(u.need)").font(.caption.monospacedDigit()).foregroundStyle(Theme.secondary) }
+                        DSChevron()
+                    }
+                    HoyValue(value: MetricFormat.value(med), unit: m.unit, size: 30)
+                    SaludDotWord(text: "Confianza \(m.confidence.label)", color: SaludConfidence.color(m), size: 14)
+                    if events.count >= 3 { SaludLoadChart(events: events, median: med).padding(.top, 8) }
+                }
+                .dsCard(padding: 16)
+            }
+            .buttonStyle(.plain)
+        }
+        if !r.fingerprints.isEmpty {
+            DSSectionHeader("Tu huella de respuesta", note: "medianas")
+            VStack(spacing: 0) {
+                ForEach(Array(r.fingerprints.enumerated()), id: \.element.id) { i, f in
+                    if i > 0 { DSDivider().padding(.vertical, 10) }
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text("\(f.sport) · \(f.intensity)").dsFont(16, .semibold).foregroundStyle(DS.t1)
+                            Spacer()
+                            Text("\(f.count) sesiones").dsFont(13).foregroundStyle(DS.t3)
+                        }
+                        DSStatStrip(stats: [
+                            DSStat(label: "Recuperas", value: f.recoveryNights.map { Fmt.dec($0) } ?? "–", unit: f.recoveryNights == nil ? "" : "noches"),
+                            DSStat(label: "VFC", value: f.hrvChangePct.map { SaludFmt.pct($0) } ?? "–"),
+                            DSStat(label: "FC reposo", value: f.rhrChange.map { abs($0) < 0.5 ? "0" : SaludFmt.points($0) } ?? "–"),
+                            DSStat(label: "Coste", value: Fmt.dec(f.cost)),
+                        ])
                     }
                 }
             }
+            .dsCard(padding: 16)
         }
+        list(s.metrics.filter { $0.id != "recoveryVelocity" })
+    }
+
+    @ViewBuilder
+    private func rhythm(_ s: IntelligenceReport.Section) -> some View {
+        let nights = IntelSchedulePatternCard.nights(model.days)
+        if nights.count >= 5, let bed = Stats.median(nights.map(\.1)), let wake = Stats.median(nights.map(\.2)) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Text("Tu horario de sueño").dsFont(15, .semibold).foregroundStyle(DS.t2)
+                    Spacer()
+                    Text("últimas \(nights.count) noches").dsFont(13).foregroundStyle(DS.t3)
+                }
+                SaludScheduleChart(nights: nights, bed: bed, wake: wake)
+                DSDivider()
+                DSStatStrip(stats: [DSStat(label: "Te acuestas", value: IntelSchedulePatternCard.clock(bed)),
+                                    DSStat(label: "Te levantas", value: IntelSchedulePatternCard.clock(wake))]
+                            + (Self.weekendShift(model.days).map { [DSStat(label: "Fin de semana", value: $0)] } ?? []))
+            }
+            .dsCard(padding: 16)
+        }
+        list(s.metrics)
+    }
+
+    /// How much later you get up at the weekend than on weekdays (median of the last 28 nights), when both have ≥ 3.
+    static func weekendShift(_ days: [DaySummary]) -> String? {
+        var weekend: [Double] = [], week: [Double] = []
+        for d in days.suffix(28) {
+            guard let end = d.sleepEnd else { continue }
+            let wd = Calendar.current.component(.weekday, from: Date(timeIntervalSince1970: TimeInterval(end)))
+            let h = IntelSchedulePatternCard.hours(end)
+            if wd == 1 || wd == 7 { weekend.append(h) } else { week.append(h) }
+        }
+        guard weekend.count >= 3, week.count >= 3, let a = Stats.median(weekend), let b = Stats.median(week) else { return nil }
+        let m = (a - b) * 60
+        guard abs(m) >= 5 else { return "igual" }
+        return (m >= 0 ? "+" : "−") + DSFmt.duration(abs(m))
+    }
+
+    @ViewBuilder
+    private func habits(_ r: IntelligenceReport, _ s: IntelligenceReport.Section) -> some View {
+        let items = r.habits.sorted { abs($0.recoveryDelta) > abs($1.recoveryDelta) }
+        if !items.isEmpty {
+            DSSectionHeader("Lo que más te afecta", note: "Recarga del día siguiente")
+            VStack(spacing: 0) {
+                ForEach(Array(items.enumerated()), id: \.element.id) { i, h in
+                    if i > 0 { DSDivider() }
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(h.label).dsFont(15).foregroundStyle(DS.t1)
+                            Text("\(h.withCount) días con · \(h.withoutCount) sin").dsFont(12.5).foregroundStyle(DS.t3)
+                        }
+                        Spacer()
+                        Text(h.isClear ? SaludFmt.points(h.recoveryDelta) : "no claro").dsFont(15, .semibold)
+                            .foregroundStyle(!h.isClear ? DS.t3 : (h.recoveryDelta >= 0 ? DSLevel.buena.ink : DSLevel.baja.ink))
+                    }
+                    .frame(minHeight: 52)
+                }
+            }
+            .dsCard(padding: 14)
+        }
+        DSGroup {
+            RouteLink(.salud(.comportamientos)) {
+                SaludLinkRow(icon: "chart.bar.xaxis", title: "Comportamientos", subtitle: "Qué ayuda y qué afecta a tu Recarga")
+            }
+        }
+        list(s.metrics)
     }
 }
 
-/// Every analysis by area, each opening its metrics and formulas, plus what's still unlocking and the export.
+// MARK: - 08 Todas las métricas
+
 struct IntelMoreView: View {
     @EnvironmentObject var model: AppModel
     @State private var exportURL: URL?
 
     var body: some View {
-        DetailScreen(title: "Todas las métricas") {
+        DSScreen("Todas las métricas", back: "Análisis") {
             if let r = model.intelligence {
+                let all = r.sections.flatMap(\.metrics)
+                let ready = all.filter { !$0.isLocked }.count
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text("\(ready)").dsFont(32, .semibold).foregroundStyle(DS.t1)
+                        Text("de \(all.count) listos").dsFont(16).foregroundStyle(DS.t2)
+                    }
+                    Text("Cada análisis se activa cuando hay datos para que sea fiable").dsFont(14).foregroundStyle(DS.t2)
+                    SaludProgress(value: Double(ready) / Double(max(all.count, 1)), color: DS.t1).padding(.top, 4)
+                }
+                .dsCard(padding: 16)
+                DSSectionHeader("Por área")
                 let point = r.lastNight?.point ?? r.deviation.last
-                NavigationLink { IntelTodayView() } label: {
-                    IntelAreaRow(area: IntelArea(section: "Hoy", icon: "sun.max", title: "Tu estado",
-                                                 value: point.map { CoherenceCard.word($0.coherence) } ?? "Pronto",
-                                                 caption: "Coherencia de anoche, deuda fisiológica, previsión y coste cardíaco", color: Theme.green))
-                }
-                .buttonStyle(.plain)
-                ForEach(IntelArea.rows(r)) { area in
-                    NavigationLink { IntelSectionView(title: area.section) } label: { IntelAreaRow(area: area) }
-                        .buttonStyle(.plain)
-                }
-                IntelLink(title: "Comportamientos", subtitle: "Qué ayuda y qué afecta a tu recuperación", icon: "chart.bar.xaxis") { BehaviorsView() }
-                UnlockCard(report: r)
-                PCard {
-                    CardHeader(title: "Tus datos")
-                    Button {
-                        exportURL = model.exportIntelligence()
-                    } label: {
-                        Label("Exportar el análisis (CSV)", systemImage: "tablecells")
+                DSGroup {
+                    RouteLink(.salud(.tuEstado)) {
+                        SaludLinkRow(icon: "sun.max", title: "Tu estado", subtitle: "Coherencia, deuda fisiológica, previsión y coste cardíaco",
+                                     value: point.map { SaludIntel.coherenceWord($0.coherence) } ?? "Pronto")
                     }
+                    ForEach(IntelArea.rows(r)) { a in
+                        if let route = SaludIntel.route(section: a.section) {
+                            RouteLink(route) {
+                                SaludLinkRow(icon: a.section == "Sueño y ritmo" ? "moon.stars" : (a.section == "Respuesta a la carga" ? "figure.run" : "checklist"),
+                                             title: a.title, subtitle: a.caption, value: a.value)
+                            }
+                        }
+                    }
+                }
+                DSGroup {
+                    RouteLink(.salud(.comportamientos)) {
+                        SaludLinkRow(icon: "chart.bar.xaxis", title: "Comportamientos", subtitle: "Qué ayuda y qué afecta a tu Recarga")
+                    }
+                }
+                let locked = all.filter(\.isLocked).sorted { p($0) > p($1) }
+                if !locked.isEmpty {
+                    DSSectionHeader("Por desbloquear")
+                    SaludLockedCard(metrics: Array(locked.prefix(8)), title: "Lo que llevas")
+                }
+                DSSectionHeader("Tus datos")
+                DSGroup {
                     if let url = exportURL {
-                        ShareLink(item: url) { Label("Compartir", systemImage: "square.and.arrow.up") }
+                        ShareLink(item: url) { DSRow(icon: "square.and.arrow.up", label: "Compartir el análisis", subtitle: "CSV listo") }
+                            .buttonStyle(.plain)
+                    } else {
+                        Button { exportURL = model.exportIntelligence() } label: {
+                            DSRow(icon: "square.and.arrow.up", label: "Exportar el análisis", subtitle: "CSV con cada métrica y su fórmula")
+                        }
+                        .buttonStyle(.plain)
                     }
-                    Text("Métricas derivadas de tus propios datos y comparadas solo contigo. Muestran asociaciones, no causas, y no son un diagnóstico médico. Cuando no hay datos suficientes lo indican en vez de inventar un valor.")
-                        .font(.caption).foregroundStyle(Theme.tertiary)
                 }
+                SaludFootnote("Asociaciones, no causas, y no es un diagnóstico. Sin datos suficientes, se dice en vez de inventar un valor.")
+            } else {
+                DSEmptyState(icon: "sparkles", title: "Calculando", message: "Tu análisis aparece en unos segundos.")
             }
         }
     }
-}
 
-struct IntelLink<D: View>: View {
-    let title: String
-    let subtitle: String
-    let icon: String
-    @ViewBuilder let destination: () -> D
-
-    var body: some View {
-        NavigationLink { destination() } label: {
-            HStack(spacing: 12) {
-                Image(systemName: icon).font(.title3).foregroundStyle(Theme.link).frame(width: 30)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.white)
-                    Text(subtitle).font(.caption).foregroundStyle(Theme.secondary)
-                }
-                Spacer()
-                Image(systemName: "chevron.right").foregroundStyle(Theme.tertiary)
-            }
-            .padding(14)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 14))
-        }
-        .buttonStyle(.plain)
-    }
+    private func p(_ m: MetricResult) -> Double { m.unlock.map { Double($0.have) / Double(max($0.need, 1)) } ?? 0 }
 }

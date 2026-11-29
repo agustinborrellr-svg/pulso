@@ -2,79 +2,60 @@ import SwiftUI
 import PulsoStore
 import PulsoECG
 
-/// ECG history, recording (WHOOP MG) and Apple Watch imports.
+// MARK: - 14 Electrocardiograma
+
+/// ECG: record (Pulse Band MG), import from Apple Watch, the demo, and the history.
 struct ECGListView: View {
     @EnvironmentObject var model: AppModel
     @State private var recording = false
     @State private var simulate = false
 
     var body: some View {
-        List {
-            Group {
-            Section {
-                if model.ecgAvailable {
-                    Button {
-                        simulate = false
-                        recording = true
-                    } label: {
-                        Label("Hacer un ECG (30 s)", systemImage: "waveform.path.ecg")
-                    }
-                } else {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Label(model.identity.isMG ? "ECG de la Pulse Band MG: pendiente" : "Tu pulsera no tiene ECG",
-                              systemImage: "waveform.path.ecg.rectangle")
-                            .font(.headline)
+        DSScreen("Electrocardiograma", back: "Salud") {
+            if model.ecgAvailable {
+                Button { simulate = false; recording = true } label: { Label("Hacer un ECG (30 s)", systemImage: "waveform.path.ecg").frame(maxWidth: .infinity) }
+                    .buttonStyle(DSButtonStyle(tint: DS.cor, fullWidth: true))
+            } else {
+                HStack(alignment: .top, spacing: 14) {
+                    Image(systemName: "waveform.path.ecg").font(.system(size: 20)).foregroundStyle(DS.cor).frame(width: 24)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(model.identity.isMG ? "ECG de la Pulse Band MG: pendiente" : "Tu pulsera no tiene ECG").dsFont(18, .semibold).foregroundStyle(DS.t1)
                         Text(model.identity.isMG
-                             ? "Tu pulsera es una MG, pero su protocolo de ECG aún no está documentado. Con el Laboratorio puedes capturar las tramas y, cuando se conozca el formato, se activa aquí sin cambiar nada más."
-                             : "El electrocardiograma necesita los electrodos de la Pulse Band MG. Todo está preparado: cuando tengas una, aparecerá aquí el botón para grabar.")
-                            .font(.caption)
-                            .foregroundStyle(Theme.secondary)
+                             ? "Tu pulsera es una MG, pero su protocolo de ECG aún no está documentado. Cuando se conozca el formato, se activa aquí."
+                             : "El electrocardiograma necesita los electrodos de la Pulse Band MG. Cuando tengas una, aquí aparece el botón para grabar.")
+                            .dsFont(15).foregroundStyle(DS.t2).fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                if model.profile.healthKitEnabled {
-                    Button {
-                        model.importAppleWatchECGs()
-                    } label: {
-                        Label("Importar ECG del Apple Watch", systemImage: "applewatch")
-                    }
-                }
-            } footer: {
-                Text(Rhythm.disclaimer)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .dsCard(padding: 16)
             }
-
-            Section {
-                Button {
-                    simulate = true
-                    recording = true
-                } label: {
-                    Label("Ver una demostración", systemImage: "play.circle")
-                }
-            } header: {
-                Text("Demostración")
-            } footer: {
-                Text("Recorre el proceso con una señal sintética generada por la app. No mide tu corazón, se marca como DEMOSTRACIÓN y no se puede exportar como informe.")
-            }
-
-            Section("Historial") {
-                if model.ecgRecordings.isEmpty {
-                    Text("Sin registros todavía.").foregroundStyle(Theme.secondary)
-                }
-                ForEach(model.ecgRecordings) { r in
-                    NavigationLink {
-                        ECGDetailView(recording: r)
-                    } label: {
-                        ECGRow(recording: r)
+            if model.profile.healthKitEnabled {
+                DSGroup {
+                    Button { model.importAppleWatchECGs() } label: {
+                        SaludLinkRow(icon: "applewatch", title: "Importar ECG del Apple Watch", subtitle: "Desde Apple Salud")
                     }
-                }
-                .onDelete { idx in
-                    for i in idx { model.deleteECG(model.ecgRecordings[i]) }
+                    .buttonStyle(.plain)
                 }
             }
+            DSSectionHeader("Demostración")
+            DSGroup {
+                Button { simulate = true; recording = true } label: {
+                    SaludLinkRow(icon: "play.circle", title: "Ver una demostración", subtitle: "Señal sintética: no mide tu corazón")
+                }
+                .buttonStyle(.plain)
+            }
+            if !model.ecgRecordings.isEmpty {
+                DSSectionHeader("Historial")
+                DSGroup {
+                    ForEach(model.ecgRecordings) { r in
+                        NavigationLink { ECGDetailView(recording: r) } label: { ECGRow(recording: r) }
+                            .buttonStyle(.plain)
+                            .contextMenu { Button("Borrar registro", role: .destructive) { model.deleteECG(r) } }
                     }
-            .listRowBackground(Theme.card)
+                }
+            }
+            SaludFootnote(Rhythm.disclaimer)
         }
-        .pulsoList()
-        .pulsoTitle("Electrocardiograma")
         .fullScreenCover(isPresented: $recording) {
             ECGRecordView(simulated: simulate) { recording = false }
                 .environmentObject(model)
@@ -88,17 +69,10 @@ struct ECGRow: View {
     var body: some View {
         let rhythm = recording.rhythm.flatMap(Rhythm.init(rawValue:)) ?? .inconclusive
         let demo = recording.source == .simulated
-        HStack {
-            Image(systemName: demo ? "play.rectangle" : icon(rhythm))
-                .foregroundStyle(demo ? Theme.secondary : color(rhythm)).frame(width: 28)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(demo ? "Demostración (señal sintética)" : rhythm.title).font(.subheadline.bold())
-                Text("\(Fmt.dayTitle(DayKey.string(ts: recording.start))) \(Fmt.time(recording.start)) · \(source)")
-                    .font(.caption).foregroundStyle(Theme.secondary)
-            }
-            Spacer()
-            if let hr = recording.avgHR { Text("\(Int(hr)) lpm").font(.subheadline.monospacedDigit()).foregroundStyle(Theme.secondary) }
-        }
+        DSRow(icon: demo ? "play.circle" : Self.icon(rhythm), iconColor: demo ? DS.t2 : Self.color(rhythm),
+              label: demo ? "Demostración" : rhythm.title,
+              subtitle: "\(DSFmt.dayMonth(DayKey.string(ts: recording.start))) · \(Fmt.time(recording.start)) · \(source)",
+              value: recording.avgHR.map { "\(Int($0)) lpm" }, chevron: true)
     }
 
     private var source: String {
@@ -109,7 +83,7 @@ struct ECGRow: View {
         }
     }
 
-    func icon(_ r: Rhythm) -> String {
+    static func icon(_ r: Rhythm) -> String {
         switch r {
         case .sinus: return "heart.fill"
         case .irregular: return "exclamationmark.triangle.fill"
@@ -118,17 +92,19 @@ struct ECGRow: View {
         }
     }
 
-    func color(_ r: Rhythm) -> Color {
+    static func color(_ r: Rhythm) -> Color {
         switch r {
-        case .sinus: return Theme.green
-        case .irregular: return Theme.red
-        case .inconclusive: return Theme.secondary
-        default: return Theme.yellow
+        case .sinus: return DS.buena
+        case .irregular: return DSLevel.baja.ink
+        case .inconclusive: return DS.t2
+        default: return DSLevel.justa.ink
         }
     }
 }
 
-/// 30-second recording screen.
+// MARK: - 15 Grabando
+
+/// 30-second recording (full screen). The demo starts on its own; a real one after «Empezar».
 struct ECGRecordView: View {
     @EnvironmentObject var model: AppModel
     let simulated: Bool
@@ -137,77 +113,92 @@ struct ECGRecordView: View {
     @State private var result: ECGRecording?
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 24) {
-                if let r = result {
-                    ScrollView { ECGDetailContent(recording: r) }
-                } else if started {
-                    Spacer()
-                    ZStack {
-                        Circle().stroke(Theme.red.opacity(0.2), lineWidth: 14)
-                        Circle().trim(from: 0, to: model.ecgProgress)
-                            .stroke(Theme.red, style: StrokeStyle(lineWidth: 14, lineCap: .round))
-                            .rotationEffect(.degrees(-90))
-                            .animation(.linear(duration: 1), value: model.ecgProgress)
-                        VStack {
-                            Text("\(Int(30 - model.ecgProgress * 30))").scaledFont(64, weight: .bold, design: .rounded, relativeTo: .largeTitle, maxScale: 1.3).monospacedDigit()
-                            Text("segundos").foregroundStyle(Theme.secondary)
-                        }
-                    }
-                    .frame(width: 220, height: 220)
-                    Text(simulated ? "Generando una señal sintética de demostración…" : "No te muevas y mantén el dedo sobre la pulsera.")
-                        .multilineTextAlignment(.center)
-                        .foregroundStyle(Theme.secondary)
-                    Spacer()
-                } else {
-                    Spacer()
-                    Image(systemName: "hand.point.up.left.fill").scaledFont(64, relativeTo: .largeTitle, maxScale: 1.3).foregroundStyle(Theme.red)
-                    Text(simulated ? "Demostración" : "Antes de empezar").font(.title2.bold())
-                    Text(simulated
-                         ? "Recorre todo el proceso con datos sintéticos: grabación, análisis, trazado y PDF. No es un registro real."
-                         : "Siéntate, apoya el brazo en una mesa y toca el sensor de la pulsera con un dedo de la otra mano durante 30 segundos.")
-                        .multilineTextAlignment(.center)
-                        .foregroundStyle(Theme.secondary)
-                        .padding(.horizontal)
-                    Spacer()
-                    Button {
-                        started = true
-                        model.startECG(simulated: simulated)
-                    } label: {
-                        Text("Empezar").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 6)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(Theme.red)
-                    .padding(.horizontal)
+        VStack(spacing: 0) {
+            ZStack {
+                VStack(spacing: 1) {
+                    Text(simulated ? "Demostración" : "Electrocardiograma").dsFont(17, .semibold).foregroundStyle(DS.t1)
+                    if simulated { Text("Señal sintética").dsFont(12).foregroundStyle(DS.t2) }
                 }
-            }
-            .padding(.bottom)
-            .background(PulsoBackground())
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(result == nil ? "Cancelar" : "Cerrar") {
+                HStack {
+                    Button {
                         if result == nil { model.cancelECG() }
                         onClose()
+                    } label: {
+                        Text(result == nil ? "Cancelar" : "Cerrar").dsFont(16, .semibold).foregroundStyle(DS.t1)
+                            .padding(.horizontal, 16).frame(height: 36).background(DS.card, in: Capsule())
                     }
+                    .buttonStyle(.plain)
+                    Spacer()
                 }
             }
-            .onChange(of: model.lastFinishedECG) { _, id in
-                guard started, let id else { return }
-                result = model.ecgRecordings.first { $0.id == id }
+            .frame(height: 52).padding(.horizontal, DS.gutter).padding(.top, 4)
+            if let r = result {
+                ScrollView { ECGDetailContent(recording: r).padding(.horizontal, DS.gutter).padding(.top, 6) }
+            } else if started {
+                Spacer()
+                ZStack {
+                    Circle().stroke(DS.fill, lineWidth: 12)
+                    Circle().trim(from: 0, to: model.ecgProgress)
+                        .stroke(DS.cor, style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .animation(.linear(duration: 1), value: model.ecgProgress)
+                    VStack(spacing: 2) {
+                        Text("\(Int(30 - model.ecgProgress * 30))").dsFont(64, .semibold).foregroundStyle(DS.t1)
+                        Text("segundos").dsFont(16).foregroundStyle(DS.t2)
+                    }
+                }
+                .frame(width: 210, height: 210)
+                VStack(spacing: 8) {
+                    Text(simulated ? "Generando una señal sintética de demostración…" : "No te muevas y mantén el dedo sobre la pulsera.")
+                        .dsFont(17, .medium).foregroundStyle(DS.t1)
+                    if simulated {
+                        Text("Con una Pulse Band MG: siéntate, apoya el brazo y toca el sensor con un dedo de la otra mano.")
+                            .dsFont(15).foregroundStyle(DS.t2)
+                    }
+                }
+                .multilineTextAlignment(.center).padding(.horizontal, 36).padding(.top, 40)
+                Spacer(); Spacer()
+            } else {
+                Spacer()
+                Image(systemName: "hand.point.up.left.fill").font(.system(size: 54)).foregroundStyle(DS.cor)
+                Text("Antes de empezar").dsFont(22, .semibold).foregroundStyle(DS.t1).padding(.top, 16)
+                Text("Siéntate, apoya el brazo en una mesa y toca el sensor de la pulsera con un dedo de la otra mano durante 30 segundos.")
+                    .dsFont(16).foregroundStyle(DS.t2).multilineTextAlignment(.center).padding(.horizontal, 32).padding(.top, 8)
+                Spacer()
+                Button { start() } label: { Text("Empezar").frame(maxWidth: .infinity) }
+                    .buttonStyle(DSButtonStyle(tint: DS.cor, fullWidth: true))
+                    .padding(.horizontal, DS.gutter).padding(.bottom, 20)
             }
         }
+        .background(DS.bg.ignoresSafeArea())
         .preferredColorScheme(.dark)
+        .onAppear { if simulated && !started { start() } }
+        .onChange(of: model.lastFinishedECG) { _, id in
+            guard started, let id else { return }
+            result = model.ecgRecordings.first { $0.id == id }
+        }
+    }
+
+    private func start() {
+        started = true
+        model.startECG(simulated: simulated)
     }
 }
 
+// MARK: - 16 Registro
+
 struct ECGDetailView: View {
+    @EnvironmentObject var model: AppModel
     let recording: ECGRecording
+    @State private var url: URL?
 
     var body: some View {
-        ScrollView { ECGDetailContent(recording: recording) }
-            .background(PulsoBackground())
-            .pulsoTitle("ECG")
-            .navigationBarTitleDisplayMode(.inline)
+        DSScreen("Registro", subtitle: "\(DSFmt.dayMonth(DayKey.string(ts: recording.start))) · \(Fmt.time(recording.start))", back: "ECG") {
+            if let url { ShareLink(item: url) { DSCircleButton(icon: "square.and.arrow.up") } }
+        } content: {
+            ECGDetailContent(recording: recording)
+        }
+        .task { if recording.source != .simulated { url = model.ecgPDF(recording) } }
     }
 }
 
@@ -219,72 +210,72 @@ struct ECGDetailContent: View {
     @State private var pdfURL: URL?
 
     private func check(_ text: String, _ ok: Bool) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: ok ? "checkmark.square.fill" : "exclamationmark.square.fill")
-                .foregroundStyle(ok ? Theme.green : Theme.yellow)
-            Text(text).font(.subheadline).foregroundStyle(ok ? .white : Theme.yellow)
+        HStack(spacing: 12) {
+            Image(systemName: ok ? "checkmark" : "exclamationmark").font(.system(size: 11, weight: .bold))
+                .foregroundStyle(ok ? DSLevel.buena.ink : DSLevel.justa.ink)
+                .frame(width: 24, height: 24).background((ok ? DS.buena : DS.justa).opacity(0.25), in: Circle())
+            Text(text).dsFont(16).foregroundStyle(ok ? DS.t1 : DSLevel.justa.ink)
         }
     }
 
     var body: some View {
         let demo = recording.source == .simulated
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: DS.stack) {
             if demo {
-                Label("DEMOSTRACIÓN · señal sintética generada por la app. No es un registro de tu corazón ni un resultado médico.",
+                Label("Demostración · señal sintética generada por la app. No es un registro de tu corazón ni un resultado médico.",
                       systemImage: "exclamationmark.triangle.fill")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.black)
-                    .padding(12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Theme.yellow, in: RoundedRectangle(cornerRadius: 10))
+                    .dsFont(14, .semibold).foregroundStyle(DSLevel.justa.ink)
+                    .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(DS.justa.opacity(0.18), in: RoundedRectangle(cornerRadius: 12))
             }
             if let a = analysis {
-                Card {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 4) {
-                            if demo { Caps("El analizador lee en la demostración", size: 10, color: Theme.secondary) }
-                            Text(a.rhythm.title).font(demo ? .headline : .title2.bold())
-                            Text("\(Fmt.dayTitle(DayKey.string(ts: recording.start))) · \(Fmt.time(recording.start))")
-                                .font(.caption).foregroundStyle(Theme.secondary)
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(alignment: .top) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack(spacing: 8) {
+                                Circle().fill(ECGRow.color(a.rhythm)).frame(width: 9, height: 9)
+                                Text(a.rhythm.title).dsFont(24, .semibold).foregroundStyle(DS.t1)
+                            }
+                            Text("\(source) · \(Int((full ?? recording).durationSeconds.rounded())) s").dsFont(14).foregroundStyle(DS.t3)
                         }
                         Spacer()
-                        if let hr = a.heartRate {
-                            VStack {
-                                Text("\(Int(hr.rounded()))").font(.title.bold().monospacedDigit())
-                                Text("lpm").font(.caption).foregroundStyle(Theme.secondary)
-                            }
-                        }
+                        if let hr = a.heartRate { HoyValue(value: "\(Int(hr.rounded()))", unit: "lpm", size: 34) }
                     }
-                    Text(a.rhythm.explanation).font(.footnote).foregroundStyle(Theme.secondary)
+                    Text(a.rhythm.explanation).dsFont(16).foregroundStyle(DS.t1).fixedSize(horizontal: false, vertical: true)
                     if a.rhythm != .inconclusive {
+                        DSDivider()
                         VStack(alignment: .leading, spacing: 10) {
                             check("Fibrilación auricular no detectada", a.rhythm != .irregular)
                             check("Frecuencia alta no detectada", a.rhythm != .highHeartRate)
                             check("Frecuencia baja no detectada", a.rhythm != .lowHeartRate)
                             check("Ritmo sinusal", a.rhythm == .sinus)
                         }
-                        .padding(12)
-                        .background(Color.black.opacity(0.25), in: RoundedRectangle(cornerRadius: 10))
                     }
                 }
+                .dsCard(padding: 16)
             }
             if let f = full {
-                ECGStrip(recording: f, peaks: analysis?.rPeaks ?? [])
+                DSSectionHeader("Trazado", note: "25 mm/s · 10 mm/mV")
+                ECGStrip(recording: f, peaks: analysis?.rPeaks ?? []).dsCard(padding: 12)
             }
             if let url = pdfURL, !demo {
-                ShareLink(item: url) {
-                    Label("Compartir PDF para el médico", systemImage: "doc.richtext").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(Theme.red)
+                ShareLink(item: url) { Label("Compartir PDF para el médico", systemImage: "doc.text").frame(maxWidth: .infinity) }
+                    .buttonStyle(DSButtonStyle(tint: DS.cor, fullWidth: true))
             }
-            Text(Rhythm.disclaimer).font(.caption2).foregroundStyle(Theme.tertiary)
+            SaludFootnote(Rhythm.disclaimer)
         }
-        .padding(16)
         .onAppear {
             full = model.fullECG(recording) ?? recording
             if let f = full { analysis = ECGAnalyzer.analyze(f) }
             pdfURL = model.ecgPDF(recording)
+        }
+    }
+
+    private var source: String {
+        switch recording.source {
+        case .whoopMG: return "Pulse Band MG"
+        case .appleWatch: return "Apple Watch"
+        case .simulated: return "Demostración"
         }
     }
 }
@@ -336,11 +327,11 @@ struct ECGStrip: View {
                     ctx.stroke(trace, with: .color(.white), lineWidth: 1.2)
                     for p in peaks where p >= a && p < b {
                         let x = CGFloat(Double(p - a) / recording.sampleRate) * pxPerSec
-                        ctx.fill(Path(ellipseIn: CGRect(x: x - 2, y: 4, width: 4, height: 4)), with: .color(Theme.yellow))
+                        ctx.fill(Path(ellipseIn: CGRect(x: x - 2, y: 4, width: 4, height: 4)), with: .color(DSLevel.justa.mark))
                     }
                 }
                 .frame(height: 130)
-                .background(Theme.card, in: RoundedRectangle(cornerRadius: 10))
+                .background(DS.bg, in: RoundedRectangle(cornerRadius: 10))
             }
         }
     }
