@@ -1,215 +1,481 @@
 import SwiftUI
 import PulsoStore
 import PulsoAnalytics
+import PulsoIntelligence
+import PulsoECG
 
-/// "SALUD": Edad Pulso, pace of ageing, the vitals monitor, stress and each habit's effect in years.
+/// Tab «Salud» (studio D-salud 01): Edad Pulso and its pace, Análisis in three lines, the health monitor of last night,
+/// what adds and takes years, heart (ECG, blood pressure) and more. Only real data: a block without data is left out.
 struct HealthView: View {
     @EnvironmentObject var model: AppModel
-    @State private var expanded: Set<String> = []
+    @State private var behaviors: Behaviors.Report?
 
     var body: some View {
         let result = model.pulsoAge ?? PulsoAge.compute(days: [], profile: model.profile, today: AppModel.weekStart(model.currentDayKey))
-        Group { // the tab (or the screen that pushes it) owns the NavigationStack
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Caps("Salud", size: 15).frame(maxWidth: .infinity).padding(.top, 8)
-                    AgeOrbHero(result: result)
-                    paceCard(result)
-                    AgeTrendCard()
-                    PlanSummaryCard()
-                    if let day = model.selected {
-                        NavigationLink { HealthMonitorView() } label: { HealthMonitorCard(day: day) }
-                            .buttonStyle(.plain)
-                        if day.stressHourly.contains(where: { $0 != nil }) {
-                            NavigationLink { StressMonitorView() } label: { stressCard(day) }
-                                .buttonStyle(.plain)
+        DSTabScreen(spacing: DS.stack) {
+            header
+        } content: {
+            ageSection(result)
+            analisis
+            monitor
+            habits(result)
+            heart
+            more
+            SaludFootnote("La Edad Pulso es una estimación calculada en tu iPhone. Pulso no es un dispositivo médico.")
+        }
+        .task(id: model.intelligence?.generated) { behaviors = model.behaviorReport() }
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack {
+                Text(SaludDates.today(model.currentDayKey)).dsFont(14, .medium).foregroundStyle(DS.t2)
+                Spacer()
+                if let b = model.battery {
+                    RouteLink(.metric(.bateria)) {
+                        HStack(spacing: 4) {
+                            Image(systemName: "applewatch").font(.system(size: 12))
+                            Text("\(Int(b.rounded())) %").dsFont(14, .medium)
                         }
+                        .foregroundStyle(DS.t2)
                     }
-                    ForEach(["Sueño", "Esfuerzo", "Fitness"], id: \.self) { g in
-                        groupSection(g, result.items.filter { $0.group == g })
-                    }
-                    NavigationLink { VO2MaxView() } label: {
-                        ActionRow(icon: "lungs.fill", title: "Tu VO₂ máx y tu nivel cardiovascular")
-                    }
-                    .buttonStyle(.plain)
-                    NavigationLink { BehaviorsView() } label: {
-                        ActionRow(icon: "chart.bar.xaxis", title: "Qué ayuda y qué afecta a tu recuperación")
-                    }
-                    .buttonStyle(.plain)
-                    NavigationLink { BloodPressureView() } label: {
-                        ActionRow(icon: "gauge.with.needle", title: "Tensión arterial")
-                    }
-                    .buttonStyle(.plain)
-                    NavigationLink { ECGListView() } label: {
-                        ActionRow(icon: "waveform.path.ecg.rectangle", title: "Electrocardiograma")
-                    }
-                    .buttonStyle(.plain)
-                    if model.profile.cycleTracking {
-                        NavigationLink { CycleCalendarView() } label: {
-                            ActionRow(icon: "calendar.circle", title: "Ciclo menstrual")
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    ExplainerCard(title: "¿Qué es la Edad Pulso?",
-                                  text: "Tu edad real ajustada por los hábitos que más se asocian a vivir más y mejor: dormir lo suficiente y con horario regular, moverte a diario, acumular tiempo en zonas de esfuerzo y tener buen VO₂ máx y un pulso en reposo bajo.\n\nCada hábito se compara con el mínimo recomendado para tu edad y sexo: cumplirlo suma 0 años, quedarte por debajo suma y pasarte resta. El tiempo en zonas solo cuenta dentro de actividades. El ritmo de envejecimiento proyecta tu edad dentro de 6 meses si mantienes tu último mes: 1x es al ritmo del calendario, por debajo vas más despacio.")
-                    Text("La Edad Pulso es una estimación orientativa calculada en tu iPhone, no una medida biológica ni un consejo médico.")
-                        .font(.caption)
-                        .foregroundStyle(Theme.secondary)
                 }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 40)
             }
-            .scrollIndicators(.hidden)
-            .background(PulsoBackground().overlay(alignment: .top) {
-                RadialGradient(colors: [Color.orange.opacity(0.18), .clear], center: .topTrailing, startRadius: 10, endRadius: 420)
-                    .ignoresSafeArea()
-            })
-            .toolbar(.hidden, for: .navigationBar)
+            DSLargeTitle("Salud")
+        }
+        .padding(.top, 6)
+    }
+
+    // MARK: Edad Pulso
+
+    @ViewBuilder
+    private func ageSection(_ r: PulsoAge.Result) -> some View {
+        NavigationLink(value: Route.metric(.edadPulso)) { DSSectionHeader("Edad Pulso", chevron: true) }.buttonStyle(.plain)
+        VStack(alignment: .leading, spacing: 12) {
+            NavigationLink(value: Route.metric(.edadPulso)) {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .firstTextBaseline) {
+                        HoyValue(value: r.pulsoAge.map { Fmt.dec($0) } ?? "–", unit: r.pulsoAge == nil ? "" : "años", size: 40)
+                        Spacer()
+                        Text("Se actualiza cada lunes").dsFont(12.5).foregroundStyle(DS.t3)
+                    }
+                    if let d = r.difference {
+                        HStack(spacing: 5) {
+                            Image(systemName: d <= 0 ? "arrowtriangle.down.fill" : "arrowtriangle.up.fill").font(.system(size: 8))
+                            Text(abs(d) < 0.05 ? "Como tu edad real" : "\(Fmt.dec(abs(d))) años más \(d < 0 ? "joven" : "mayor")")
+                                .dsFont(15, .medium)
+                        }
+                        .foregroundStyle(d <= 0 ? DS.cons : DSLevel.justa.ink)
+                        SaludAgeScale(pulso: r.pulsoAge ?? r.age, real: r.age)
+                    } else {
+                        Text("Hacen falta unas semanas de datos para calcularla.").dsFont(14).foregroundStyle(DS.t2)
+                    }
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            DSDivider()
+            NavigationLink(value: Route.metric(.ritmoEnvejecimiento)) {
+                HStack(spacing: 10) {
+                    Image(systemName: "tortoise.fill").font(.system(size: 14)).foregroundStyle(DS.t2)
+                    Text("Ritmo de envejecimiento").dsFont(16).foregroundStyle(DS.t1)
+                    Spacer()
+                    Text(r.pace.map { SaludFmt.pace($0) } ?? "Pronto").dsFont(18, .semibold)
+                        .foregroundStyle(r.pace.map { $0 < 1 ? DS.cons : DSLevel.justa.ink } ?? DS.t3)
+                    DSChevron()
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .dsCard(padding: 16)
+    }
+
+    // MARK: Análisis
+
+    @ViewBuilder
+    private var analisis: some View {
+        NavigationLink(value: Route.salud(.analisis)) { DSSectionHeader("Análisis", chevron: true) }.buttonStyle(.plain)
+        let r = model.intelligence
+        let point = r?.lastNight?.point ?? r?.deviation.last
+        let outlook = r?.outlook
+        let finding = behaviors.flatMap { IntelDiscoveries.findings($0).first }
+        RouteLink(.salud(.analisis)) {
+            VStack(spacing: 0) {
+                if let p = point {
+                    line("Anoche") { SaludDotWord(text: IntelNightCard.verdict(p.coherence), color: SaludIntel.coherenceInk(p.coherence)) }
+                }
+                if let o = outlook {
+                    if point != nil { DSDivider() }
+                    line("Mañana") {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Text("\(Int(o.model.forecast(o.todayInputs).value.rounded()))").dsFont(18, .semibold).foregroundStyle(DS.t1)
+                            Text("Recarga prevista").dsFont(14).foregroundStyle(DS.t2)
+                        }
+                    }
+                }
+                if let f = finding, let p = f.impactPct {
+                    if point != nil || outlook != nil { DSDivider() }
+                    line("Descubrimiento") {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Text(f.label).dsFont(14).foregroundStyle(DS.t1).lineLimit(1)
+                            Text(SaludFmt.pct(p)).dsFont(18, .semibold).foregroundStyle(p >= 0 ? DSLevel.buena.ink : DSLevel.baja.ink)
+                        }
+                    }
+                }
+                if point == nil && outlook == nil && finding == nil {
+                    line("Anoche") { Text(r == nil ? "Calculando…" : "Aún aprendiendo tu patrón").dsFont(15).foregroundStyle(DS.t2) }
+                }
+            }
+            .dsCard(padding: 0)
         }
     }
 
-    // MARK: Pace
-
-    private func paceCard(_ r: PulsoAge.Result) -> some View {
-        PCard {
-            HStack {
-                Caps("Ritmo de envejecimiento", size: 12)
-                Spacer()
-                if let p = r.pace {
-                    DeltaChip(text: p < 0.95 ? "más lento que tu norma" : (p > 1.05 ? "más rápido que tu norma" : "como tu norma"),
-                              delta: Delta(p, 1, higherIsBetter: false, tolerance: 0.05))
-                }
-            }
-            HStack {
-                Label("Lento", systemImage: "tortoise").font(.subheadline)
-                Spacer()
-                Text(r.pace.map { "\(Fmt.dec($0))x" } ?? "–").scaledFont(24, weight: .bold, relativeTo: .title1).monospacedDigit()
-                Spacer()
-                Label("Rápido", systemImage: "hare").font(.subheadline).labelStyle(TrailingIconLabelStyle())
-            }
-            .foregroundStyle(.white)
-            PaceRuler(pace: r.pace)
-                .frame(height: 46)
-            HStack {
-                Text("-1,0x"); Spacer(); Text("1,0x"); Spacer(); Text("3,0x")
-            }
-            .font(.caption2)
-            .foregroundStyle(Theme.secondary)
-            if r.pace == nil {
-                Text("Necesita al menos tres semanas de datos para comparar tu último mes con tus 6 meses.")
-                    .font(.caption).foregroundStyle(Theme.secondary)
-            }
+    private func line<V: View>(_ title: String, @ViewBuilder value: () -> V) -> some View {
+        HStack {
+            Text(title).dsFont(14).foregroundStyle(DS.t2)
+            Spacer(minLength: 10)
+            value()
         }
+        .padding(.horizontal, 14)
+        .frame(minHeight: 54)
+        .contentShape(Rectangle())
     }
 
-    private func stressCard(_ d: DaySummary) -> some View {
-        PCard {
-            CardHeader(title: "Monitor de estrés", chevron: true)
-            HStack(alignment: .bottom) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Caps("Estrés alto de hoy", size: 10, color: Theme.secondary, weight: .semibold)
-                    BigValue(value: Fmt.hmm(d.stressHighMinutes ?? 0), unit: "hrs", size: 30)
+    // MARK: Monitor
+
+    @ViewBuilder
+    private var monitor: some View {
+        let all = model.vitalReadings()
+        let readings = HoyMonitor.order.compactMap { id in all.first { $0.id == id } }
+        let stress = model.selected?.stressPoints.last?.v
+        if !readings.isEmpty {
+            let off = readings.filter { $0.level == .orange || $0.level == .red }
+            NavigationLink(value: Route.hoy(.monitor)) {
+                DSSectionHeader("Monitor de salud", chevron: true) {
+                    if readings.allSatisfy({ $0.level == .none }) {
+                        Text("Calibrando").dsFont(13, .semibold).foregroundStyle(DS.t3)
+                    } else if off.isEmpty {
+                        SaludDotWord(text: "Todo en rango", color: DSLevel.buena.ink, size: 13)
+                    } else {
+                        SaludDotWord(text: "\(off.count) fuera de rango", color: DSLevel.justa.ink, size: 13)
+                    }
                 }
-                Spacer()
-                let window = model.stressWindow(for: d)
-                StressLine(points: window.points, start: window.start, compact: true)
-                    .chartYAxis(.hidden)
-                    .chartXAxis(.hidden)
-                    .frame(width: 170, height: 70)
             }
+            .buttonStyle(.plain)
+            VStack(spacing: 0) {
+                ForEach(readings) { r in
+                    NavigationLink(value: Route.metric(SaludVitals.kind(r.id))) { SaludVitalRow(reading: r) }.buttonStyle(.plain)
+                    DSDivider(inset: 48)
+                }
+                if let s = stress {
+                    NavigationLink(value: Route.metric(.estres)) { SaludStressRow(value: s) }.buttonStyle(.plain)
+                    DSDivider(inset: 14)
+                }
+                HStack {
+                    Text("\(readings.first?.when ?? "Anoche"), frente a tu normal")
+                    Spacer()
+                    if let ts = model.lastSync.map({ Int($0.timeIntervalSince1970) }) { Text("sync \(Fmt.time(ts))") }
+                }
+                .dsFont(12.5).foregroundStyle(DS.t3)
+                .padding(.horizontal, 14).padding(.vertical, 12)
+            }
+            .dsCard(padding: 0)
         }
     }
 
     // MARK: Habits
 
-    private func groupSection(_ title: String, _ items: [PulsoAge.Item]) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .center) {
-                Text(title).scaledFont(22, weight: .semibold, relativeTo: .title1).foregroundStyle(.white)
-                Spacer()
-                legend("arrowtriangle.down.fill", "Prom. de\n6 meses")
-                legend("arrowtriangle.up", "Último\nmes")
-            }
-            .padding(.top, 10)
-            PCard(padding: 0, spacing: 0) {
-                ForEach(items) { item in
-                    habitRow(item)
-                    if item.id != items.last?.id { Divider().overlay(Theme.hairline) }
-                }
-            }
-        }
-    }
-
-    private func legend(_ icon: String, _ text: String) -> some View {
-        HStack(spacing: 4) {
-            Image(systemName: icon).scaledFont(11, relativeTo: .caption1).foregroundStyle(.white)
-            Text(text).scaledFont(11, relativeTo: .caption1).foregroundStyle(Theme.secondary).multilineTextAlignment(.trailing)
-        }
-    }
-
-    private func habitRow(_ item: PulsoAge.Item) -> some View {
-        let open = expanded.contains(item.key)
-        return VStack(alignment: .leading, spacing: 12) {
-            Button {
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    if open { expanded.remove(item.key) } else { expanded.insert(item.key) }
-                }
-            } label: {
-                HStack {
-                    Caps(item.label, size: 12).multilineTextAlignment(.leading)
+    @ViewBuilder
+    private func habits(_ r: PulsoAge.Result) -> some View {
+        let items = r.items.filter { $0.years != nil || $0.longTerm != nil }
+        if !items.isEmpty {
+            DSSectionHeader("Qué te suma y te quita años")
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 12) {
+                    SaludLegend(mark: .dot(DSLevel.buena.mark), text: "Te quita años")
+                    SaludLegend(mark: .dot(DSLevel.justa.mark), text: "Te suma años")
                     Spacer()
-                    Image(systemName: open ? "chevron.up" : "chevron.down").font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                    Text("6 meses").dsFont(12.5).foregroundStyle(DS.t3)
                 }
-            }
-            .buttonStyle(.plain)
-            HStack(alignment: .center, spacing: 12) {
-                HabitRangeBar(item: item, text: format(item, item.longTerm))
-                    .frame(height: 68)
-                VStack(alignment: .trailing, spacing: 0) {
-                    Text(item.counted ? (item.years.map { ($0 > 0 ? "+" : "") + Fmt.dec($0) } ?? "–") : "–")
-                        .scaledFont(20, weight: .bold, relativeTo: .body)
-                        .monospacedDigit()
-                        .foregroundStyle(item.counted ? (item.years.map { $0 > 0.05 ? Theme.worse : ($0 < -0.05 ? Theme.better : Color.white) } ?? Theme.secondary) : Theme.tertiary)
-                    Text("años").font(.caption).foregroundStyle(Theme.secondary)
-                }
-                .frame(width: 58, alignment: .trailing)
-            }
-            if !item.counted, item.years != nil {
-                Text("Ya cuenta tu mejor forma de hacer ejercicio aeróbico (pasos o zonas): no se suma dos veces.")
-                    .font(.caption).foregroundStyle(Theme.tertiary)
-            }
-            if open {
-                Text(advice(item)).font(.subheadline).foregroundStyle(Color(white: 0.82)).fixedSize(horizontal: false, vertical: true)
-                if let r = item.recent {
-                    Text("Último mes: \(format(item, r))" + (item.recentYears.map { " (\($0 > 0 ? "+" : "")\(Fmt.dec($0)) años)" } ?? ""))
-                        .font(.caption).foregroundStyle(Theme.secondary)
-                }
-                Text("Basado en: \(item.source)").font(.caption2).foregroundStyle(Theme.tertiary)
-                if let metric = trendMetric(item.key) {
-                    NavigationLink { TrendDetailView(metric: metric) } label: {
-                        HStack(spacing: 6) {
-                            Caps("Ver tendencia", size: 11, color: Theme.link)
-                            Image(systemName: "arrow.right").font(.caption.bold()).foregroundStyle(Theme.link)
+                .padding(.horizontal, 14).padding(.top, 14).padding(.bottom, 4)
+                ForEach(["Sueño", "Esfuerzo", "Fitness"], id: \.self) { g in
+                    let inGroup = items.filter { $0.group == g }
+                    if !inGroup.isEmpty {
+                        Text(g == "Fitness" ? "Forma física" : g).dsFont(13, .semibold).foregroundStyle(DS.t3)
+                            .padding(.horizontal, 14).padding(.top, 12).padding(.bottom, 2)
+                        ForEach(inGroup) { item in
+                            NavigationLink(value: Route.metric(.habito(item.key))) { SaludHabitRow(item: item, items: items) }
+                                .buttonStyle(.plain)
                         }
                     }
                 }
             }
+            .padding(.bottom, 6)
+            .dsCard(padding: 0)
         }
-        .padding(16)
     }
 
-    private func format(_ item: PulsoAge.Item, _ v: Double?) -> String {
+    // MARK: Heart and more
+
+    @ViewBuilder
+    private var heart: some View {
+        DSSectionHeader("Corazón")
+        let last = model.ecgRecordings.max { $0.start < $1.start }
+        let bp = BloodPressure.average(model.bloodPressure, days: 7)
+        DSGroup {
+            RouteLink(.salud(.ecg)) {
+                SaludLinkRow(icon: "waveform.path.ecg", iconColor: DS.cor, title: "Electrocardiograma",
+                             subtitle: last.map { "Último: \(DSFmt.dayMonth(DayKey.string(ts: $0.start))) · \(SaludECG.title($0).lowercased())" }
+                                 ?? "Importa del Apple Watch o mira una demostración")
+            }
+            RouteLink(.salud(.tension)) {
+                SaludLinkRow(icon: "gauge.with.needle", iconColor: DS.cor, title: "Tensión arterial",
+                             subtitle: bp == nil ? "Apunta las lecturas de tu tensiómetro" : "Media de la semana",
+                             value: bp.map { "\($0.systolic)/\($0.diastolic)" })
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var more: some View {
+        DSSectionHeader("Más")
+        DSGroup {
+            RouteLink(.salud(.tendencias)) { SaludLinkRow(icon: "chart.xyaxis.line", title: "Tendencias", subtitle: "7 días a 1 año, cualquier métrica") }
+            RouteLink(.salud(.comportamientos)) {
+                SaludLinkRow(icon: "chart.bar.xaxis", title: "Qué ayuda y qué afecta", subtitle: "Tus comportamientos frente a tu Recarga")
+            }
+            RouteLink(.metric(.vo2max)) { SaludLinkRow(icon: "lungs.fill", title: "VO₂ máx y nivel cardiovascular", subtitle: "En Actividad") }
+            if model.profile.cycleTracking {
+                RouteLink(.salud(.ciclo)) { SaludLinkRow(icon: "drop", iconColor: DS.cor, title: "Ciclo menstrual", subtitle: "Fases y próxima regla") }
+            }
+            RouteLink(.salud(.informeSalud)) { SaludLinkRow(icon: "doc.text", title: "Informe de salud", subtitle: "PDF de 30 y 180 días para tu médico") }
+        }
+    }
+}
+
+/// «Pulso ● ─── | Real»: where your Edad Pulso sits against your real age.
+struct SaludAgeScale: View {
+    let pulso: Double
+    let real: Double
+
+    var body: some View {
+        let lo = min(pulso, real) - 4, hi = max(pulso, real) + 4
+        let x = { (v: Double) in (v - lo) / (hi - lo) }
+        GeometryReader { g in
+            let w = g.size.width
+            ZStack(alignment: .topLeading) {
+                Capsule().fill(DS.fill).frame(height: 4).offset(y: 6)
+                Capsule().fill(DS.fill2).frame(width: abs(x(real) - x(pulso)) * w, height: 4)
+                    .offset(x: min(x(real), x(pulso)) * w, y: 6)
+                Circle().fill(DS.bien).overlay(Circle().stroke(DS.card, lineWidth: 2)).frame(width: 12, height: 12)
+                    .offset(x: x(pulso) * w - 6, y: 2)
+                Rectangle().fill(DS.t2).frame(width: 1.5, height: 14).offset(x: x(real) * w, y: 1)
+                Text("Pulso").dsFont(12, .medium).foregroundStyle(DS.t2).fixedSize()
+                    .position(x: x(pulso) * w, y: 26)
+                Text("Real \(Fmt.dec(real))").dsFont(12).foregroundStyle(DS.t3).fixedSize()
+                    .position(x: x(real) * w, y: 26)
+            }
+        }
+        .frame(height: 34)
+        .padding(.horizontal, 8)
+        .accessibilityHidden(true)
+    }
+}
+
+/// One vital of the Salud monitor: icon, name, band with last night's dot, value.
+struct SaludVitalRow: View {
+    let reading: VitalReading
+
+    var body: some View {
+        let r = reading
+        let lv = DSLevel(r.level)
+        let color = SaludVitals.color(r.id)
+        HStack(spacing: 12) {
+            Image(systemName: SaludVitals.icon(r.id)).font(.system(size: 15)).foregroundStyle(color).frame(width: 22)
+            Text(SaludVitals.name(r.id)).dsFont(16).foregroundStyle(DS.t1).lineLimit(1).minimumScaleFactor(0.8)
+            Spacer(minLength: 6)
+            if let outer = r.outer, let range = r.range {
+                let lo = outer.lowerBound - (outer.upperBound - outer.lowerBound) * 0.1
+                let hi = outer.upperBound + (outer.upperBound - outer.lowerBound) * 0.1
+                let p = { (v: Double) in (v - lo) / max(hi - lo, 0.001) }
+                SaludBandTrack(band: p(range.lowerBound)...p(range.upperBound), dot: p(r.raw),
+                               dotColor: lv.map { $0 == .buena ? color : $0.ink } ?? DS.t2, bandColor: color.opacity(0.28))
+                    .frame(width: 74)
+            }
+            HoyValue(value: r.asDeviation ? r.monitorValue : r.value, unit: r.unit, size: 17,
+                     color: lv.map { $0 == .buena ? DS.t1 : $0.ink } ?? DS.t1)
+                .frame(minWidth: 70, alignment: .trailing)
+            DSChevron()
+        }
+        .padding(.horizontal, 14)
+        .frame(minHeight: 50)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+struct SaludStressRow: View {
+    let value: Double
+
+    var body: some View {
+        let lv = DSLevel(stress: value)
+        HStack(spacing: 12) {
+            Image(systemName: "wind").font(.system(size: 15)).foregroundStyle(DS.bien).frame(width: 22)
+            Text("Estrés").dsFont(16).foregroundStyle(DS.t1)
+            Spacer(minLength: 6)
+            SaludBandTrack(band: 0...(1 / 3), dot: value / 3, dotColor: lv == .buena ? DS.t1 : lv.ink, bandColor: DS.bien.opacity(0.28))
+                .frame(width: 74)
+            HoyValue(value: Fmt.dec(value), unit: "/ 3", size: 17).frame(minWidth: 70, alignment: .trailing)
+            DSChevron()
+        }
+        .padding(.horizontal, 14)
+        .frame(minHeight: 50)
+        .contentShape(Rectangle())
+    }
+}
+
+enum SaludVitals {
+    static func kind(_ id: String) -> MetricKind {
+        switch id {
+        case "hrv": return .hrv
+        case "rhr": return .rhr
+        case "resp": return .resp
+        case "spo2": return .spo2
+        default: return .temp
+        }
+    }
+
+    static func icon(_ id: String) -> String { HoyMonitor.icons[id] ?? "heart.fill" }
+
+    static func color(_ id: String) -> Color { id == "hrv" || id == "rhr" ? DS.cor : DS.cons }
+
+    static func name(_ id: String) -> String {
+        switch id {
+        case "hrv": return "VFC"
+        case "rhr": return "FC en reposo"
+        case "resp": return "Respiración"
+        case "spo2": return "SpO₂"
+        default: return "Temp. piel"
+        }
+    }
+}
+
+/// One habit of Edad Pulso: icon, name, your 6-month value, a small bar (years) and the years.
+struct SaludHabitRow: View {
+    let item: PulsoAge.Item
+    let items: [PulsoAge.Item]
+
+    var body: some View {
+        let y = item.counted ? item.years : nil
+        HStack(spacing: 12) {
+            Image(systemName: SaludHabits.icon(item.key)).font(.system(size: 15)).foregroundStyle(SaludHabits.color(item.key)).frame(width: 22)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(SaludHabits.name(item.key)).dsFont(16).foregroundStyle(item.counted ? DS.t1 : DS.t2)
+                Text(SaludHabits.subtitle(item, items: items)).dsFont(13).foregroundStyle(DS.t2).lineLimit(1)
+            }
+            Spacer(minLength: 6)
+            if let y {
+                SaludYearsBar(years: y).frame(width: 64, height: 12)
+            }
+            Text(y.map { SaludFmt.years($0) } ?? "–").dsFont(16, .semibold)
+                .foregroundStyle(y.map { SaludHabits.ink($0) } ?? DS.t3)
+                .frame(minWidth: 44, alignment: .trailing)
+            DSChevron()
+        }
+        .padding(.horizontal, 14)
+        .frame(minHeight: 58)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Bar from a centre tick: left (green) takes years off, right (amber) adds them. ±2 years fill a side.
+struct SaludYearsBar: View {
+    let years: Double
+
+    var body: some View {
+        GeometryReader { g in
+            let half = g.size.width / 2
+            let w = half * CGFloat(min(abs(years) / 2, 1))
+            ZStack(alignment: .leading) {
+                Rectangle().fill(DS.sep).frame(height: 1).frame(maxHeight: .infinity)
+                RoundedRectangle(cornerRadius: 2).fill(years < 0 ? DSLevel.buena.mark : DSLevel.justa.mark)
+                    .frame(width: max(w, 3), height: 6)
+                    .offset(x: years < 0 ? half - w : half)
+                Rectangle().fill(DS.t2).frame(width: 1.5, height: 12).offset(x: half - 0.75)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+enum SaludHabits {
+    static func name(_ key: String) -> String {
+        switch key {
+        case "sleepHours": return "Horas de sueño"
+        case "regularity": return "Regularidad"
+        case "zonesLight": return "Zonas 1-3"
+        case "zonesHard": return "Zonas 4-5"
+        case "strength": return "Fuerza"
+        case "steps": return "Pasos"
+        case "vo2max": return "VO₂ máx"
+        case "rhr": return "FC en reposo"
+        default: return key
+        }
+    }
+
+    static func icon(_ key: String) -> String {
+        switch key {
+        case "sleepHours", "regularity": return "moon.fill"
+        case "zonesLight", "zonesHard": return "clock"
+        case "strength": return "dumbbell.fill"
+        case "steps": return "shoeprints.fill"
+        case "vo2max": return "lungs.fill"
+        default: return "heart.fill"
+        }
+    }
+
+    static func color(_ key: String) -> Color {
+        switch key {
+        case "sleepHours", "regularity": return DS.sueno
+        case "vo2max", "rhr": return DS.cor
+        default: return DS.act
+        }
+    }
+
+    static func ink(_ years: Double) -> Color {
+        abs(years) < 0.05 ? DS.t2 : (years < 0 ? DSLevel.buena.ink : DSLevel.justa.ink)
+    }
+
+    /// The habit's value in words ("7 h 05 de media", "2 h 40 a la semana", "9 850 al día").
+    static func value(_ item: PulsoAge.Item, _ v: Double?) -> String {
         guard let v else { return "sin datos" }
         switch item.unit {
-        case "h": return "\(Fmt.hmm(v)) h"
+        case "h": return DSFmt.duration(v)
         case "%": return "\(Int(v.rounded())) %"
-        case "pasos": return "\(Fmt.thousands(v)) pasos"
+        case "pasos": return DSFmt.thousands(v)
         case "lpm": return "\(Int(v.rounded())) lpm"
         default: return "\(Fmt.dec(v)) \(item.unit)"
         }
     }
 
-    private func trendMetric(_ key: String) -> TrendMetric? {
+    static func subtitle(_ item: PulsoAge.Item, items: [PulsoAge.Item]) -> String {
+        if !item.counted {
+            let best = items.first { $0.counted && ["steps", "zonesLight", "zonesHard"].contains($0.key) }
+            return "No suma" + (best.map { " · ya cuenta \(name($0.key))" } ?? "")
+        }
+        guard let v = item.longTerm else { return "Sin datos de 6 meses" }
+        switch item.key {
+        case "sleepHours", "regularity", "rhr": return value(item, v) + " de media"
+        case "steps": return value(item, v) + " al día"
+        case "vo2max": return value(item, v)
+        default: return value(item, v) + " a la semana"
+        }
+    }
+
+    /// Where its trend lives (Actividad or Sueño).
+    static func trend(_ key: String) -> TrendMetric? {
         switch key {
         case "sleepHours": return .sleepHours
         case "regularity": return .regularity
@@ -221,23 +487,42 @@ struct HealthView: View {
         default: return nil
         }
     }
+}
 
-    private func advice(_ item: PulsoAge.Item) -> String {
-        switch item.key {
-        case "sleepHours": return "Lo mejor son 7-8 horas. Cada hora por debajo de 7 sube el riesgo un 6 %; dormir 9 horas o más también lo sube."
-        case "regularity": return "Acostarte y levantarte a horas parecidas, también el fin de semana. La regularidad predice la salud a largo plazo incluso más que las horas."
-        case "zonesLight": return "La recomendación son 150 minutos por semana de actividad moderada (zonas 1-3). Hasta unos 600 minutos el beneficio sigue creciendo."
-        case "zonesHard": return "75 minutos por semana de actividad intensa (zonas 4-5) equivalen a 150 moderados. Con unos 15 minutos ya se nota."
-        case "steps": return "El beneficio crece hasta unos 7.000 pasos al día; a partir de ahí añade poco."
-        case "strength": return "Lo ideal son 30-60 minutos por semana de fuerza (dos sesiones). Mucho más no añade beneficio."
-        case "vo2max": return "Comparado con la media de tu edad y sexo. Sube con entrenos aeróbicos e intervalos; es lo que más predice salud a largo plazo."
-        case "rhr": return "Un pulso en reposo más bajo suele indicar mejor forma. Baja con ejercicio aeróbico, buen sueño y menos alcohol."
-        default: return ""
-        }
+enum SaludDates {
+    /// "Lun 16 nov".
+    static func today(_ key: String) -> String {
+        guard let d = DayKey.date(key) else { return "" }
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "es_ES")
+        f.dateFormat = "EEE d MMM"
+        let s = f.string(from: d).replacingOccurrences(of: ".", with: "")
+        return s.prefix(1).uppercased() + s.dropFirst()
+    }
+
+    /// "Lunes, 16 nov".
+    static func long(_ key: String) -> String {
+        guard let d = DayKey.date(key) else { return "" }
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "es_ES")
+        f.dateFormat = "EEEE, d MMM"
+        let s = f.string(from: d).replacingOccurrences(of: ".", with: "")
+        return s.prefix(1).uppercased() + s.dropFirst()
     }
 }
 
-/// The orb with your Edad Pulso.
+extension SaludFmt {
+    /// "−1,0x".
+    static func pace(_ p: Double) -> String { (p < 0 ? "−" : "") + Fmt.dec(abs(p)) + "x" }
+}
+
+enum SaludECG {
+    static func title(_ r: ECGRecording) -> String {
+        if r.source == .simulated { return "Demostración" }
+        return (r.rhythm.flatMap(Rhythm.init(rawValue:)) ?? .inconclusive).title
+    }
+}
+
 struct AgeOrbHero: View {
     let result: PulsoAge.Result
 
@@ -331,31 +616,6 @@ struct ParticleOrb: View {
     }
 }
 
-/// Tick ruler from -1x to 3x with the pace marker.
-struct PaceRuler: View {
-    let pace: Double?
-
-    var body: some View {
-        GeometryReader { geo in
-            let w = geo.size.width
-            ZStack(alignment: .leading) {
-                HStack(spacing: 0) {
-                    ForEach(0..<60, id: \.self) { i in
-                        Rectangle().fill(Color.white.opacity(i % 15 == 0 ? 0.6 : 0.28))
-                            .frame(width: 1.5, height: i % 15 == 0 ? 30 : 22)
-                            .frame(maxWidth: .infinity)
-                    }
-                }
-                if let p = pace {
-                    let x = (min(3, max(-1, p)) + 1) / 4 * w
-                    Rectangle().fill(.white).frame(width: 3, height: 42).offset(x: x - 1.5)
-                }
-            }
-            .frame(height: geo.size.height)
-        }
-    }
-}
-
 /// Gradient bar from poor (orange) to optimal (green) with ▼ recent and △ six-month markers.
 struct HabitRangeBar: View {
     let item: PulsoAge.Item
@@ -420,63 +680,3 @@ struct HabitRangeBar: View {
     }
 }
 
-/// Five vitals against your normal range.
-struct HealthMonitorCard: View {
-    @EnvironmentObject var model: AppModel
-    let day: DaySummary
-
-    var body: some View {
-        let b = Baselines.from(history: model.days.filter { $0.day < day.day })
-        let checks: [(String, String, Bool?)] = [
-            ("lungs", "FR", z(day.respRate, b.resp)),
-            ("drop", "SPO₂ (EXP.)", z(day.spo2, b.spo2)),
-            ("heart", "FCR", z(day.rhr, b.rhr)),
-            ("waveform.path.ecg", "VFC", z(day.hrv.flatMap { $0 > 0 ? log($0) : nil }, b.lnHRV)),
-            ("thermometer.medium", "TEMP", z(day.skinTemp, b.temp)),
-        ]
-        let measured = checks.compactMap(\.2)
-        PCard {
-            CardHeader(title: "Monitor de salud", chevron: true)
-            HStack {
-                ForEach(Array(checks.enumerated()), id: \.offset) { i, c in
-                    VStack(spacing: 8) {
-                        Image(systemName: c.0).font(.title3).foregroundStyle(.white)
-                        Caps(c.1, size: 10)
-                        Image(systemName: c.2 == nil ? "minus" : (c.2! ? "checkmark" : "exclamationmark"))
-                            .font(.caption.bold())
-                            .foregroundStyle(c.2 == nil ? Theme.secondary : (c.2! ? Color.black : Color.black))
-                            .frame(width: 22, height: 22)
-                            .background(c.2 == nil ? Theme.cardHighlight : (c.2! ? Theme.better : Theme.worse), in: RoundedRectangle(cornerRadius: 5))
-                    }
-                    .frame(maxWidth: .infinity)
-                    if i < checks.count - 1 { Divider().overlay(Theme.hairline).frame(height: 70) }
-                }
-            }
-            HStack(spacing: 10) {
-                let ok = measured.filter { $0 }.count
-                Image(systemName: ok == measured.count ? "checkmark.square.fill" : "exclamationmark.square.fill")
-                    .foregroundStyle(ok == measured.count ? Theme.better : Theme.worse)
-                Text(measured.isEmpty ? "Calibrando tus rangos normales" : "\(ok)/\(measured.count) métricas dentro de tu rango")
-                    .font(.subheadline).foregroundStyle(.white)
-            }
-            .padding(10)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.black.opacity(0.3), in: RoundedRectangle(cornerRadius: 8))
-        }
-    }
-
-    /// In range = within 2 spreads of your usual.
-    private func z(_ v: Double?, _ base: Baseline?) -> Bool? {
-        guard let v, let base, base.isUsable else { return nil }
-        return abs(base.z(v)) < 2
-    }
-}
-
-struct TrailingIconLabelStyle: LabelStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 6) {
-            configuration.title
-            configuration.icon
-        }
-    }
-}

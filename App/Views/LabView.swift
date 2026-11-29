@@ -14,97 +14,87 @@ struct LabView: View {
     @State private var loops = 2
 
     var body: some View {
-        Form {
-            Group {
-            Section {
-                NavigationLink("Dormirse (prueba en silencio)") { SleepOnsetLabView() }
-            } footer: {
-                Text("Estima con el pulso en directo cuándo te duermes tras «Respiración para dormir» o en una siesta de prueba, y lo compara con lo que dice la noche descargada. No vibra ni avisa.")
-            }
-            Section {
-                Toggle("Grabar tramas", isOn: $capturing)
-                    .onChange(of: capturing) { _, on in model.strap.setCapture(on, all: captureAll) }
-                Toggle("Grabar también las conocidas", isOn: $captureAll)
-                    .onChange(of: captureAll) { _, all in if capturing { model.strap.setCapture(true, all: all) } }
-                Button("Crear archivo para compartir") {
+        DSScreen("Laboratorio", back: "Acerca de") {
+            DSGroupLabel("Captura de tramas")
+            DSGroup(footer: "Guarda los mensajes de la pulsera que Pulso aún no entiende, para descifrar su formato (hasta 20.000, en memoria; se para al salir). «Crear archivo» hace un .txt con hora, canal y bytes. Nunca incluye tu nombre ni tus métricas.") {
+                DSToggleRow(label: "Grabar tramas", isOn: $capturing).dsRowInset(14)
+                DSToggleRow(label: "Grabar también las conocidas", isOn: $captureAll).dsRowInset(14)
+                DSButtonRow(label: "Crear archivo para compartir") {
                     model.strap.exportCapture { text, c in
                         counts = c
                         let url = FileManager.default.temporaryDirectory.appendingPathComponent("pulso-captura-\(Int(Date().timeIntervalSince1970)).txt")
                         if (try? text.write(to: url, atomically: true, encoding: .utf8)) != nil { exportURL = url }
                     }
                 }
+                .dsRowInset(14)
                 if let url = exportURL {
-                    ShareLink(item: url) { Label("Compartir captura", systemImage: "square.and.arrow.up") }
+                    ShareLink(item: url) { DSRow(label: "Compartir captura", chevron: true) }.buttonStyle(.plain).dsRowInset(14)
                 }
-                Button("Borrar captura", role: .destructive) {
+                DSButtonRow(label: "Borrar captura", destructive: true) {
                     model.strap.clearCapture()
                     counts = [:]
                     exportURL = nil
                 }
-                if !counts.isEmpty {
-                    ForEach(counts.keys.sorted(), id: \.self) { t in
-                        LabeledContent("Tipo \(t)\(Self.typeName(t))", value: "\(counts[t] ?? 0)")
-                            .font(.caption.monospaced())
+                .dsRowInset(14)
+                ForEach(counts.keys.sorted(), id: \.self) { t in
+                    DSRow(label: "Tipo \(t)\(Self.typeName(t))", value: "\(counts[t] ?? 0)", keyValue: true).dsRowInset(14)
+                }
+            }
+            .onChange(of: capturing) { _, on in model.strap.setCapture(on, all: captureAll) }
+            .onChange(of: captureAll) { _, all in if capturing { model.strap.setCapture(true, all: all) } }
+
+            DSGroupLabel("Vibración")
+            DSGroup(footer: "Solo hace vibrar: no cambia ningún ajuste de la pulsera. La pareja 47/152 es la de las notificaciones.") {
+                stepper("Efecto A", $effectA, 1...251)
+                stepper("Efecto B", $effectB, 0...251)
+                stepper("Repeticiones", $loops, 1...8)
+                DSButtonRow(label: "Vibrar") { model.strap.haptic(effects: [UInt8(effectA), UInt8(effectB)], loops: UInt8(loops)) }
+                    .disabled(!model.strapState.isConnected).dsRowInset(14)
+                DSButtonRow(label: "Parar vibración") { model.strap.stopHaptics() }.dsRowInset(14)
+                DSButtonRow(label: "Respiración guiada con vibración (1 min)") { model.startBreathingGuide() }
+                    .disabled(!model.strapState.isConnected || model.breathingGuideActive).dsRowInset(14)
+            }
+
+            DSGroupLabel("Emparejamiento")
+            DSGroup(footer: "En automático, si un modo falla Pulso prueba el otro solo.") {
+                DSRow(label: "Modo de conexión") {
+                    Picker("", selection: Binding(get: { model.strap.forcedMode?.rawValue ?? "auto" }, set: { v in
+                        model.strap.setForcedMode(HandshakeMode(rawValue: v))
+                    })) {
+                        Text("Automático").tag("auto")
+                        ForEach(HandshakeMode.allCases, id: \.rawValue) { Text($0.label).tag($0.rawValue) }
                     }
+                    .pickerStyle(.menu).labelsHidden().tint(DS.t2)
                 }
-            } header: {
-                Text("Captura de tramas")
-            } footer: {
-                Text("«Grabar tramas» guarda en memoria (hasta 20.000) los mensajes de la pulsera que Pulso aún no entiende, por ejemplo el ECG de una MG. «También las conocidas» añade los que sí entiende (pulso, historial…), útil para comparar; gasta algo más de memoria pero no de batería de la pulsera. La grabación se para al salir de esta pantalla y no se guarda sola: «Crear archivo» hace un .txt temporal (hora, canal y bytes en hexadecimal) para enviarlo y descifrar el formato. Nunca contiene tu nombre ni tus métricas calculadas.")
+                .dsRowInset(14)
+                DSRow(label: "En uso", value: model.strap.mode.label).dsRowInset(14)
+                DSRow(label: "Último que funcionó", value: model.strap.workedMode?.label ?? "ninguno aún").dsRowInset(14)
             }
 
-            Section {
-                Stepper("Efecto A: \(effectA)", value: $effectA, in: 1...251)
-                Stepper("Efecto B: \(effectB)", value: $effectB, in: 0...251)
-                Stepper("Repeticiones: \(loops)", value: $loops, in: 1...8)
-                Button("Vibrar") {
-                    model.strap.haptic(effects: [UInt8(effectA), UInt8(effectB)], loops: UInt8(loops))
-                }
-                .disabled(!model.strapState.isConnected)
-                Button("Parar vibración") { model.strap.stopHaptics() }
-                Button("Respiración guiada con vibración (1 min)") { model.startBreathingGuide() }
-                    .disabled(!model.strapState.isConnected || model.breathingGuideActive)
-            } header: {
-                Text("Vibración")
-            } footer: {
-                Text("Prueba formas de onda del motor de vibración (efectos 1–251; la pareja 47/152 es la de las notificaciones normales). Sirve para elegir vibraciones para alarmas y avisos. Solo hace vibrar: no cambia ningún ajuste de la pulsera.")
+            DSGroupLabel("Pulsera")
+            DSGroup(footer: "Los registros que esta versión no sabe leer se guardan tal cual antes de confirmarlos a la pulsera: una versión futura podrá leerlos.") {
+                DSRow(label: "Estado", value: "\(model.strapState)").dsRowInset(14)
+                DSRow(label: "Modelo", value: model.identity.isMG ? "Pulse Band MG" : "Pulse Band 5.0").dsRowInset(14)
+                if !model.identity.hardware.isEmpty { DSRow(label: "Hardware", value: model.identity.hardware).dsRowInset(14) }
+                if !model.identity.firmware.isEmpty { DSRow(label: "Firmware", value: model.identity.firmware).dsRowInset(14) }
+                DSRow(label: "Registros sin decodificar", value: "\((try? model.db.undecodedRecordCount()) ?? 0)").dsRowInset(14)
+                NavigationLink { ConnectionLogView() } label: { DSRow(label: "Registro de conexión", chevron: true) }.buttonStyle(.plain).dsRowInset(14)
+                NavigationLink { SleepOnsetLabView() } label: { DSRow(label: "Dormirse (prueba en silencio)", chevron: true) }.buttonStyle(.plain).dsRowInset(14)
             }
-
-            Section {
-                Picker("Modo de conexión", selection: Binding(get: { model.strap.forcedMode?.rawValue ?? "auto" }, set: { v in
-                    model.strap.setForcedMode(HandshakeMode(rawValue: v))
-                })) {
-                    Text("Automático").tag("auto")
-                    ForEach(HandshakeMode.allCases, id: \.rawValue) { Text($0.label).tag($0.rawValue) }
-                }
-                LabeledContent("En uso", value: model.strap.mode.label)
-                LabeledContent("Último que funcionó", value: model.strap.workedMode?.label ?? "ninguno aún")
-            } header: {
-                Text("Emparejamiento")
-            } footer: {
-                Text("En automático, si un modo falla Pulso prueba el otro solo. Secuencial sigue el orden de OpenStrap: suscripciones de una en una, con esperas.")
-            }
-
-            Section {
-                LabeledContent("Estado", value: "\(model.strapState)")
-                LabeledContent("Modelo", value: model.identity.isMG ? "MG" : "5.0")
-                LabeledContent("Hardware", value: model.identity.hardware.isEmpty ? "–" : model.identity.hardware)
-                LabeledContent("Firmware", value: model.identity.firmware.isEmpty ? "–" : model.identity.firmware)
-                LabeledContent("Registros sin decodificar guardados", value: "\((try? model.db.undecodedRecordCount()) ?? 0)")
-                NavigationLink("Registro de conexión") { ConnectionLogView() }
-            } header: {
-                Text("Pulsera")
-            } footer: {
-                Text("Los registros del historial en un formato que esta versión no sabe leer se guardan tal cual antes de confirmarlos a la pulsera, para no perderlos: una versión futura podrá leerlos.")
-            }
-                    }
-            .listRowBackground(Theme.card)
         }
-        .pulsoList()
-        .pulsoTitle("Laboratorio")
         .onDisappear {
             if capturing { model.strap.setCapture(false, all: false) }
         }
+    }
+
+    private func stepper(_ label: String, _ v: Binding<Int>, _ r: ClosedRange<Int>) -> some View {
+        DSRow(label: label) {
+            HStack(spacing: 12) {
+                Text("\(v.wrappedValue)").dsFont(16, .semibold).foregroundStyle(DS.t1)
+                SaludStepper(value: v, range: r)
+            }
+        }
+        .dsRowInset(14)
     }
 
     static func typeName(_ t: UInt8) -> String {

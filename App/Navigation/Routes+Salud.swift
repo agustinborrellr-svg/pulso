@@ -47,6 +47,10 @@ enum SaludRoute: AreaRoute {
     case ciclo
     /// 25 Laboratorio.
     case laboratorio
+    /// 20 Tensión sin lecturas (screenshot of the empty state; nothing links here).
+    case tensionVacia
+    /// 24 Análisis los primeros días (screenshot of the empty state; nothing links here).
+    case analisisAprendiendo
 
     var presentation: RoutePresentation {
         switch self {
@@ -62,7 +66,7 @@ enum SaludRoute: AreaRoute {
         ("habitosPrediccion", .habitosPrediccion), ("todasMetricas", .todasMetricas), ("explorador", .explorador),
         ("informeMensual", .informeMensual), ("ecg", .ecg), ("ecgGrabando", .ecgGrabando), ("ecgDetalle", .ecgDetalle(start: nil)),
         ("informeSalud", .informeSalud), ("tension", .tension), ("tensionNueva", .tensionNueva), ("ciclo", .ciclo),
-        ("laboratorio", .laboratorio),
+        ("laboratorio", .laboratorio), ("tensionVacia", .tensionVacia), ("analisisAprendiendo", .analisisAprendiendo),
     ]
 }
 
@@ -87,14 +91,16 @@ struct SaludDestination: View {
         case .ecg: ECGListView()
         case .ecgGrabando: ECGRecordView(simulated: true, onClose: { dismiss() })
         case .ecgDetalle(let start):
-            if let r = start.flatMap({ s in model.ecgRecordings.first { $0.start == s } }) ?? model.ecgRecordings.first {
+            if let r = start.flatMap({ s in model.ecgRecordings.first { $0.start == s } }) ?? model.ecgRecordings.first(where: { $0.source != .simulated }) ?? model.ecgRecordings.first {
                 ECGDetailView(recording: r)
             } else {
                 ECGListView()
             }
-        case .informeSalud: HealthMonitorView()
+        case .informeSalud: SaludHealthReportView()
         case .tension: BloodPressureView()
-        case .tensionNueva: NavigationStack { BloodPressureView() }
+        case .tensionNueva: BloodPressureNewSheet()
+        case .tensionVacia: BloodPressureView(forceEmpty: true)
+        case .analisisAprendiendo: TrendsView(initialMode: 1, forceLearning: true)
         case .ciclo: CycleCalendarView()
         case .laboratorio: LabView()
         }
@@ -107,8 +113,10 @@ struct SaludMetricDestination: View {
 
     var body: some View {
         switch kind {
-        case .ritmoEnvejecimiento, .habito:
-            PulsoAgeDetailView()
+        case .ritmoEnvejecimiento:
+            SaludPaceView()
+        case .habito(let key):
+            SaludHabitView(key: key)
         case .intel(let id):
             if let m = model.intelligence?.metric(id) {
                 MetricDetailView(metric: m)
