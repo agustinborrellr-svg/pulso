@@ -552,7 +552,7 @@ struct SuenoLatencyDetail: View {
 
     var body: some View {
         // Latency lives in each night's session: read the last 40 nights.
-        let pairs: NightPairs = model.days.suffix(40).compactMap { d in
+        let pairs: NightPairs = model.days.suffix(40).compactMap { d -> (day: String, v: Double)? in
             guard d.day <= model.selectedDay, let s = model.sleep(for: d) else { return nil }
             return (day: d.day, v: s.latencyMinutes)
         }

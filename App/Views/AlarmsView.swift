@@ -596,7 +596,7 @@ struct WakeCallTestCard: View {
                            "Hasta que la prueba salga bien, cuenta con el aviso del iPhone. Pulsa, bloquea el iPhone y espera un minuto.")
                     action("Probar ahora (1 min)") { model.startWakeCallTest() }
                 }
-            case .armed(let at), .confirmed(let at):
+            case .armed(let at)?, .confirmed(let at)?:
                 header("lock.fill", DS.t2, "Bloquea el iPhone y espera",
                        "Si funciona, te llega una notificación. La pulsera no debería vibrar.")
                 VStack(alignment: .leading, spacing: 10) {
@@ -605,10 +605,10 @@ struct WakeCallTestCard: View {
                     stepRow(false, "Despierta a Pulso")
                 }
                 .padding(.leading, 34)
-            case .worked:
+            case .worked?:
                 header("checkmark.circle.fill", DSLevel.buena.ink, "Funciona", "La pulsera ha despertado a Pulso con el iPhone bloqueado.")
                 action("Volver a probar") { model.wakeCallTest = nil }
-            case .failed(let why):
+            case .failed(let why)?:
                 header("xmark.circle.fill", DSLevel.baja.ink, "No ha funcionado", why)
                 action("Volver a probar") { model.wakeCallTest = nil }
             }
