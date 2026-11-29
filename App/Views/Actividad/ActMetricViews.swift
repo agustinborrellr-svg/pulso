@@ -269,7 +269,7 @@ struct LoadDetailView: View {
     /// «Qué ha sumado»: the last 7 days' load (TRIMP) with what you did each day.
     @ViewBuilder
     private func added(_ series: [TrainingLoad.Point]) -> some View {
-        let week = Array(series.suffix(7))
+        let week = Array(series.suffix(7)).filter { $0.load > 0 || model.day($0.day) != nil }
         let top = max(1, week.map(\.load).max() ?? 1)
         if week.contains(where: { $0.load > 0 }) {
             DSSectionHeader("Qué ha sumado", note: "últimos 7 días")
