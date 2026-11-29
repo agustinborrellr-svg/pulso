@@ -40,8 +40,10 @@ struct DeviceView: View {
     private var hero: some View {
         HStack(alignment: .center, spacing: 8) {
             StrapIllustration(metallic: model.identity.isMG)
+                .frame(width: 120, height: 150)
                 .frame(maxWidth: .infinity)
-                .frame(height: 170)
+                .frame(height: 190)
+                .clipped()
                 .accessibilityHidden(true)
             HStack(alignment: .center, spacing: 14) {
                 VStack(alignment: .trailing, spacing: 4) {

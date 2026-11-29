@@ -148,7 +148,7 @@ struct JournalEditor: View {
     @State private var day = DayKey.string(Date())
 
     var body: some View {
-        DSScreen("Diario de hábitos", back: "Tú") {
+        DSScreen("Diario", subtitle: "de hábitos", back: "Tú") {
             HStack(spacing: 4) {
                 Button { day = DayKey.shift(day, days: -1) } label: {
                     Image(systemName: "chevron.left").font(.system(size: 14, weight: .semibold)).frame(width: 34, height: 34)

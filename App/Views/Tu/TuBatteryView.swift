@@ -124,7 +124,7 @@ struct TuBatteryView: View {
                 }
             }
             .chartXScale(domain: date(from)...date(now))
-            .chartYScale(domain: 0...108)
+            .chartYScale(domain: 0...122)
             .chartYAxis {
                 AxisMarks(position: .trailing, values: [25.0, 50, 75, 100]) { v in
                     AxisGridLine().foregroundStyle(DS.sep)
@@ -140,7 +140,8 @@ struct TuBatteryView: View {
                     }
                 }
             }
-            .frame(height: 190)
+            .chartPlotStyle { $0.padding(.top, 4) }
+            .frame(height: 200)
             .accessibilityLabel("Nivel de batería")
             if !stats.isEmpty {
                 DSDivider()
@@ -170,7 +171,7 @@ struct TuBatteryView: View {
             return out
         }
         let step = period.days > 7 ? 7 : 1
-        let today = cal.startOfDay(for: date(to)).addingTimeInterval(12 * 3600)
+        let today = cal.startOfDay(for: date(to))
         let ticks = stride(from: 0, through: period.days - 1, by: step).map { today.addingTimeInterval(-Double($0) * 86_400) }
         return Array(ticks.filter { $0 >= date(from) }.reversed())
     }

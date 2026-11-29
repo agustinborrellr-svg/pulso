@@ -31,7 +31,7 @@ struct WhoopImportView: View {
     // MARK: 12 Importar
 
     private var pickScreen: some View {
-        DSScreen("Importar historial", back: "Tú") {
+        DSScreen("Importar", subtitle: "tu historial", back: "Tú") {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: "square.and.arrow.down").font(.system(size: 18, weight: .medium)).foregroundStyle(DS.t1).frame(width: 22)
                 VStack(alignment: .leading, spacing: 2) {
@@ -103,7 +103,7 @@ struct WhoopImportView: View {
     // MARK: 13 Resultado
 
     private func resultScreen(_ r: WhoopImportSummary) -> some View {
-        DSScreen("Importar historial", back: "Tú") {
+        DSScreen("Importar", subtitle: "tu historial", back: "Tú") {
             Button("Hecho") { result = nil }
                 .buttonStyle(DSButtonStyle(size: .small, gray: true))
         } content: {

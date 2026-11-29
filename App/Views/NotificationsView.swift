@@ -66,7 +66,7 @@ struct NotificationsView: View {
                     Button { prefs.strapBuzz[kind] = !buzz } label: {
                         HStack(spacing: 4) {
                             Image(systemName: buzz ? "checkmark.circle.fill" : "circle").font(.system(size: 11, weight: .semibold))
-                            Text(buzz ? "Vibra la pulsera" : "Sin vibrar la pulsera").dsFont(12.5, .medium)
+                            Text(buzz ? "Vibra la pulsera" : "Vibrar también la pulsera").dsFont(12.5, .medium)
                         }
                         .foregroundStyle(buzz ? DSLevel.buena.ink : DS.t3)
                     }
