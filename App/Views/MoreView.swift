@@ -70,8 +70,8 @@ struct ProfileEditor: View {
                     stepperRow("FC máxima", "\(profile.maxHROverride ?? 185) lpm",
                                value: Binding(get: { Double(profile.maxHROverride ?? 185) }, set: { profile.maxHROverride = Int($0) }),
                                range: 120...230)
-                } else if model.maxHR > 0 {
-                    DSRow(label: "FC máxima estimada", value: "\(model.maxHR) lpm")
+                } else if model.heartRateModel.maxHR > 0 {
+                    DSRow(label: "FC máxima estimada", value: "\(Int(model.heartRateModel.maxHR.rounded())) lpm")
                 }
             }
 
@@ -702,7 +702,6 @@ enum TuStorage {
     static func short(_ bytes: Int64) -> String {
         let f = ByteCountFormatter()
         f.countStyle = .file
-        f.locale = Locale(identifier: "es_ES")
         return f.string(fromByteCount: bytes).replacingOccurrences(of: "\u{00A0}", with: " ")
     }
 }

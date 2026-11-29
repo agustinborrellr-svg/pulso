@@ -46,7 +46,8 @@ enum TuRoute: AreaRoute {
     }
 
     static let shots: [(String, TuRoute)] = [
-        ("perfil", .perfil), ("pulsera", .pulsera), ("pulseraAvanzado", .pulseraAvanzado), ("emparejar", .emparejar),
+        ("perfil", .perfil), ("pulsera", .pulsera), ("pulseraAvanzado", .pulseraAvanzado), ("emparejar", .emparejar(step: 0)),
+        ("emparejarTocar", .emparejar(step: 1)), ("emparejarElegir", .emparejar(step: 2)),
         ("registro", .registro), ("guiaEmparejamiento", .guiaEmparejamiento), ("avisos", .avisos), ("conexiones", .conexiones),
         ("importar", .importar), ("copias", .copias), ("diario", .diario), ("dobleToque", .dobleToque),
         ("guia", .guia(page: 0)), ("guiaRecarga", .guia(page: 3)), ("comoSeCalcula", .comoSeCalcula), ("acerca", .acerca),

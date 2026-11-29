@@ -445,3 +445,10 @@ Límite: el plan gratuito da unos 200 minutos de Mac al mes en repos privados. N
   `HoyEstresView`, `HoyTendenciasView`, `HoyEdadPulsoView` (sin márgenes), `HoyWorkoutView`, `HoyActividadesDiaView`, `HoyStartActivitySheet`; piezas en `HoyDetailKit`.
 - Hojas Agregar/Elegir actividad rehechas en `AddActivitySheet.swift`; calendario = `HomeDayPicker` (4 niveles); ruta `.calendario` vuelve a Hoy y lo abre.
 - Hoy enlaza todo por rutas (arcos, monitor, cabeceras, filas, batería → `.metric(.bateria)`). «Qué la mueve en ti» omitido en las constantes (solo existe en el explorador).
+
+## Estado (2026-11-24, rediseño: Tú)
+
+- Pestaña Tú (studio E-tu) en `YouTab` + `App/Views/Tu/` (`TuKit`, `TuBatteryView` = `.metric(.bateria)` con `BatteryLog` 24 h/7 d/30 d, cargas detectadas y «Qué la gasta»; `TuDoubleTapView`; `TuAboutView`: 7 toques en Versión → `.salud(.laboratorio)`).
+  `DeviceView(tab:)`, `PairingFlowView(startStep:)` («Paso n de 4»), Perfil, Diario (chips con `TuFlowLayout`), Registro, Emparejar, Cómo se calcula (acordeón), Copias (tamaños reales de base/copias/archivo + borrar con su diálogo), Avisos, Conexiones e Importar (pantalla de resultado propia; nunca nombra la otra app) pasados al DS. Solo UI: misma lógica.
+- Ocultos si no hay dato: firmware/hardware/serie/modelo, «Te dura», «Última carga», «Qué la gasta» (necesita 2 h con y sin directo), valores de Conexiones/Despertador. En capturas de CI (sin pulsera) la batería usa una serie simulada solo con `AppMode.screenshots` + demo.
+- Capturas: `tab.tu`, `r.tu.<perfil|pulsera|pulseraAvanzado|emparejar|emparejarTocar|emparejarElegir|registro|guiaEmparejamiento|avisos|conexiones|importar|copias|diario|dobleToque|guia|guiaRecarga|comoSeCalcula|acerca>`, `r.metric.bateria`.
