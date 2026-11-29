@@ -2,245 +2,138 @@ import SwiftUI
 import PulsoStore
 import PulsoFeatures
 
-/// "CONFIGURACIÓN DEL DISPOSITIVO": connection, battery, heart-rate broadcast and the strap's tools.
+/// Pulsera (studio E-tu 03 Estado / 04 Avanzado): battery, connection, the strap's own data and its tools.
+/// Only the UI changed in the redesign: the actions call the same model methods as before.
 struct DeviceView: View {
     @EnvironmentObject var model: AppModel
-    @Environment(\.dismiss) private var dismiss
-    @State private var tab = 0
+    @State private var tab: Int
     @State private var confirmForget = false
     @State private var diagnosticsURL: URL?
+    @State private var preparingDiagnostics = false
     @State private var pairing = false
 
+    init(tab: Int = 0) {
+        _tab = State(initialValue: tab)
+    }
+
     var body: some View {
-        VStack(spacing: 0) {
-            ScreenHeader(title: "Configuración del dispositivo", back: { dismiss() }) {
-                NavigationLink { PairingGuideView() } label: {
-                    Image(systemName: "info.circle").font(.title3).frame(width: 44, height: 44)
-                }
-                .buttonStyle(.plain)
+        DSScreen("Pulsera", back: "Tú") {
+            RouteLink(.tu(.guiaEmparejamiento)) { DSCircleButton(icon: "info") }
                 .accessibilityLabel("Guía de emparejamiento")
-            }
-            connectionHeader
-                .padding(.horizontal, 20)
-                .padding(.top, 8)
-            HStack(spacing: 28) {
-                tabButton("Estado", 0)
-                tabButton("Avanzado", 1)
-                Spacer()
-            }
-            .padding(.horizontal, 20)
-            .padding(.top, 14)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    if tab == 0 { status } else { advanced }
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 16)
-            }
-            .scrollIndicators(.hidden)
+        } content: {
+            hero
+            DSSegmented(options: [(0, "Estado"), (1, "Avanzado")], selection: $tab, height: 34)
+                .padding(.bottom, 4)
+            if tab == 0 { status } else { advanced }
         }
-        .background(PulsoBackground())
-        .toolbar(.hidden, for: .navigationBar)
         .fullScreenCover(isPresented: $pairing) { PairingFlowView() }
     }
 
     private var connected: Bool { model.strapState.isConnected }
-    private var modelName: String {
-        if model.identity.hardware.isEmpty && model.identity.model.isEmpty { return "Pulse Band" }
-        return model.identity.isMG ? "Pulse Band MG" : "Pulse Band 5.0"
-    }
-
-    private var connectionHeader: some View {
-        let status = ConnectionStatus(model)
-        return HStack(alignment: .center) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(model.identity.name.isEmpty ? (model.identity.serial.isEmpty ? modelName : "Pulse Band \(model.identity.serial)") : Fmt.bandName(model.identity.name))
-                    .scaledFont(19, weight: .bold, relativeTo: .title3, maxScale: 1.4)
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                ConnectionBadge(status: status)
-            }
-            Spacer()
-            Button {
-                model.syncNow()
-            } label: {
-                VStack(alignment: .trailing, spacing: 3) {
-                    Caps("Última sincronización", size: 11, color: Theme.secondary, weight: .semibold)
-                    if syncing {
-                        PulseLoaderLabel(text: "Sincronizando…", tint: Theme.strain)
-                    } else {
-                        Text(model.lastSync.map { Fmt.relative($0) } ?? "nunca").font(.subheadline.bold()).foregroundStyle(.white)
-                    }
-                }
-            }
-            .buttonStyle(.plain)
-            .disabled(!connected || syncing)
-            .accessibilityLabel("Última sincronización: \(model.lastSync.map { Fmt.relative($0) } ?? "nunca")")
-            .accessibilityHint(connected ? "Toca para sincronizar ahora" : "")
-        }
-    }
-
+    private var modelName: String { TuBand.modelName(model) }
     private var syncing: Bool {
         if case .syncing = model.strapState { return true }
         return false
     }
 
-    private func tabButton(_ title: String, _ i: Int) -> some View {
-        Button {
-            withAnimation(.easeInOut(duration: 0.2)) { tab = i }
-        } label: {
-            VStack(spacing: 8) {
-                Caps(title, size: 12, color: tab == i ? .white : Theme.secondary, weight: .semibold)
-                Rectangle().fill(tab == i ? Color.white : Color.clear).frame(height: 2)
-            }
-            .fixedSize()
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(tab == i ? [.isSelected] : [])
-    }
-
-    // MARK: Estado
-
-    private var status: some View {
-        VStack(spacing: 16) {
-            hero
-            stateMessage
-            sensorCard
-            deviceCard
-            Toggle(isOn: Binding(get: { model.settings.hrBroadcast }, set: { v in
-                var s = model.settings
-                s.hrBroadcast = v
-                model.saveSettings(s)
-            })) {
-                HStack(spacing: 12) {
-                    Image(systemName: "heart.fill")
-                        .foregroundStyle(.white)
-                        .frame(width: 34, height: 34)
-                        .background(Theme.link, in: Circle())
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Caps("Transmitir FC", size: 13)
-                        Text("A aplicaciones y dispositivos compatibles").font(.caption).foregroundStyle(Theme.secondary)
-                    }
-                }
-            }
-            .tint(Theme.green)
-            .padding(14)
-            .cardSurface(radius: Metrics.rowRadius)
-            if !model.strap.hasSavedStrap {
-                Button("Vincular una pulsera") { pairing = true }
-                    .buttonStyle(PrimaryCapsuleStyle())
-            } else if connected {
-                Button("Sincronizar ahora") { model.syncNow() }
-                    .buttonStyle(SecondaryCapsuleStyle())
-                    .disabled(syncing)
-            }
-        }
-    }
-
-    /// The band with its model and a vertical battery gauge.
+    /// The band with its battery and a vertical gauge.
     private var hero: some View {
         HStack(alignment: .center, spacing: 8) {
             StrapIllustration(metallic: model.identity.isMG)
                 .frame(maxWidth: .infinity)
-                .frame(height: 250)
-            VStack(alignment: .trailing, spacing: 10) {
+                .frame(height: 170)
+                .accessibilityHidden(true)
+            HStack(alignment: .center, spacing: 14) {
+                VStack(alignment: .trailing, spacing: 4) {
+                    if let b = model.battery {
+                        HStack(alignment: .firstTextBaseline, spacing: 2) {
+                            Text("\(Int(b))").dsFont(52, .semibold, relativeTo: .largeTitle, maxScale: 1.2)
+                            Text("%").dsFont(18, .medium).foregroundStyle(DS.t2)
+                        }
+                        .foregroundStyle(DS.t1)
+                        if model.charging == true {
+                            Label("Cargando", systemImage: "bolt.fill").dsFont(13, .semibold).foregroundStyle(DSLevel.buena.ink)
+                        }
+                    } else {
+                        Text("–").dsFont(52, .semibold, relativeTo: .largeTitle, maxScale: 1.2).foregroundStyle(DS.t3)
+                        Text("Batería sin leer").dsFont(13).foregroundStyle(DS.t2)
+                    }
+                    Text(TuBand.name(model)).dsFont(14, .medium, relativeTo: .footnote).foregroundStyle(DS.t2)
+                }
                 if let b = model.battery {
-                    HStack(alignment: .bottom, spacing: 10) {
-                        VStack(alignment: .trailing, spacing: 2) {
-                            HStack(alignment: .firstTextBaseline, spacing: 1) {
-                                Text("\(Int(b))").scaledFont(44, weight: .bold, relativeTo: .largeTitle, maxScale: 1.2).monospacedDigit()
-                                Text("%").scaledFont(18, weight: .bold, relativeTo: .title3, maxScale: 1.2)
-                            }
-                            .foregroundStyle(.white)
-                            if model.charging == true {
-                                Label("Cargando", systemImage: "bolt.fill").font(.caption.bold()).foregroundStyle(Theme.green)
-                            }
-                            Caps(modelName, size: 11, color: Theme.secondary, weight: .semibold)
-                        }
-                        ZStack(alignment: .bottom) {
-                            Capsule().fill(Color.white.opacity(0.12))
-                            Capsule().fill(b < 20 ? Theme.red : Theme.green).frame(height: 150 * b / 100)
-                        }
-                        .frame(width: 5, height: 150)
+                    ZStack(alignment: .bottom) {
+                        Capsule().fill(DS.fill2)
+                        Capsule().fill(b < 20 ? DSLevel.baja.mark : DSLevel.buena.mark).frame(height: 120 * b / 100)
                     }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("Batería")
-                    .accessibilityValue("\(Int(b)) %\(model.charging == true ? ", cargando" : "")")
-                } else {
-                    VStack(alignment: .trailing, spacing: 4) {
-                        Text("–").scaledFont(44, weight: .bold, relativeTo: .largeTitle, maxScale: 1.2).foregroundStyle(Theme.tertiary)
-                        Caps("Batería sin leer", size: 11, color: Theme.secondary, weight: .semibold)
-                        Caps(modelName, size: 11, color: Theme.secondary, weight: .semibold)
-                    }
-                    .accessibilityElement(children: .combine)
+                    .frame(width: 6, height: 120)
                 }
             }
-            .frame(minWidth: 120, alignment: .trailing)
+            .accessibilityElement(children: .combine)
         }
     }
 
-    /// What the app actually knows about the link, the data and the skin contact.
-    private var sensorCard: some View {
-        let status = ConnectionStatus(model)
-        return PCard(spacing: 0) {
-            CardHeader(title: "Estado")
-                .padding(.bottom, 10)
-            infoRow("dot.radiowaves.left.and.right", "Bluetooth", linkText, connected ? Theme.green : Theme.secondary)
-            divider
-            infoRow("arrow.down.circle", "Datos", dataText(status), status.kind == .pending ? Theme.yellow : .white)
-            divider
-            infoRow("waveform.path.ecg", "Pulso en directo", liveText(status), status.liveFresh ? Theme.green : .white)
-            divider
-            infoRow("sensor", "Sensor", sensorText(status), .white)
-            divider
-            let drain = model.batteryDrain
-            infoRow("battery.75percent", "Duración de la carga", drainText(drain), .white)
-            if let d = drain, let live = d.liveHourly, let idle = d.idleHourly {
-                Text("Desde la última carga: \(Fmt.one(live)) % por hora con el pulso en directo y \(Fmt.one(idle)) % sin él (\(Fmt.hm(d.liveHours * 60)) en directo).")
-                    .font(.caption).foregroundStyle(Theme.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.bottom, 10)
+    // MARK: Estado (03)
+
+    private var status: some View {
+        VStack(alignment: .leading, spacing: DS.stack) {
+            stateMessage
+            DSGroupLabel("Estado")
+            let st = ConnectionStatus(model)
+            DSGroup {
+                DSRow(icon: "dot.radiowaves.left.and.right", label: "Bluetooth", keyValue: true) {
+                    valueText(linkText, connected ? DSLevel.buena.ink : DS.t1)
+                }
+                DSRow(icon: "arrow.down.to.line", label: "Datos", keyValue: true) {
+                    valueText(dataText(st), st.kind == .pending ? DSLevel.justa.ink : DS.t1)
+                }
+                DSRow(icon: "heart.fill", label: "Pulso en directo", keyValue: true) {
+                    valueText(liveText(st), DS.t1)
+                }
+                DSRow(icon: "smallcircle.filled.circle", label: "Sensor", keyValue: true) {
+                    valueText(sensorText(st), DS.t1)
+                }
+                RouteLink(.metric(.bateria)) {
+                    DSRow(icon: "battery.75percent", label: "Duración de la carga", chevron: true, keyValue: true) {
+                        valueText(drainText(model.batteryDrain), DS.t1)
+                    }
+                }
+            }
+            let rows = deviceRows
+            if !rows.isEmpty {
+                DSGroupLabel("Dispositivo")
+                DSGroup {
+                    ForEach(rows, id: \.1) { r in
+                        DSRow(icon: r.0, label: r.1, value: r.2, keyValue: true)
+                    }
+                }
+            }
+            if !model.strap.hasSavedStrap {
+                Button("Vincular una pulsera") { pairing = true }
+                    .buttonStyle(DSButtonStyle(tint: DS.recarga, fullWidth: true))
+                    .padding(.top, 6)
             }
         }
+    }
+
+    private func valueText(_ s: String, _ color: Color) -> some View {
+        Text(s).dsFont(15, .semibold).foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.75)
+    }
+
+    /// Firmware, hardware and serial come from the strap; a row it never reported is hidden.
+    private var deviceRows: [(String, String, String)] {
+        var out: [(String, String, String)] = []
+        if modelName != "Pulse Band" { out.append(("applewatch.side.right", "Modelo", modelName)) }
+        if !model.identity.firmware.isEmpty { out.append(("cpu", "Firmware", model.identity.firmware)) }
+        if !model.identity.hardware.isEmpty { out.append(("memorychip", "Hardware", model.identity.hardware)) }
+        if !model.identity.serial.isEmpty { out.append(("number", "Número de serie", model.identity.serial)) }
+        if model.rawSampleCount > 0 { out.append(("internaldrive", "Datos guardados", MoreView.storedText(model.rawSampleCount))) }
+        return out
     }
 
     /// The pace since the last charge, once there are enough hours behind it.
     private func drainText(_ d: BatteryLog.Drain?) -> String {
         guard let d else { return "Midiendo…" }
-        return "\(Fmt.one(min(d.daysPerCharge, 99))) días · \(Fmt.one(d.perDay)) %/día"
-    }
-
-    private var deviceCard: some View {
-        PCard(spacing: 0) {
-            CardHeader(title: "Dispositivo")
-                .padding(.bottom, 10)
-            infoRow("applewatch.side.right", "Modelo", modelName == "Pulse Band" ? "Sin confirmar" : modelName, .white)
-            divider
-            infoRow("cpu", "Firmware", model.identity.firmware.isEmpty ? "–" : model.identity.firmware, .white)
-            divider
-            infoRow("memorychip", "Hardware", model.identity.hardware.isEmpty ? "–" : model.identity.hardware, .white)
-            divider
-            infoRow("number", "Número de serie", model.identity.serial.isEmpty ? "–" : model.identity.serial, .white)
-            divider
-            infoRow("internaldrive", "Datos guardados", MoreView.storedText(model.rawSampleCount), .white)
-        }
-    }
-
-    private var divider: some View { Rectangle().fill(Theme.hairline).frame(height: 1).padding(.leading, 34) }
-
-    private func infoRow(_ icon: String, _ key: String, _ value: String, _ color: Color) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: icon).font(.subheadline).foregroundStyle(Theme.secondary).frame(width: 24)
-                .accessibilityHidden(true)
-            Text(key).font(.subheadline).foregroundStyle(Theme.secondary)
-            Spacer(minLength: 8)
-            Text(value).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(color)
-                .multilineTextAlignment(.trailing)
-        }
-        .padding(.vertical, 10)
-        .accessibilityElement(children: .combine)
+        return "\(Fmt.one(min(d.daysPerCharge, 99))) días"
     }
 
     private var linkText: String {
@@ -259,7 +152,8 @@ struct DeviceView: View {
     private func dataText(_ status: ConnectionStatus) -> String {
         if syncing { return "Descargando…" }
         guard let last = model.lastSync else { return "Sin descargas" }
-        return status.kind == .pending ? "Pendiente · \(Fmt.relative(last))" : "Al día · \(Fmt.relative(last))"
+        let when = Calendar.current.isDateInToday(last) ? Fmt.clock(last) : Fmt.relative(last)
+        return status.kind == .pending ? "Pendiente · \(when)" : "Al día · \(when)"
     }
 
     private func liveText(_ status: ConnectionStatus) -> String {
@@ -274,6 +168,7 @@ struct DeviceView: View {
         return connected ? "Sin lectura ahora" : "Desconocido"
     }
 
+    /// Only what isn't already obvious from the rows: progress, problems and what to do.
     @ViewBuilder
     private var stateMessage: some View {
         switch model.strapState {
@@ -287,31 +182,27 @@ struct DeviceView: View {
             progressNotice("Sincronizando…", n > 0 ? "Descargando datos de la pulsera · \(n) s" : "Descargando datos de la pulsera.", progress: nil)
         case .ready:
             if ConnectionStatus(model).kind == .pending {
-                notice("Conectada, pero los datos tienen más de 2 horas. Pulso los descargará en la próxima sincronización automática, o toca «Sincronizar ahora».",
-                       color: Theme.yellow, icon: "clock.badge.exclamationmark")
+                TuNote(text: "Conectada, pero los datos tienen más de 2 horas. Pulso los descargará en la próxima sincronización automática, o toca Avanzado → Sincronizar ahora.",
+                       icon: "clock.badge.exclamationmark", tint: DSLevel.justa.ink)
             } else if model.analyzing {
                 progressNotice("Analizando…", "Calculando tus métricas con los datos nuevos.", progress: model.analysisProgress)
-            } else {
-                notice("Conectada y al día. Pulso descarga sola cada 30 minutos.", color: Theme.green, icon: "checkmark.circle")
             }
         case .noStrap:
             if model.strap.hasSavedStrap {
-                notice("Sin conexión: la pulsera está fuera de alcance, sin batería o en uso por otra app. Pulso se reconecta en cuanto la encuentre.",
-                       color: Theme.secondary, icon: "bolt.horizontal.circle")
-            } else {
-                notice("Todavía no hay ninguna pulsera vinculada.", color: Theme.secondary, icon: "plus.circle")
+                TuNote(text: "Sin conexión: la pulsera está fuera de alcance, sin batería o en uso por otra app. Pulso se reconecta en cuanto la encuentre.",
+                       icon: "bolt.horizontal.circle", tint: DS.t2)
             }
         case .pairingRefused:
-            notice(ConnectionStatus(model).liveFresh
+            TuNote(text: ConnectionStatus(model).liveFresh
                    ? "La pulsera no acepta el emparejamiento, pero envía el pulso en directo. Para descargar el histórico hay que liberarla de la app de su fabricante y del iPhone."
                    : "La pulsera no acepta el emparejamiento: suele seguir vinculada a la app de su fabricante o a un emparejamiento antiguo del iPhone.",
-                   color: Theme.yellow)
+                   icon: "exclamationmark.triangle", tint: DSLevel.justa.ink)
         case .bluetoothOff:
-            notice("El Bluetooth del iPhone está apagado.", color: Theme.yellow)
+            TuNote(text: "El Bluetooth del iPhone está apagado.", icon: "exclamationmark.triangle", tint: DSLevel.justa.ink)
         case .unauthorized:
-            notice("Pulso no tiene permiso de Bluetooth: actívalo en Ajustes → Pulso.", color: Theme.yellow)
+            TuNote(text: "Pulso no tiene permiso de Bluetooth: actívalo en Ajustes → Pulso.", icon: "exclamationmark.triangle", tint: DSLevel.justa.ink)
         case .unsupported(let msg):
-            notice(msg, color: Theme.yellow)
+            TuNote(text: msg, icon: "exclamationmark.triangle", tint: DSLevel.justa.ink)
         }
     }
 
@@ -319,70 +210,74 @@ struct DeviceView: View {
         HStack(spacing: 14) {
             PulseLoader(phase: .running(progress: progress), style: .compact)
                 .frame(width: 54, height: 26)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.subheadline.bold()).foregroundStyle(.white)
-                Text(text).font(.caption).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).dsFont(15, .semibold).foregroundStyle(DS.t1)
+                Text(text).dsFont(13).foregroundStyle(DS.t2).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface(radius: Metrics.rowRadius)
+        .dsCard(padding: 14)
         .accessibilityElement(children: .combine)
     }
 
-    private func notice(_ text: String, color: Color, icon: String = "info.circle") -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: icon).foregroundStyle(color).accessibilityHidden(true)
-            Text(text).font(.subheadline).foregroundStyle(color == Theme.secondary ? Color(white: 0.85) : color)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(color.opacity(0.10), in: RoundedRectangle(cornerRadius: Metrics.rowRadius, style: .continuous))
-    }
-
-    // MARK: Avanzado
+    // MARK: Avanzado (04)
 
     private var advanced: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Button { pairing = true } label: {
-                ActionRow(icon: "applewatch.radiowaves.left.and.right", title: model.strap.hasSavedStrap ? "Vincula otra pulsera" : "Vincula una pulsera",
-                          detail: "Empareja una Pulse Band con Pulso. Nunca se conecta sola: tú eliges cuál.")
-            }
-            .buttonStyle(.plain)
-            Button { model.syncNow() } label: {
-                ActionRow(icon: "arrow.triangle.2.circlepath", title: "Sincronizar ahora",
-                          detail: "Descarga ya lo que la pulsera tenga guardado.")
-            }
-            .buttonStyle(.plain)
-            .disabled(!connected)
-            NavigationLink { ConnectionLogView() } label: {
-                ActionRow(icon: "list.bullet.rectangle", title: "Registro de conexión", detail: "Cada paso de la conexión, para entender qué pasa.")
-            }
-            .buttonStyle(.plain)
-            Button {
-                model.diagnosticsReport { diagnosticsURL = $0 }
-            } label: {
-                ActionRow(icon: "stethoscope", title: "Preparar diagnóstico", detail: "Un informe para analizar problemas de conexión.")
-            }
-            .buttonStyle(.plain)
-            if let url = diagnosticsURL {
-                ShareLink(item: url) {
-                    ActionRow(icon: "square.and.arrow.up", title: "Enviar diagnóstico")
+        VStack(alignment: .leading, spacing: DS.stack) {
+            DSGroup {
+                Button { pairing = true } label: {
+                    DSRow(icon: "applewatch.radiowaves.left.and.right",
+                          label: model.strap.hasSavedStrap ? "Vincular otra pulsera" : "Vincular una pulsera",
+                          subtitle: "Nunca se conecta sola: tú eliges cuál.", chevron: true)
                 }
                 .buttonStyle(.plain)
+                Button { model.syncNow() } label: {
+                    DSRow(icon: "arrow.triangle.2.circlepath", label: syncing ? "Sincronizando…" : "Sincronizar ahora",
+                          subtitle: "Descarga lo que tenga guardado.", chevron: true)
+                }
+                .buttonStyle(.plain)
+                .disabled(!connected || syncing)
+                .opacity(connected ? 1 : 0.5)
+                RouteLink(.tu(.registro)) {
+                    DSRow(icon: "list.bullet", label: "Registro de conexión", subtitle: "Cada paso de la conexión.", chevron: true)
+                }
+                if let url = diagnosticsURL {
+                    ShareLink(item: url) {
+                        DSRow(icon: "square.and.arrow.up", label: "Enviar diagnóstico", subtitle: "WhatsApp, correo, Archivos…", chevron: true)
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    Button {
+                        preparingDiagnostics = true
+                        model.diagnosticsReport { url in
+                            diagnosticsURL = url
+                            preparingDiagnostics = false
+                        }
+                    } label: {
+                        DSRow(icon: "stethoscope", label: preparingDiagnostics ? "Preparando diagnóstico…" : "Preparar diagnóstico",
+                              subtitle: "Un informe para enviar.", chevron: true)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(preparingDiagnostics)
+                }
+                RouteLink(.tu(.guiaEmparejamiento)) {
+                    DSRow(icon: "questionmark.circle", label: "Guía de emparejamiento", subtitle: "Si la pulsera no se empareja.", chevron: true)
+                }
             }
-            NavigationLink { PairingGuideView() } label: {
-                ActionRow(icon: "questionmark.circle", title: "Guía de emparejamiento", detail: "Qué hacer si la pulsera no se empareja.")
+            if case .pairingRefused = model.strapState {
+                DSGroup {
+                    DSButtonRow(icon: "arrow.clockwise", label: "Reintentar emparejamiento") { model.connect() }
+                }
             }
-            .buttonStyle(.plain)
             if model.strap.hasSavedStrap {
-                Button { confirmForget = true } label: {
-                    ActionRow(icon: "applewatch.slash", title: "Olvida la pulsera", detail: "Pulso deja de conectarse a ella. Tus datos se quedan en el iPhone.",
-                              destructive: true)
+                DSGroup {
+                    Button { confirmForget = true } label: {
+                        DSRow(icon: "applewatch.slash", iconColor: DSLevel.baja.ink, label: "Olvidar la pulsera",
+                              subtitle: "Tus datos se quedan en el iPhone.", destructive: true)
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
+                .padding(.top, 6)
                 .confirmationDialog("¿Olvidar esta pulsera?", isPresented: $confirmForget, titleVisibility: .visible) {
                     Button("Olvidar", role: .destructive) { model.forgetStrap() }
                 }
@@ -393,31 +288,21 @@ struct DeviceView: View {
 
 // MARK: - Pairing flow
 
-/// Step by step pairing, one instruction per screen.
+/// Step by step pairing (studio E-tu 06–07), one instruction per screen: liberar → tocar → elegir → conectar.
 struct PairingFlowView: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
-    @State private var step = 0
+    @State private var step: Int
     @State private var pending: DiscoveredStrap?
     @State private var help = false
 
+    init(startStep: Int = 0) {
+        _step = State(initialValue: startStep)
+    }
+
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Button {
-                    if step == 0 { model.stopScan(); dismiss() } else { withAnimation { step -= 1 } }
-                } label: {
-                    Image(systemName: step == 0 ? "xmark" : "chevron.left").scaledFont(20, weight: .semibold, relativeTo: .body).frame(width: 44, height: 44)
-                }
-                .accessibilityLabel(step == 0 ? "Cerrar" : "Atrás")
-                Spacer()
-                if step == 2 { Caps("Modo de emparejamiento", size: 13) }
-                Spacer()
-                Color.clear.frame(width: 44, height: 44)
-            }
-            .foregroundStyle(.white)
-            .padding(.horizontal, 8)
-
+            header
             Group {
                 switch step {
                 case 0: prepare
@@ -428,10 +313,12 @@ struct PairingFlowView: View {
             }
             .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity), removal: .opacity))
         }
-        .background(PulsoBackground())
+        .dsBackground()
         .preferredColorScheme(.dark)
-        .sheet(isPresented: $help) { NavigationStack { PairingGuideView() }.preferredColorScheme(.dark) }
-        .confirmationDialog(pending.map { "¿Emparejar con \($0.name)?" } ?? "",
+        .sheet(isPresented: $help) {
+            NavigationStack { PairingGuideView().routeDestinations() }.preferredColorScheme(.dark)
+        }
+        .confirmationDialog(pending.map { "¿Emparejar con \(Fmt.bandName($0.name))?" } ?? "",
                             isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }), titleVisibility: .visible) {
             Button("Sí, es mi pulsera de pruebas") {
                 if let s = pending { model.chooseStrap(s) }
@@ -444,98 +331,111 @@ struct PairingFlowView: View {
         }
     }
 
+    /// Back / close, «Paso n de 4» and the four-segment progress.
+    private var header: some View {
+        VStack(spacing: 12) {
+            ZStack {
+                Text("Paso \(min(step, 3) + 1) de 4").dsFont(15, .medium).foregroundStyle(DS.t2)
+                HStack {
+                    Button {
+                        if step == 0 { model.stopScan(); dismiss() } else { withAnimation { step -= 1 } }
+                    } label: {
+                        DSCircleButton(icon: step == 0 ? "xmark" : "chevron.left")
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(step == 0 ? "Cerrar" : "Atrás")
+                    Spacer()
+                }
+            }
+            HStack(spacing: 6) {
+                ForEach(0..<4, id: \.self) { i in
+                    Capsule().fill(i <= step ? DS.recarga : DS.fill2).frame(height: 3)
+                }
+            }
+            .accessibilityHidden(true)
+        }
+        .padding(.horizontal, DS.gutter)
+        .padding(.top, 8)
+        .padding(.bottom, 6)
+    }
+
     private func stepLayout<Art: View>(title: String, text: String, primary: String, action: @escaping () -> Void,
                                        @ViewBuilder art: () -> Art) -> some View {
-        VStack(spacing: 18) {
+        VStack(spacing: 14) {
             art().frame(maxHeight: .infinity)
-            Text(title).scaledFont(22, weight: .semibold, relativeTo: .title2, maxScale: 1.5).foregroundStyle(.white).multilineTextAlignment(.center)
+            Text(title).dsFont(24, .bold, relativeTo: .title2, maxScale: 1.4).foregroundStyle(DS.t1).multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
-            Text(text).font(.callout).foregroundStyle(Color(white: 0.8)).multilineTextAlignment(.center)
+            Text(text).dsFont(15, relativeTo: .callout).foregroundStyle(DS.t2).multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 24)
-            Spacer(minLength: 20)
-            VStack(spacing: 12) {
-                Button(primary, action: action).buttonStyle(PrimaryCapsuleStyle())
-                Button("¿Necesitas ayuda?") { help = true }.buttonStyle(SecondaryCapsuleStyle())
+            Spacer(minLength: 16)
+            VStack(spacing: 10) {
+                Button(primary, action: action).buttonStyle(DSButtonStyle(tint: DS.recarga, fullWidth: true))
+                Button("¿Necesitas ayuda?") { help = true }.buttonStyle(DSButtonStyle(gray: true, fullWidth: true))
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, DS.gutter)
             .padding(.bottom, 12)
         }
     }
 
     private var prepare: some View {
         stepLayout(title: "Libera tu pulsera",
-                   text: "La pulsera solo admite un emparejamiento. Desvincúlala de cualquier otra app y, en el iPhone, ve a Ajustes → Bluetooth y toca «Omitir este dispositivo».",
+                   text: "Solo admite un emparejamiento. Desvincúlala de cualquier otra app y, en el iPhone, ve a Ajustes → Bluetooth y toca «Omitir este dispositivo».",
                    primary: "Hecho") { withAnimation { step = 1 } } art: {
-            StrapIllustration(showSensors: true)
+            StrapIllustration(showSensors: true).padding(.vertical, 30)
         }
     }
 
     private var tap: some View {
         stepLayout(title: "Toca rápidamente",
-                   text: "Toca rápidamente la parte superior hasta que el indicador LED lateral parpadee en azul: eso es el modo de emparejamiento.",
+                   text: "Toca la parte superior varias veces hasta que la luz lateral parpadee en azul.",
                    primary: "Mi pulsera está azul") {
             withAnimation { step = 2 }
             model.scanForStraps()
         } art: {
-            StrapIllustration(ledBlue: true, showSensors: false, tapHint: true)
+            StrapIllustration(ledBlue: true, showSensors: false, tapHint: true).padding(.vertical, 30)
         }
     }
 
     private var choose: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("Selecciona tu pulsera").scaledFont(28, weight: .bold, relativeTo: .title1, maxScale: 1.4).foregroundStyle(.white)
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Selecciona tu pulsera").dsFont(28, .bold, relativeTo: .title1, maxScale: 1.4).foregroundStyle(DS.t1)
                 .accessibilityAddTraits(.isHeader)
-            Text("Si aparecen varias, mira el número de serie en el lateral de la tuya. Nada se conecta hasta que la elijas.")
-                .font(.callout).foregroundStyle(Color(white: 0.8))
+                .padding(.top, 8)
+            Text("Mira el número de serie en el lateral. Nada se conecta hasta que la elijas.")
+                .dsFont(15, relativeTo: .callout).foregroundStyle(DS.t2)
+                .fixedSize(horizontal: false, vertical: true)
             if model.strapState == .scanning {
-                HStack(spacing: 12) {
+                HStack(spacing: 10) {
                     PulseLoader(phase: .running(progress: nil), style: .compact)
-                        .frame(width: 40, height: 20)
+                        .frame(width: 34, height: 16)
                     Text(model.discoveredStraps.isEmpty ? "Buscando pulseras en modo emparejamiento…" : "Buscando más pulseras…")
-                        .font(.subheadline).foregroundStyle(Theme.secondary)
+                        .dsFont(14).foregroundStyle(DS.t2)
                 }
-                .padding(.vertical, model.discoveredStraps.isEmpty ? 30 : 6)
-                .frame(maxWidth: .infinity)
-            } else {
-                VStack(spacing: 10) {
-                    if model.discoveredStraps.isEmpty {
-                        Text("No he encontrado ninguna pulsera. Comprueba que el LED parpadea en azul y que está cerca del iPhone.")
-                            .font(.subheadline).foregroundStyle(Theme.secondary).multilineTextAlignment(.center)
-                    }
-                    Button("Buscar de nuevo") { model.scanForStraps() }
-                        .buttonStyle(SecondaryCapsuleStyle())
-                }
-                .padding(.vertical, 12)
+                .padding(.vertical, 4)
+            } else if model.discoveredStraps.isEmpty {
+                Text("No he encontrado ninguna pulsera. Comprueba que la luz parpadea en azul y que está cerca del iPhone.")
+                    .dsFont(14).foregroundStyle(DS.t2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            ForEach(model.discoveredStraps) { s in
-                Button { pending = s } label: {
-                    HStack(spacing: 14) {
-                        Image(systemName: "applewatch.radiowaves.left.and.right").font(.title2).foregroundStyle(Theme.link)
-                        VStack(alignment: .leading, spacing: 3) {
-                            Caps(Fmt.bandName(s.name), size: 14)
-                            Text(MoreView.signal(s.rssi)).font(.caption).foregroundStyle(Theme.secondary)
+            if !model.discoveredStraps.isEmpty {
+                DSGroup {
+                    ForEach(model.discoveredStraps) { s in
+                        Button { pending = s } label: {
+                            DSRow(icon: "smallcircle.filled.circle", iconColor: DS.t1, label: Fmt.bandName(s.name),
+                                  value: MoreView.signal(s.rssi), chevron: true)
                         }
-                        Spacer()
-                        Image(systemName: "chevron.right").foregroundStyle(Theme.secondary)
+                        .buttonStyle(.plain)
                     }
-                    .padding(16)
-                    .background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
                 }
-                .buttonStyle(.plain)
             }
+            TuNote(text: "Luz azul parpadeando = lista para emparejarse.", icon: "info.circle", tint: DS.recarga)
             Spacer()
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "info.circle").foregroundStyle(Theme.link)
-                Text("Una luz azul parpadeante en tu pulsera significa que está lista para emparejarse.")
-                    .font(.subheadline).foregroundStyle(Theme.link)
-            }
-            .padding(14)
-            .background(Theme.link.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
             Button("Volver a buscar") { model.scanForStraps() }
-                .buttonStyle(SecondaryCapsuleStyle())
+                .buttonStyle(DSButtonStyle(gray: true, fullWidth: true))
+                .disabled(model.strapState == .scanning)
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, DS.gutter)
         .padding(.bottom, 12)
     }
 
@@ -548,12 +448,12 @@ struct PairingFlowView: View {
                    text: ready ? "Tu pulsera ya está con Pulso. La primera descarga empieza sola."
                        : (refused ? "Suele ser porque sigue vinculada a otra app o a un emparejamiento antiguo. Revisa el primer paso y vuelve a intentarlo."
                            : "Acepta la solicitud de emparejamiento de iOS si aparece. Puede tardar unos segundos."),
-                   primary: ready ? "Empezar" : (refused ? "Volver a intentar" : "Ver el registro")) {
+                   primary: ready ? "Empezar" : (refused ? "Volver a intentar" : "Ver la guía")) {
             if ready { dismiss() } else if refused { withAnimation { step = 0 } } else { help = true }
         } art: {
             VStack(spacing: 28) {
                 StrapIllustration(ledBlue: !ready && !refused, metallic: model.identity.isMG)
-                    .frame(height: 220)
+                    .frame(height: 200)
                 PulseLoader(phase: ready ? .done : (refused ? .failed : .running(progress: finishingProgress)))
                     .frame(width: 200, height: 60)
                     .accessibilityLabel(ready ? "Conectada" : (refused ? "Emparejamiento fallido" : finishingTitle))

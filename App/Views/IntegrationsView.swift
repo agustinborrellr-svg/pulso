@@ -10,140 +10,133 @@ struct IntegrationsView: View {
     @Environment(\.webAuthenticationSession) private var webAuth
     @State private var connecting = false
 
+    @State private var advanced = false
+
     var body: some View {
-        Form {
-            Group {
+        DSScreen("Conexiones", back: "Tú") {
             if let status = model.importStatus {
-                Section { Label(status, systemImage: "info.circle").font(.footnote) }
+                TuNote(text: status, icon: "info.circle", tint: DS.t2)
             }
 
-            // Apple Health
-            Section {
-                Toggle(isOn: Binding(get: { model.profile.healthKitEnabled }, set: { v in
+            DSGroupLabel("Apple Salud")
+            DSGroup(footer: "Envía FC, FC en reposo, VFC, respiración, SpO₂, fases de sueño y entrenos con su pulso. Trae lo que llegue a Salud de otras apps (Garmin, Strava, Nike, apps de gimnasio…).") {
+                DSToggleRow(icon: "heart.fill", iconColor: DS.cor, label: "Conectar con Salud", isOn: Binding(get: { model.profile.healthKitEnabled }, set: { v in
                     var p = model.profile
                     p.healthKitEnabled = v
                     model.saveProfile(p)
-                })) {
-                    Label("Conectar con Apple Salud", systemImage: "heart.text.square")
-                }
+                }))
                 if model.profile.healthKitEnabled {
                     settingToggle("Guardar mis entrenos en Salud", \.healthWorkouts)
                     settingToggle("Traer entrenos de otras apps", \.healthImport)
-                    Button("Enviar datos ahora") { model.exportToHealthIfEnabled() }
-                    Button("Importar ahora (entrenos y ECG del Apple Watch)") {
+                    DSButtonRow(icon: "arrow.up.circle", label: "Enviar datos ahora") { model.exportToHealthIfEnabled() }
+                    Button {
                         model.importExternalIfDue(force: true)
                         model.importAppleWatchECGs()
+                    } label: {
+                        DSRow(icon: "arrow.down.circle", label: "Importar ahora", subtitle: "Entrenos y ECG del Apple Watch")
                     }
+                    .buttonStyle(.plain)
                 }
-            } header: {
-                Text("Apple Salud")
-            } footer: {
-                Text("Pulso envía FC, FC en reposo, VFC, respiración, SpO₂, fases de sueño y entrenos completos con su pulso. Y lee los entrenos que registran Garmin, Strava, Nike, Peloton, apps de gimnasio… (todo lo que llegue a Salud) para sumarlos a tu día.")
             }
 
-            // Strava
-            Section {
+            DSGroupLabel("Strava")
+            DSGroup(footer: strava.connected ? "Los entrenos se suben como archivo FIT con tu pulso segundo a segundo, esfuerzo y calorías. Lo que grabes con otros dispositivos se importa sin duplicarse."
+                    : strava.credentials.isComplete ? "Se abre la app de Strava (o su web), pulsas «Autorizar» y vuelves solo a Pulso."
+                    : "Strava solo abre su API a suscriptores. Con Apple Salud funciona igual sin pagar.") {
                 if strava.connected {
-                    LabeledContent("Cuenta", value: strava.athleteName ?? "Conectada")
+                    DSRow(icon: "person.crop.circle", label: "Cuenta", value: strava.athleteName ?? "Conectada")
                     settingToggle("Subir mis entrenos automáticamente", \.stravaAutoUpload)
                     settingToggle("Importar actividades de Strava", \.stravaImport)
-                    Button("Sincronizar ahora") { model.importExternalIfDue(force: true) }
-                    Button("Desconectar Strava", role: .destructive) {
+                    DSButtonRow(icon: "arrow.triangle.2.circlepath", label: "Sincronizar ahora") { model.importExternalIfDue(force: true) }
+                    DSButtonRow(icon: "xmark.circle", label: "Desconectar Strava", destructive: true) {
                         Task { await strava.disconnect() }
                     }
                 } else if strava.credentials.isComplete {
-                    Button {
-                        connect()
-                    } label: {
-                        HStack {
-                            Spacer()
-                            Text(connecting ? "Conectando…" : "Conectar con Strava").font(.headline)
-                            Spacer()
-                        }
-                        .padding(.vertical, 6)
+                    DSButtonRow(icon: "link", label: connecting ? "Conectando…" : "Conectar con Strava") { connect() }
+                        .disabled(connecting)
+                    NavigationLink { StravaSetupView(strava: strava) } label: {
+                        DSRow(icon: "gearshape", label: "Usar mi propia app de la API", chevron: true)
                     }
-                    .listRowBackground(Color(red: 0.99, green: 0.32, blue: 0.0))
-                    .foregroundStyle(.white)
-                    .disabled(connecting)
-                    DisclosureGroup("Avanzado") {
-                        NavigationLink("Usar mi propia app de la API de Strava") { StravaSetupView(strava: strava) }
-                    }
+                    .buttonStyle(.plain)
                 } else {
                     // Without a Strava subscription there is no API: Apple Health is the bridge, both ways.
-                    VStack(alignment: .leading, spacing: 10) {
-                        Label("Sin suscripción: a través de Apple Salud", systemImage: "heart.text.square")
-                            .font(.subheadline.weight(.semibold))
-                        Text("1. Arriba, activa «Conectar con Apple Salud».")
-                        Text("2. En la app de Strava: Ajustes → Aplicaciones, servicios y dispositivos → Salud, y activa compartir y recibir actividades.")
-                        Text("3. Listo: tus entrenos de Strava llegan a Pulso y los de Pulso a Strava, sin duplicarse.")
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 12) {
+                            Image(systemName: "point.topleft.down.to.point.bottomright.curvepath").font(.system(size: 16)).foregroundStyle(DS.t2).frame(width: 22)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text("Strava, a través de Apple Salud").dsFont(16, .medium).foregroundStyle(DS.t1)
+                                Text("Sin suscripción, en los dos sentidos").dsFont(13).foregroundStyle(DS.t2)
+                            }
+                        }
+                        ForEach(Array(["Arriba, activa «Conectar con Salud».",
+                                       "En Strava: Ajustes → Aplicaciones, servicios y dispositivos → Salud, y activa compartir y recibir.",
+                                       "Listo: sin duplicados."].enumerated()), id: \.offset) { i, t in
+                            HStack(alignment: .top, spacing: 10) {
+                                Text("\(i + 1)").dsFont(11, .semibold).foregroundStyle(DS.t1)
+                                    .frame(width: 18, height: 18).background(DS.fill, in: Circle())
+                                Text(t).dsFont(13.5).foregroundStyle(DS.t2).fixedSize(horizontal: false, vertical: true)
+                            }
+                            .padding(.leading, 34)
+                        }
                     }
-                    .font(.footnote)
-                    .foregroundStyle(.white)
-                    .padding(.vertical, 4)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 11)
                     if !model.profile.healthKitEnabled {
-                        Button {
+                        DSButtonRow(icon: "heart.fill", label: "Activar Apple Salud") {
                             var p = model.profile
                             p.healthKitEnabled = true
                             model.saveProfile(p)
                             model.health.requestAuthorization { _ in }
-                        } label: {
-                            Label("Activar Apple Salud", systemImage: "heart.fill")
                         }
                     }
                     if UIApplication.shared.canOpenURL(URL(string: "strava://")!) {
-                        Button {
+                        DSButtonRow(icon: "arrow.up.forward.app", label: "Abrir la app de Strava") {
                             UIApplication.shared.open(URL(string: "strava://")!)
-                        } label: {
-                            Label("Abrir la app de Strava", systemImage: "arrow.up.forward.app")
                         }
                     }
-                    DisclosureGroup("Avanzado (suscriptores de Strava)") {
-                        NavigationLink("Conectar con la API de Strava") { StravaSetupView(strava: strava) }
+                    Button { withAnimation { advanced.toggle() } } label: {
+                        DSRow(icon: "gearshape", label: "Avanzado (suscriptores)") {
+                            Image(systemName: advanced ? "chevron.up" : "chevron.down").font(.system(size: 13, weight: .bold)).foregroundStyle(DS.t3)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    if advanced {
+                        NavigationLink { StravaSetupView(strava: strava) } label: {
+                            DSRow(label: "Conectar con la API de Strava", chevron: true).padding(.leading, 34)
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
-                if let s = strava.status { Text(s).font(.caption).foregroundStyle(Theme.secondary) }
-            } header: {
-                Text("Strava")
-            } footer: {
-                Text(strava.connected ? "Los entrenos se suben como archivo FIT con tu pulso segundo a segundo, esfuerzo y calorías. Las actividades que grabes con otros dispositivos se importan y se combinan con los datos de la pulsera sin duplicarse."
-                     : strava.credentials.isComplete ? "Toca «Conectar con Strava»: se abre la app de Strava (o su web si no la tienes), pulsas «Autorizar» y vuelves solo a Pulso."
-                     : "Strava solo abre su API a suscriptores. Con Apple Salud funciona igual sin pagar; siempre puedes exportar un entreno en FIT y subirlo en strava.com.")
+                if let s = strava.status {
+                    Text(s).dsFont(12.5).foregroundStyle(DS.t2).padding(.horizontal, 14).padding(.vertical, 8)
+                }
             }
 
-            // Broadcast
-            Section {
-                settingToggle("Emitir mi pulso como pulsómetro", \.hrBroadcast)
+            DSGroupLabel("Otras apps y máquinas")
+            DSGroup(footer: "El iPhone aparece como «Pulso HR», un pulsómetro Bluetooth estándar: Zwift, Peloton, cintas y bicis del gimnasio y cualquier app que lea pulsómetros pueden usar tu pulsera. Funciona mejor con Pulso abierta.") {
+                DSToggleRow(icon: "dot.radiowaves.left.and.right", label: "Emitir como «Pulso HR»", isOn: settingBinding(\.hrBroadcast))
                 if model.settings.hrBroadcast {
-                    LabeledContent("Estado", value: model.broadcastStatus)
+                    DSRow(label: "Estado", value: model.broadcastStatus, keyValue: true)
                 }
-            } header: {
-                Text("Otras apps y máquinas")
-            } footer: {
-                Text("El iPhone aparece como «Pulso HR», un pulsómetro Bluetooth estándar: Zwift, Peloton, Kinomap, cintas y bicis del gimnasio, ciclocomputadores y cualquier app que lea pulsómetros pueden usar tu pulsera. Funciona mejor con Pulso abierta.")
             }
 
-            Section {
-                NavigationLink {
-                    ExportHelpView()
-                } label: {
-                    Label("Garmin Connect, TrainingPeaks, Intervals.icu…", systemImage: "square.and.arrow.up")
-                }
-            } header: {
-                Text("Archivos")
+            DSGroupLabel("Exportar entrenos")
+            DSGroup(footer: "Abre un entreno y pulsa «Exportar FIT / TCX» para Garmin Connect, TrainingPeaks, Intervals.icu o Archivos. FIT es el formato que mejor importan todas. Para todos tus datos: Tú → Exportar CSV.") {
+                DSRow(icon: "square.and.arrow.up", label: "FIT o TCX desde cada entreno")
             }
-                    }
-            .listRowBackground(Theme.card)
         }
-        .pulsoList()
-        .pulsoTitle("Conexiones")
     }
 
-    private func settingToggle(_ title: String, _ key: WritableKeyPath<FeatureSettings, Bool>) -> some View {
-        Toggle(title, isOn: Binding(get: { model.settings[keyPath: key] }, set: { v in
+    private func settingBinding(_ key: WritableKeyPath<FeatureSettings, Bool>) -> Binding<Bool> {
+        Binding(get: { model.settings[keyPath: key] }, set: { v in
             var s = model.settings
             s[keyPath: key] = v
             model.saveSettings(s)
-        }))
+        })
+    }
+
+    private func settingToggle(_ title: String, _ key: WritableKeyPath<FeatureSettings, Bool>) -> some View {
+        DSToggleRow(label: title, isOn: settingBinding(key)).dsRowInset(48)
     }
 
     private func connect() {
@@ -184,63 +177,37 @@ struct StravaSetupView: View {
     @State private var secret = ""
 
     var body: some View {
-        Form {
-            Group {
-            Section {
-                step(1, "Abre strava.com/settings/api en el navegador (con tu cuenta de Strava).")
-                step(2, "Crea una aplicación: nombre «Pulso», categoría «Data Importer», web «http://localhost».")
-                step(3, "En «Authorization Callback Domain» escribe: localhost")
-                step(4, "Copia aquí el «Client ID» y el «Client Secret».")
+        DSScreen("Configurar Strava", back: "Conexiones") {
+            DSGroupLabel("Pasos (5 minutos, solo una vez)")
+            DSGroup {
+                TuStepRow(n: 1, title: "Abre la web de la API", text: "strava.com/settings/api en el navegador, con tu cuenta de Strava.")
+                TuStepRow(n: 2, title: "Crea una aplicación", text: "Nombre «Pulso», categoría «Data Importer», web «http://localhost».")
+                TuStepRow(n: 3, title: "Dominio de vuelta", text: "En «Authorization Callback Domain» escribe: localhost")
+                TuStepRow(n: 4, title: "Copia las claves", text: "Pega aquí el «Client ID» y el «Client Secret».")
                 Link(destination: URL(string: "https://www.strava.com/settings/api")!) {
-                    Label("Abrir strava.com/settings/api", systemImage: "safari")
+                    DSRow(icon: "safari", label: "Abrir strava.com/settings/api", chevron: true)
                 }
-            } header: {
-                Text("Pasos (5 minutos, solo una vez)")
+                .buttonStyle(.plain)
             }
-            Section {
-                TextField("Client ID", text: $clientID).keyboardType(.numberPad)
-                SecureField("Client Secret", text: $secret)
-            } footer: {
-                Text("Se guardan en el llavero del iPhone, nunca salen de él salvo para hablar con Strava.")
-            }
-            Section {
-                Button("Guardar") {
-                    strava.saveCredentials(clientID: clientID, clientSecret: secret)
-                    dismiss()
+            DSGroup(footer: "Se guardan en el llavero del iPhone y nunca salen de él salvo para hablar con Strava.") {
+                DSRow(label: "Client ID") {
+                    TextField("123456", text: $clientID).keyboardType(.numberPad).multilineTextAlignment(.trailing).dsFont(15)
                 }
-                .disabled(clientID.trimmingCharacters(in: .whitespaces).isEmpty || secret.trimmingCharacters(in: .whitespaces).isEmpty)
+                DSRow(label: "Client Secret") {
+                    SecureField("••••", text: $secret).multilineTextAlignment(.trailing).dsFont(15)
+                }
             }
-                    }
-            .listRowBackground(Theme.card)
+            Button("Guardar") {
+                strava.saveCredentials(clientID: clientID, clientSecret: secret)
+                dismiss()
+            }
+            .buttonStyle(DSButtonStyle(tint: DS.recarga, fullWidth: true))
+            .disabled(clientID.trimmingCharacters(in: .whitespaces).isEmpty || secret.trimmingCharacters(in: .whitespaces).isEmpty)
+            .padding(.top, 8)
         }
-        .pulsoList()
-        .pulsoTitle("Configurar Strava")
         .onAppear {
             clientID = strava.credentials.clientID
             secret = strava.credentials.clientSecret
         }
-    }
-
-    private func step(_ n: Int, _ text: String) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            Text("\(n)").font(.caption.bold()).frame(width: 22, height: 22).background(Theme.strain, in: Circle())
-            Text(text).font(.subheadline)
-        }
-    }
-}
-
-struct ExportHelpView: View {
-    var body: some View {
-        List {
-            Group {
-            Text("Abre cualquier entreno (Inicio → Esfuerzo → toca el entreno) y pulsa «Exportar FIT / TCX». Puedes enviarlo a Garmin Connect, TrainingPeaks, Intervals.icu, Runalyze, Final Surge o guardarlo en Archivos.")
-            Text("FIT es el formato nativo de Garmin y el que mejor importan todas estas plataformas. TCX es una alternativa en texto.")
-            Text("Para exportar todos tus datos (días, entrenos y cada segundo), usa Más → Datos → Preparar exportación CSV.")
-                    }
-            .listRowBackground(Theme.card)
-        }
-        .pulsoList()
-        .font(.subheadline)
-        .pulsoTitle("Exportar entrenos")
     }
 }

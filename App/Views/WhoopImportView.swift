@@ -2,7 +2,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 import PulsoAnalytics
 
-/// Import of a WHOOP data export: add any of its CSV files (all optional, several at once), see what
+/// Importar historial (studio E-tu 12–13): the CSV export of another app (never named in the UI): add any of its CSV files (all optional, several at once), see what
 /// each one is, then import.
 struct WhoopImportView: View {
     @EnvironmentObject var model: AppModel
@@ -21,85 +21,139 @@ struct WhoopImportView: View {
     }
 
     var body: some View {
-        List {
-            Group {
-            Section {
-                Text("En la app de tu pulsera anterior: *Ajustes → Exportar datos*. Te llega un .zip por correo: ábrelo en Archivos (se descomprime solo) y elige aquí los CSV que quieras.")
-                    .font(.subheadline)
-            }
+        if let r = result {
+            resultScreen(r)
+        } else {
+            pickScreen
+        }
+    }
 
-            Section {
+    // MARK: 12 Importar
+
+    private var pickScreen: some View {
+        DSScreen("Importar historial", back: "Tú") {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: "square.and.arrow.down").font(.system(size: 18, weight: .medium)).foregroundStyle(DS.t1).frame(width: 22)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Desde otra app o archivo").dsFont(16, .semibold).foregroundStyle(DS.t1)
+                    Text("En la app de tu pulsera anterior, exporta tus datos. Te llega un .zip: ábrelo en Archivos (se descomprime solo) y elige aquí los CSV.")
+                        .dsFont(13.5).foregroundStyle(DS.t2).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .dsCard(padding: 14)
+
+            DSGroupLabel("Archivos", note: files.isEmpty ? nil : "\(recognised.count) de \(WhoopExport.Kind.allCases.count)")
+            DSGroup(footer: "Todos opcionales. Puedes elegir varios a la vez; se reconocen por su contenido, en español o en inglés.") {
                 ForEach(WhoopExport.Kind.allCases, id: \.self) { kind in
                     slot(kind)
                 }
                 ForEach(unrecognised, id: \.name) { f in
-                    HStack {
-                        Label {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(f.name)
-                                Text("No es un archivo de exportación compatible: no se importará").font(.caption).foregroundStyle(Theme.yellow)
-                            }
-                        } icon: {
-                            Image(systemName: "questionmark.circle").foregroundStyle(Theme.yellow)
-                        }
-                        Spacer()
+                    DSRow(icon: "questionmark.circle", iconColor: DSLevel.justa.ink, label: f.name,
+                          subtitle: "No es un archivo de exportación compatible: no se importará") {
                         removeButton(f.name)
                     }
                 }
                 ForEach(unreadable, id: \.self) { name in
-                    Label("\(name): no se ha podido leer", systemImage: "exclamationmark.triangle")
-                        .foregroundStyle(Theme.red)
+                    DSRow(icon: "exclamationmark.triangle", iconColor: DSLevel.baja.ink, label: name, subtitle: "No se ha podido leer")
                 }
-                Button {
-                    picking = true
-                } label: {
-                    Label(files.isEmpty ? "Elegir archivos" : "Añadir más archivos", systemImage: "plus.circle")
+                Button { picking = true } label: {
+                    DSRow(icon: "plus", iconColor: DS.t1, label: files.isEmpty ? "Elegir archivos" : "Añadir más archivos")
                 }
-            } header: {
-                Text("Archivos")
-            } footer: {
-                Text("Todos son opcionales: sube solo los que quieras. Puedes elegir varios a la vez; la app reconoce cada uno por su contenido, en español o en inglés.")
+                .buttonStyle(.plain)
             }
 
-            Section {
-                Button {
-                    working = true
-                    let chosen = recognised.map(\.file)
-                    // Let the spinner draw before the import runs on the main actor.
-                    DispatchQueue.main.async {
-                        result = model.importWhoop(chosen)
-                        files = []
-                        unreadable = []
-                        working = false
-                    }
-                } label: {
-                    HStack {
-                        Label(importTitle, systemImage: "square.and.arrow.down")
-                        if working {
-                            Spacer()
-                            ProgressView()
-                        }
-                    }
+            Button {
+                working = true
+                let chosen = recognised.map(\.file)
+                // Let the spinner draw before the import runs on the main actor.
+                DispatchQueue.main.async {
+                    result = model.importWhoop(chosen)
+                    files = []
+                    unreadable = []
+                    working = false
                 }
-                .disabled(recognised.isEmpty || working)
-                .opacity(recognised.isEmpty ? 0.4 : 1)
-            } footer: {
-                Text("Puedes repetir la importación sin miedo: no duplica entrenos ni pisa lo que hayas apuntado en el diario de Pulso. Los días que mida la pulsera mandan sobre los importados.")
+            } label: {
+                HStack(spacing: 8) {
+                    if working { ProgressView().tint(DS.recarga) } else { Image(systemName: "square.and.arrow.down") }
+                    Text(importTitle)
+                }
             }
-
-            if let r = result {
-                resultSection(r)
-            }
-                    }
-            .listRowBackground(Theme.card)
+            .buttonStyle(DSButtonStyle(tint: DS.recarga, fullWidth: true))
+            .disabled(recognised.isEmpty || working)
+            .opacity(recognised.isEmpty ? 0.45 : 1)
+            .padding(.top, 8)
+            TuFootnote("Puedes repetirlo: no duplica entrenos ni pisa tu diario. Los días que mida la pulsera mandan sobre los importados.")
         }
-        .pulsoList()
-        .pulsoTitle("Importar historial")
-        .navigationBarTitleDisplayMode(.inline)
         .fileImporter(isPresented: $picking, allowedContentTypes: [.commaSeparatedText, .plainText, .text],
                       allowsMultipleSelection: true) { r in
             if case .success(let urls) = r { add(urls) }
         }
+    }
+
+    /// Short names for the four kinds of file (never the brand of the other app).
+    private func title(_ kind: WhoopExport.Kind) -> (String, String?) {
+        switch kind {
+        case .cycles: return ("Ciclos", "Recarga, VFC, esfuerzo")
+        case .sleeps: return ("Sueño", nil)
+        case .workouts: return ("Entrenamientos", nil)
+        case .journal: return ("Diario", nil)
+        }
+    }
+
+    // MARK: 13 Resultado
+
+    private func resultScreen(_ r: WhoopImportSummary) -> some View {
+        DSScreen("Importar historial", back: "Tú") {
+            Button("Hecho") { result = nil }
+                .buttonStyle(DSButtonStyle(size: .small, gray: true))
+        } content: {
+            VStack(spacing: 8) {
+                Image(systemName: r.error == nil ? "checkmark" : "exclamationmark.triangle")
+                    .font(.system(size: 18, weight: .bold))
+                    .foregroundStyle(r.error == nil ? DSLevel.buena.ink : DSLevel.baja.ink)
+                    .frame(width: 44, height: 44)
+                    .background((r.error == nil ? DSLevel.buena.mark : DSLevel.baja.mark).opacity(0.18), in: Circle())
+                if r.stored.days > 0 {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text("\(r.stored.days)").dsFont(48, .semibold, relativeTo: .largeTitle).foregroundStyle(DS.t1)
+                        Text(r.stored.days == 1 ? "día" : "días").dsFont(18, .medium).foregroundStyle(DS.t2)
+                    }
+                    Text("en tu historial · líneas base listas").dsFont(15).foregroundStyle(DS.t2)
+                } else if let e = r.error {
+                    Text(e).dsFont(15).foregroundStyle(DSLevel.baja.ink).multilineTextAlignment(.center)
+                } else if r.nothingDone {
+                    Text("No había nada nuevo que importar.").dsFont(15).foregroundStyle(DS.t2)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 10)
+            .dsCard(padding: 16)
+
+            if !r.files.isEmpty || r.stored.journal > 0 {
+                DSGroupLabel("Resultado")
+                DSGroup(footer: "Antes de importar, Pulso hizo una copia de seguridad.") {
+                    ForEach(r.files, id: \.name) { f in
+                        fileRow(f, stored: r.stored)
+                    }
+                    if r.stored.journal > 0 {
+                        DSRow(icon: "book.closed", label: "Diario", value: "\(r.stored.journal) respuestas")
+                    }
+                }
+            }
+        }
+    }
+
+    private func fileRow(_ f: WhoopExport.FileReport, stored: WhoopExport.Stored) -> some View {
+        guard let kind = f.kind else {
+            return DSRow(icon: "doc", iconColor: DSLevel.justa.ink, label: f.name, subtitle: "No es compatible: ignorado")
+        }
+        var sub: String? = f.skipped > 0 ? "\(f.skipped) vacías o sin datos" : nil
+        var value = "\(f.used) de \(f.rows)"
+        if kind == .workouts {
+            value = "\(stored.workoutsNew + stored.workoutsLinked + stored.workoutsKnown)"
+            sub = workoutLine(stored)
+        }
+        return DSRow(icon: "doc", label: title(kind).0, subtitle: sub, value: value)
     }
 
     private var importTitle: String {
@@ -109,28 +163,14 @@ struct WhoopImportView: View {
 
     @ViewBuilder
     private func slot(_ kind: WhoopExport.Kind) -> some View {
+        let t = title(kind)
         if let f = recognised.first(where: { $0.kind == kind })?.file {
-            HStack {
-                Label {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(kind.label)
-                        Text("\(f.name) · \(rowCount(f)) filas").font(.caption).foregroundStyle(Theme.secondary)
-                    }
-                } icon: {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.green)
-                }
-                Spacer()
+            DSRow(icon: "checkmark.circle.fill", iconColor: DSLevel.buena.mark,
+                  label: t.1.map { "\(t.0) · \($0)" } ?? t.0, subtitle: "\(f.name) · \(rowCount(f)) filas") {
                 removeButton(f.name)
             }
         } else {
-            Label {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(kind.label).foregroundStyle(Theme.secondary)
-                    Text("Opcional · \(kind.fileName)").font(.caption).foregroundStyle(Theme.tertiary)
-                }
-            } icon: {
-                Image(systemName: "circle.dashed").foregroundStyle(Theme.tertiary)
-            }
+            DSRow(icon: "circle.dashed", iconColor: DS.t3, label: t.0, subtitle: "Opcional · \(kind.fileName)", keyValue: true)
         }
     }
 
@@ -138,7 +178,8 @@ struct WhoopImportView: View {
         Button {
             files.removeAll { $0.name == name }
         } label: {
-            Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.tertiary)
+            Image(systemName: "xmark").font(.system(size: 10, weight: .bold)).foregroundStyle(DS.t2)
+                .frame(width: 22, height: 22).background(DS.fill, in: Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Quitar \(name)")
@@ -168,40 +209,9 @@ struct WhoopImportView: View {
         result = nil
     }
 
-    private func resultSection(_ r: WhoopImportSummary) -> some View {
-        Section {
-            if let e = r.error {
-                Label(e, systemImage: "exclamationmark.triangle").foregroundStyle(Theme.red)
-            }
-            ForEach(r.files, id: \.name) { f in
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(f.kind?.label ?? f.name)
-                    Text(fileLine(f)).font(.caption).foregroundStyle(Theme.secondary)
-                }
-            }
-            if r.stored.days > 0 { Label("\(r.stored.days) días en tu historial", systemImage: "calendar") }
-            if r.stored.workoutsNew + r.stored.workoutsLinked + r.stored.workoutsKnown > 0 {
-                Label(workoutLine(r.stored), systemImage: "figure.mixed.cardio")
-            }
-            if r.stored.journal > 0 { Label("\(r.stored.journal) respuestas del diario", systemImage: "book.closed") }
-            if r.nothingDone && r.error == nil {
-                Text("No había nada nuevo que importar.").foregroundStyle(Theme.secondary)
-            }
-        } header: {
-            Text("Resultado")
-        }
-    }
-
-    private func fileLine(_ f: WhoopExport.FileReport) -> String {
-        guard f.kind != nil else { return "\(f.name): no es compatible, ignorado" }
-        var s = "\(f.name): \(f.used) de \(f.rows) filas"
-        if f.skipped > 0 { s += " (\(f.skipped) vacías o sin datos)" }
-        return s
-    }
-
     private func workoutLine(_ r: WhoopExport.Stored) -> String {
-        var parts = ["\(r.workoutsNew) entrenos nuevos"]
-        if r.workoutsLinked > 0 { parts.append("\(r.workoutsLinked) unidos a los que ya tenías") }
+        var parts = ["\(r.workoutsNew) nuevos"]
+        if r.workoutsLinked > 0 { parts.append("\(r.workoutsLinked) unidos a los tuyos") }
         if r.workoutsKnown > 0 { parts.append("\(r.workoutsKnown) ya importados") }
         return parts.joined(separator: ", ")
     }
