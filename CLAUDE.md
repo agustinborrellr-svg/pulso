@@ -437,3 +437,11 @@ Límite: el plan gratuito da unos 200 minutos de Mac al mes en repos privados. N
 - **Capturas**: `-PulsoScreen tab.<hoy|sueno|actividad|salud|tu>` abre una pestaña; `r.<área>.<nombre>` (p. ej. `r.hoy.monitor`, `r.metric.hrv`) abre la
   ruta en su pestaña, con la barra y la píldora atrás. CI: `gh workflow run ios.yml --ref <rama> -f pantallas="tab.sueno r.sueno.alarmas"` o
   `-f paginas="r.metric.hrv"`. Los nombres antiguos de `ShotScreen` siguen valiendo.
+
+## Estado (2026-11-24, rediseño: Hoy detalles)
+
+- Drill-downs de Hoy (studio A-hoy) en `App/Views/Home/Detail/`: `HoyRecargaView` («Qué ha influido» en puntos con `RecoveryWaterfall`), `HoyEsfuerzoView`,
+  `HoyMonitorView` (fuera de rango sale solo de `vitalReadings`), `HoyVitalDetail` (VFC/FC/Resp/SpO₂/Temp con los rangos del monitor; causas reales de temp alta),
+  `HoyEstresView`, `HoyTendenciasView`, `HoyEdadPulsoView` (sin márgenes), `HoyWorkoutView`, `HoyActividadesDiaView`, `HoyStartActivitySheet`; piezas en `HoyDetailKit`.
+- Hojas Agregar/Elegir actividad rehechas en `AddActivitySheet.swift`; calendario = `HomeDayPicker` (4 niveles); ruta `.calendario` vuelve a Hoy y lo abre.
+- Hoy enlaza todo por rutas (arcos, monitor, cabeceras, filas, batería → `.metric(.bateria)`). «Qué la mueve en ti» omitido en las constantes (solo existe en el explorador).

@@ -12,7 +12,7 @@ struct HoyTendenciasView: View {
     var body: some View {
         let all = model.vitalReadings()
         let readings = HoyMonitor.order.compactMap { id in all.first { $0.id == id } }
-        DSScreen("Tendencias de tu cuerpo", subtitle: "Tus \(readings.count) constantes", back: "Hoy") {
+        DSScreen("Tendencias", subtitle: "Tus \(readings.count) constantes", back: "Hoy") {
             if readings.isEmpty {
                 DSEmptyState(icon: "chart.xyaxis.line", title: "Sin constantes", message: "Aparecen tras tu primera noche con la pulsera.")
             } else {

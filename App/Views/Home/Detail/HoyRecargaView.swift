@@ -103,7 +103,7 @@ struct HoyRecargaView: View {
                 let c = d.contributors.first { $0.key == s.key }
                 let pts = Int(s.points.rounded())
                 return HoyPointRow(id: s.key, icon: icon(s.key), iconColor: color(s.key), title: title(s.key, s.label),
-                                   subtitle: c.flatMap(subtitle), effect: s.points / maxAbs, good: s.points >= 0,
+                                   subtitle: c.flatMap(contributorText), effect: s.points / maxAbs, good: s.points >= 0,
                                    word: (pts > 0 ? "+" : (pts < 0 ? "−" : "")) + "\(abs(pts))", route: route(s.key, d))
             }
             let diff = Int(total.rounded()) - Int(neutral.rounded())
@@ -146,7 +146,7 @@ struct HoyRecargaView: View {
         }
     }
 
-    private func subtitle(_ c: Contributor) -> String? {
+    private func contributorText(_ c: Contributor) -> String? {
         guard let v = c.value else { return nil }
         if c.key == "sleep" { return "\(Int(v.rounded())) % de tu necesidad" }
         let base = c.baseline.map { " · media \(Int($0.rounded()))" } ?? ""

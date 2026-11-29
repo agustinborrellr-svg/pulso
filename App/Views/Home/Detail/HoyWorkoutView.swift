@@ -20,7 +20,7 @@ struct HoyWorkoutView: View {
 
     var body: some View {
         let w = workout
-        DSScreen(w.sport, subtitle: "\(DSFmt.shortDate(DayKey.string(ts: w.start))) · \(Fmt.time(w.start))–\(Fmt.time(w.end))", back: "Hoy") {
+        DSScreen(w.sport, subtitle: "\(DSFmt.dayMonth(DayKey.string(ts: w.start))) · \(Fmt.time(w.start))–\(Fmt.time(w.end))", back: "Hoy") {
             hero(w)
             if points.count > 2 {
                 DSSectionHeader("Pulso")
