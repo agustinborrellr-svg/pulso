@@ -10,7 +10,9 @@ enum SignalBar {
         case "hrv": return "\(Int(v.rounded())) ms"
         case "rhr": return "\(Int(v.rounded())) lpm"
         case "resp": return String(format: "%.1f rpm", locale: Locale(identifier: "es_ES"), v)
-        default: return (v >= 0.05 ? "+" : (v <= -0.05 ? "−" : "")) + String(format: "%.1f °C", locale: Locale(identifier: "es_ES"), abs(v))
+        default:
+            if abs(v) > 5 { return String(format: "%.1f °C", locale: Locale(identifier: "es_ES"), v) }
+            return (v >= 0.05 ? "+" : (v <= -0.05 ? "−" : "")) + String(format: "%.1f °C", locale: Locale(identifier: "es_ES"), abs(v))
         }
     }
 }
@@ -194,7 +196,6 @@ struct WhatIfView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Recarga esperada mañana").dsFont(15, .semibold).foregroundStyle(DS.t2)
                     Text("\(Int(f.value.rounded()))").dsFont(52, .semibold).foregroundStyle(DS.t1)
-                        .contentTransition(.numericText()).animation(.snappy, value: Int(f.value))
                     HStack {
                         DSLevelWord(level: DSLevel(score: f.value), size: 15)
                         Spacer()

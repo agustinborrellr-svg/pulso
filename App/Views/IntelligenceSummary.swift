@@ -755,8 +755,8 @@ struct SaludWaterfall: View {
 
     private func row(_ label: String, from: Double, to: Double, color: Color, value: String, valueColor: Color, bold: Bool = false) -> some View {
         HStack(spacing: 10) {
-            Text(label).dsFont(15, bold ? .semibold : .regular).foregroundStyle(bold ? DS.t1 : DS.t2).lineLimit(1)
-                .frame(width: 120, alignment: .leading)
+            Text(label).dsFont(15, bold ? .semibold : .regular).foregroundStyle(bold ? DS.t1 : DS.t2).lineLimit(1).minimumScaleFactor(0.75)
+                .frame(width: 132, alignment: .leading)
             GeometryReader { g in
                 let w = g.size.width
                 let a = CGFloat(min(from, to) / 100) * w, b = CGFloat(max(from, to) / 100) * w

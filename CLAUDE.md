@@ -437,3 +437,12 @@ Límite: el plan gratuito da unos 200 minutos de Mac al mes en repos privados. N
 - **Capturas**: `-PulsoScreen tab.<hoy|sueno|actividad|salud|tu>` abre una pestaña; `r.<área>.<nombre>` (p. ej. `r.hoy.monitor`, `r.metric.hrv`) abre la
   ruta en su pestaña, con la barra y la píldora atrás. CI: `gh workflow run ios.yml --ref <rama> -f pantallas="tab.sueno r.sueno.alarmas"` o
   `-f paginas="r.metric.hrv"`. Los nombres antiguos de `ShotScreen` siguen valiendo.
+
+## Estado (2026-11-24, rediseño: Salud)
+
+- Raíz `HealthView` (D-salud 01) y Análisis = `TrendsView` (segmentado Inteligencia · Tendencias; `IntelligenceContent`, `TrendsContent`).
+  Pantallas reescritas con el DS sin tocar fórmulas: `IntelTodayView`, `WhatIfView`, `BehaviorsView`, `IntelSectionView`, `IntelMoreView`,
+  `MetricDetailView` (plantilla de las 20 métricas), explorador, informe mensual, ECG (lista/grabando/registro), tensión (+ hoja y vacío), ciclo, laboratorio.
+- Nuevos en `App/Views/Salud/`: `SaludKit` (franja con punto, tarjeta de métrica, por desbloquear…) y `SaludAge` (ritmo 22 y hábito 23 sobre
+  `DSMetricDetail`, historial = Edad Pulso recalculada los 26 últimos lunes; informe de salud 17 con las páginas reales en miniatura).
+- Capturas de estados vacíos: `r.salud.tensionVacia`, `r.salud.analisisAprendiendo`. El menú «Más métricas» (13) es un `Menu` del sistema (sin captura).

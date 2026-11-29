@@ -129,13 +129,12 @@ struct SaludHabitView: View {
             s.rangeTitle = SaludHabits.scaleTitle(key)
             s.rangeBar = DSRangeBar(stretches: [.init(to: max(n, 0.02), color: DS.justa.opacity(0.7)), .init(to: 1, color: DS.buena.opacity(0.8))],
                                     marker: pos,
-                                    labels: [(0.04, SaludHabits.scale(item, item.poor)), (min(max(n, 0.2), 0.8), "\(SaludHabits.scale(item, item.neutral)) · neutro"),
+                                    labels: [(0.04, SaludHabits.scale(item, item.poor)), (min(max(n, 0.35), 0.7), "\(SaludHabits.scale(item, item.neutral)) · neutro"),
                                              (0.95, SaludHabits.scale(item, item.optimal))])
         }
         s.periods = [.month, .halfYear]
         s.initialPeriod = .halfYear
         s.series = history.series { r in r.items.first { $0.key == key }?.recent }
-        s.mean = item.neutral
         s.format = { SaludHabits.scale(item, $0) }
         s.unitWord = "semanas"
         s.endLabel = "Esta semana"

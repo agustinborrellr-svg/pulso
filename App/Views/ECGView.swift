@@ -236,7 +236,7 @@ struct ECGDetailContent: View {
                                 Circle().fill(ECGRow.color(a.rhythm)).frame(width: 9, height: 9)
                                 Text(a.rhythm.title).dsFont(24, .semibold).foregroundStyle(DS.t1)
                             }
-                            Text("\(source) · \(Int(recording.durationSeconds.rounded())) s").dsFont(14).foregroundStyle(DS.t3)
+                            Text("\(source) · \(Int((full ?? recording).durationSeconds.rounded())) s").dsFont(14).foregroundStyle(DS.t3)
                         }
                         Spacer()
                         if let hr = a.heartRate { HoyValue(value: "\(Int(hr.rounded()))", unit: "lpm", size: 34) }
