@@ -1,0 +1,200 @@
+    cd /Users/runner/work/pulso/pulso
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/Pulso.app/Pulso.debug.dylib
+
+CodeSign /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/Pulso.app/__preview.dylib (in target 'Pulso' from project 'Pulso')
+    cd /Users/runner/work/pulso/pulso
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/Pulso.app/__preview.dylib
+
+CodeSign /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/Pulso.app (in target 'Pulso' from project 'Pulso')
+    cd /Users/runner/work/pulso/pulso
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements /Users/runner/work/pulso/pulso/build-ui/Build/Intermediates.noindex/Pulso.build/Debug-iphonesimulator/Pulso.build/Pulso.app.xcent --timestamp\=none --generate-entitlement-der /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/Pulso.app
+
+ValidateEmbeddedBinary /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/Pulso.app/PlugIns/PulsoWidgets.appex (in target 'Pulso' from project 'Pulso')
+    cd /Users/runner/work/pulso/pulso
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/Pulso.app/PlugIns/PulsoWidgets.appex -signing-cert - -info-plist-path /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/Pulso.app/Info.plist
+
+RegisterExecutionPolicyException /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/Pulso.app (in target 'Pulso' from project 'Pulso')
+    cd /Users/runner/work/pulso/pulso
+    builtin-RegisterExecutionPolicyException /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/Pulso.app
+
+Validate /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/Pulso.app (in target 'Pulso' from project 'Pulso')
+    cd /Users/runner/work/pulso/pulso
+    builtin-validationUtility /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/Pulso.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/Pulso.app (in target 'Pulso' from project 'Pulso')
+    cd /Users/runner/work/pulso/pulso
+    /usr/bin/touch -c /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/Pulso.app
+
+ProcessInfoPlistFile /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/PlugIns/PulsoUITests.xctest/Info.plist /Users/runner/work/pulso/pulso/build-ui/Build/Intermediates.noindex/Pulso.build/Debug-iphonesimulator/PulsoUITests.build/empty-PulsoUITests.plist (in target 'PulsoUITests' from project 'Pulso')
+    cd /Users/runner/work/pulso/pulso
+    builtin-infoPlistUtility /Users/runner/work/pulso/pulso/build-ui/Build/Intermediates.noindex/Pulso.build/Debug-iphonesimulator/PulsoUITests.build/empty-PulsoUITests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/pulso/pulso/build-ui/Build/Intermediates.noindex/Pulso.build/Debug-iphonesimulator/PulsoUITests.build/ProductTypeInfoPlistAdditions.plist -o /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/PlugIns/PulsoUITests.xctest/Info.plist
+
+Ld /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/PlugIns/PulsoUITests.xctest/PulsoUITests normal (in target 'PulsoUITests' from project 'Pulso')
+    cd /Users/runner/work/pulso/pulso
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -bundle -isysroot /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -O0 -L/Users/runner/work/pulso/pulso/build-ui/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator -L/Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/runner/work/pulso/pulso/build-ui/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk/Developer/Library/Frameworks -filelist /Users/runner/work/pulso/pulso/build-ui/Build/Intermediates.noindex/Pulso.build/Debug-iphonesimulator/PulsoUITests.build/Objects-normal/arm64/PulsoUITests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/pulso/pulso/build-ui/Build/Intermediates.noindex/Pulso.build/Debug-iphonesimulator/PulsoUITests.build/Objects-normal/arm64/PulsoUITests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/pulso/pulso/build-ui/Build/Intermediates.noindex/Pulso.build/Debug-iphonesimulator/PulsoUITests.build/Objects-normal/arm64/PulsoUITests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/pulso/pulso/build-ui/Build/Intermediates.noindex/Pulso.build/Debug-iphonesimulator/PulsoUITests.build/Objects-normal/arm64/PulsoUITests.swiftmodule @/Users/runner/work/pulso/pulso/build-ui/Build/Intermediates.noindex/Pulso.build/Debug-iphonesimulator/PulsoUITests.build/Objects-normal/arm64/PulsoUITests-linker-args.resp -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /Users/runner/work/pulso/pulso/build-ui/Build/Intermediates.noindex/Pulso.build/Debug-iphonesimulator/PulsoUITests.build/PulsoUITests.xctest-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /Users/runner/work/pulso/pulso/build-ui/Build/Intermediates.noindex/Pulso.build/Debug-iphonesimulator/PulsoUITests.build/PulsoUITests.xctest-Simulated.xcent.der -Xlinker -no_adhoc_codesign -o /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/PlugIns/PulsoUITests.xctest/PulsoUITests
+
+CopySwiftLibs /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/PlugIns/PulsoUITests.xctest (in target 'PulsoUITests' from project 'Pulso')
+    cd /Users/runner/work/pulso/pulso
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/PlugIns/PulsoUITests.xctest/PulsoUITests --scan-folder /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/PlugIns/PulsoUITests.xctest/Frameworks --scan-folder /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/PlugIns/PulsoUITests.xctest/PlugIns --scan-folder /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/PlugIns/PulsoUITests.xctest/SystemExtensions --scan-folder /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/PlugIns/PulsoUITests.xctest/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.3.7003.10.GF5Ul8/Metal.xctoolchain --toolchain /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/PlugIns/PulsoUITests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/pulso/pulso/build-ui/Build/Intermediates.noindex/Pulso.build/Debug-iphonesimulator/PulsoUITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+ExtractAppIntentsMetadata (in target 'PulsoUITests' from project 'Pulso')
+    cd /Users/runner/work/pulso/pulso
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.3.7003.10.GF5Ul8/Metal.xctoolchain --module-name PulsoUITests --sdk-root /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk --xcode-version 17C529 --platform-family iOS --deployment-target 17.0 --bundle-identifier es.gusborrell.pulso.uitests --output /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/PlugIns/PulsoUITests.xctest --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/PlugIns/PulsoUITests.xctest/PulsoUITests --dependency-file /Users/runner/work/pulso/pulso/build-ui/Build/Intermediates.noindex/Pulso.build/Debug-iphonesimulator/PulsoUITests.build/Objects-normal/arm64/PulsoUITests_dependency_info.dat --stringsdata-file /Users/runner/work/pulso/pulso/build-ui/Build/Intermediates.noindex/Pulso.build/Debug-iphonesimulator/PulsoUITests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/pulso/pulso/build-ui/Build/Intermediates.noindex/Pulso.build/Debug-iphonesimulator/PulsoUITests.build/Objects-normal/arm64/PulsoUITests.SwiftFileList --metadata-file-list /Users/runner/work/pulso/pulso/build-ui/Build/Intermediates.noindex/Pulso.build/Debug-iphonesimulator/PulsoUITests.build/PulsoUITests.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/pulso/pulso/build-ui/Build/Intermediates.noindex/Pulso.build/Debug-iphonesimulator/PulsoUITests.build/PulsoUITests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/pulso/pulso/build-ui/Build/Intermediates.noindex/Pulso.build/Debug-iphonesimulator/PulsoUITests.build/Objects-normal/arm64/PulsoUITests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-11-29 20:26:33.761 appintentsmetadataprocessor[19830:55716] Starting appintentsmetadataprocessor export
+2026-11-29 20:26:33.766 appintentsmetadataprocessor[19830:55716] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+AppIntentsSSUTraining (in target 'PulsoUITests' from project 'Pulso')
+    cd /Users/runner/work/pulso/pulso
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/PlugIns/PulsoUITests.xctest/Info.plist --temp-dir-path /Users/runner/work/pulso/pulso/build-ui/Build/Intermediates.noindex/Pulso.build/Debug-iphonesimulator/PulsoUITests.build/ssu --bundle-id es.gusborrell.pulso.uitests --product-path /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/PlugIns/PulsoUITests.xctest --extracted-metadata-path /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/PlugIns/PulsoUITests.xctest/Metadata.appintents --metadata-file-list /Users/runner/work/pulso/pulso/build-ui/Build/Intermediates.noindex/Pulso.build/Debug-iphonesimulator/PulsoUITests.build/PulsoUITests.DependencyMetadataFileList --archive-ssu-assets
+2026-11-29 20:26:33.800 appintentsnltrainingprocessor[19847:55750] Parsing options for appintentsnltrainingprocessor
+2026-11-29 20:26:33.802 appintentsnltrainingprocessor[19847:55750] No AppShortcuts found - Skipping.
+
+MkDir /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app (in target 'PulsoUITests' from project 'Pulso')
+    cd /Users/runner/work/pulso/pulso
+    /bin/mkdir -p /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app
+
+CopyPlistFile /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/Info.plist /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist (in target 'PulsoUITests' from project 'Pulso')
+    cd /Users/runner/work/pulso/pulso
+    builtin-copyPlist --validate --convert xml1 --macro-expansion WRAPPEDPRODUCTNAME PulsoUITests-Runner --macro-expansion WRAPPEDPRODUCTBUNDLEIDENTIFIER es.gusborrell.pulso.uitests.xctrunner --macro-expansion TESTPRODUCTNAME PulsoUITests --macro-expansion TESTPRODUCTBUNDLEIDENTIFIER es.gusborrell.pulso.uitests --copy-value UIDeviceFamily /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/PlugIns/PulsoUITests.xctest/Info.plist --outdir /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app -- /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist
+
+CopyAndPreserveArchs /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/PulsoUITests-Runner (in target 'PulsoUITests' from project 'Pulso')
+    cd /Users/runner/work/pulso/pulso
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/XCTRunner -output /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/PulsoUITests-Runner -extract arm64
+
+Copy /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/PkgInfo /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo (in target 'PulsoUITests' from project 'Pulso')
+    cd /Users/runner/work/pulso/pulso
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app
+
+Copy /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/Frameworks/libXCTestSwiftSupport.dylib /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib (in target 'PulsoUITests' from project 'Pulso')
+    cd /Users/runner/work/pulso/pulso
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/Frameworks/XCUnit.framework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework (in target 'PulsoUITests' from project 'Pulso')
+    cd /Users/runner/work/pulso/pulso
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/Frameworks/XCUIAutomation.framework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework (in target 'PulsoUITests' from project 'Pulso')
+    cd /Users/runner/work/pulso/pulso
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/Frameworks/XCTestSupport.framework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework (in target 'PulsoUITests' from project 'Pulso')
+    cd /Users/runner/work/pulso/pulso
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/Frameworks/XCTestCore.framework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework (in target 'PulsoUITests' from project 'Pulso')
+    cd /Users/runner/work/pulso/pulso
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/Frameworks/XCTest.framework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework (in target 'PulsoUITests' from project 'Pulso')
+    cd /Users/runner/work/pulso/pulso
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/Frameworks/XCTAutomationSupport.framework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework (in target 'PulsoUITests' from project 'Pulso')
+    cd /Users/runner/work/pulso/pulso
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/Frameworks/Testing.framework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework (in target 'PulsoUITests' from project 'Pulso')
+    cd /Users/runner/work/pulso/pulso
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/Frameworks
+
+CodeSign /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/PlugIns/PulsoUITests.xctest (in target 'PulsoUITests' from project 'Pulso')
+    cd /Users/runner/work/pulso/pulso
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/PlugIns/PulsoUITests.xctest
+
+CodeSign /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app (in target 'PulsoUITests' from project 'Pulso')
+    cd /Users/runner/work/pulso/pulso
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app
+/Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app: replacing existing signature
+
+RegisterExecutionPolicyException /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/PlugIns/PulsoUITests.xctest (in target 'PulsoUITests' from project 'Pulso')
+    cd /Users/runner/work/pulso/pulso
+    builtin-RegisterExecutionPolicyException /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/PlugIns/PulsoUITests.xctest
+
+Touch /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/PlugIns/PulsoUITests.xctest (in target 'PulsoUITests' from project 'Pulso')
+    cd /Users/runner/work/pulso/pulso
+    /usr/bin/touch -c /Users/runner/work/pulso/pulso/build-ui/Build/Products/Debug-iphonesimulator/PulsoUITests-Runner.app/PlugIns/PulsoUITests.xctest
+
+2026-11-29 20:27:15.342285+0000 PulsoUITests-Runner[21048:58891] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2026-11-29 20:27:35.504.
+Test Suite 'PulsoUITests.xctest' started at 2026-11-29 20:27:35.505.
+Test Suite 'PageCaptureTests' started at 2026-11-29 20:27:35.506.
+Test Case '-[PulsoUITests.PageCaptureTests testCaptureAllPages]' started.
+    t =     0.00s Start Test at 2026-11-29 20:27:35.509
+    t =     1.07s Set Up
+    t =     1.09s Open es.gusborrell.pulso
+    t =     1.09s     Launch es.gusborrell.pulso
+    t =    22.53s         Setting up automation session
+    t =    25.58s         Wait for es.gusborrell.pulso to idle
+    t =   429.87s Terminate es.gusborrell.pulso:21698
+    t =   430.94s Open es.gusborrell.pulso
+    t =   430.94s     Launch es.gusborrell.pulso
+    t =   434.48s         Setting up automation session
+    t =   437.96s         Wait for es.gusborrell.pulso to idle
+    t =   468.91s Press Window (First Match)[0.03, 0.72] for 0.1 seconds, then drag to Window (First Match)[0.03, 0.32] with velocity of 250.00 pixels per second, and then hold for 0.4 seconds 
+    t =   468.92s     Wait for es.gusborrell.pulso to idle
+    t =   470.27s     Find the Window (First Match)
+    t =   471.29s     Check for interrupting elements affecting Window
+    t =   471.72s     Synthesize event
+    t =   471.72s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   471.75s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   471.76s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   471.77s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   471.79s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   474.02s     Wait for es.gusborrell.pulso to idle
+    t =   475.17s Press Window (First Match)[0.03, 0.72] for 0.1 seconds, then drag to Window (First Match)[0.03, 0.32] with velocity of 250.00 pixels per second, and then hold for 0.4 seconds 
+    t =   475.17s     Wait for es.gusborrell.pulso to idle
+    t =   475.17s     Find the Window (First Match)
+    t =   475.18s     Check for interrupting elements affecting Window
+    t =   475.22s     Synthesize event
+    t =   475.22s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   475.24s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   475.25s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   475.27s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   475.28s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   477.37s     Wait for es.gusborrell.pulso to idle
+    t =   478.90s Press Window (First Match)[0.03, 0.72] for 0.1 seconds, then drag to Window (First Match)[0.03, 0.32] with velocity of 250.00 pixels per second, and then hold for 0.4 seconds 
+    t =   478.90s     Wait for es.gusborrell.pulso to idle
+    t =   478.90s     Find the Window (First Match)
+    t =   478.91s     Check for interrupting elements affecting Window
+    t =   478.96s     Synthesize event
+    t =   478.96s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   478.97s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   479.01s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   479.02s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   479.03s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   481.12s     Wait for es.gusborrell.pulso to idle
+    t =   482.70s Terminate es.gusborrell.pulso:42818
+    t =   483.76s Tear Down
+Test Case '-[PulsoUITests.PageCaptureTests testCaptureAllPages]' passed (484.021 seconds).
+Test Suite 'PageCaptureTests' passed at 2026-11-29 20:35:39.529.
+	 Executed 1 test, with 0 failures (0 unexpected) in 484.021 (484.024) seconds
+Test Suite 'PulsoUITests.xctest' passed at 2026-11-29 20:35:39.532.
+	 Executed 1 test, with 0 failures (0 unexpected) in 484.021 (484.027) seconds
+Test Suite 'All tests' passed at 2026-11-29 20:35:39.534.
+	 Executed 1 test, with 0 failures (0 unexpected) in 484.021 (484.031) seconds
+2026-11-29 20:35:40.518 xcodebuild[5132:20432] [MT] IDETestOperationsObserverDebug: 546.197 elapsed -- Testing started completed.
+2026-11-29 20:35:40.519 xcodebuild[5132:20432] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-29 20:35:40.519 xcodebuild[5132:20432] [MT] IDETestOperationsObserverDebug: 546.197 sec, +546.197 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/pulso/pulso/build-ui/Logs/Test/Test-Pulso-2026.11.29_20-21-22-+0000.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
