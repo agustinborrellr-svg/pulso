@@ -13,8 +13,8 @@ enum TuRoute: AreaRoute {
     case pulsera
     /// 04 Pulsera, avanzado.
     case pulseraAvanzado
-    /// 06–07 Emparejar (full screen).
-    case emparejar
+    /// 06–07 Emparejar (full screen), from a step (0 liberar · 1 tocar · 2 elegir).
+    case emparejar(step: Int)
     /// 08 Registro de conexión.
     case registro
     /// 09 Guía de emparejamiento.
@@ -46,7 +46,8 @@ enum TuRoute: AreaRoute {
     }
 
     static let shots: [(String, TuRoute)] = [
-        ("perfil", .perfil), ("pulsera", .pulsera), ("pulseraAvanzado", .pulseraAvanzado), ("emparejar", .emparejar),
+        ("perfil", .perfil), ("pulsera", .pulsera), ("pulseraAvanzado", .pulseraAvanzado), ("emparejar", .emparejar(step: 0)),
+        ("emparejarTocar", .emparejar(step: 1)), ("emparejarElegir", .emparejar(step: 2)),
         ("registro", .registro), ("guiaEmparejamiento", .guiaEmparejamiento), ("avisos", .avisos), ("conexiones", .conexiones),
         ("importar", .importar), ("copias", .copias), ("diario", .diario), ("dobleToque", .dobleToque),
         ("guia", .guia(page: 0)), ("guiaRecarga", .guia(page: 3)), ("comoSeCalcula", .comoSeCalcula), ("acerca", .acerca),
@@ -60,8 +61,9 @@ struct TuDestination: View {
     var body: some View {
         switch route {
         case .perfil: ProfileEditor(profile: model.profile)
-        case .pulsera, .pulseraAvanzado: DeviceView()
-        case .emparejar: PairingFlowView()
+        case .pulsera: DeviceView()
+        case .pulseraAvanzado: DeviceView(tab: 1)
+        case .emparejar(let step): PairingFlowView(startStep: step)
         case .registro: ConnectionLogView()
         case .guiaEmparejamiento: PairingGuideView()
         case .avisos: NotificationsView()
@@ -69,10 +71,10 @@ struct TuDestination: View {
         case .importar: WhoopImportView()
         case .copias: StorageView()
         case .diario: JournalEditor()
-        case .dobleToque: DoubleTapView()
+        case .dobleToque: TuDoubleTapView()
         case .guia(let page): GuideView(startPage: page)
         case .comoSeCalcula: MethodologyView()
-        case .acerca: AboutScreen()
+        case .acerca: TuAboutView()
         }
     }
 }
@@ -82,23 +84,8 @@ struct TuMetricDestination: View {
 
     var body: some View {
         switch kind {
-        case .bateria: DeviceView()
+        case .bateria: TuBatteryView()
         default: EmptyView()
-        }
-    }
-}
-
-/// 21 Acerca de Pulso (minimal, real data only).
-private struct AboutScreen: View {
-    var body: some View {
-        DSScreen("Acerca de Pulso", back: "Tú") {
-            DSGroup {
-                DSRow(label: "Versión", value: (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "–", keyValue: true)
-                DSRow(label: "Compilación", value: (Bundle.main.infoDictionary?["CFBundleVersion"] as? String) ?? "–", keyValue: true)
-            }
-            Text("Pulso calcula todo en tu iPhone, sin nube. No es un dispositivo médico: todas las métricas son estimaciones de bienestar.")
-                .dsFont(13, relativeTo: .footnote).foregroundStyle(DS.t2)
-                .padding(.horizontal, 4)
         }
     }
 }

@@ -1,7 +1,7 @@
 import SwiftUI
 import PulsoFeatures
 
-/// Which alerts to receive, which also vibrate the strap, and quiet hours.
+/// Avisos (studio E-tu 10): which alerts to receive, which also vibrate the strap, their thresholds and quiet hours.
 struct NotificationsView: View {
     @EnvironmentObject var model: AppModel
     @State private var prefs = AlertPreferences()
@@ -17,36 +17,32 @@ struct NotificationsView: View {
     ]
 
     var body: some View {
-        Form {
-            Group {
+        DSScreen("Avisos", back: "Tú") {
             ForEach(groups, id: \.0) { group in
-                Section(group.0) {
-                    ForEach(group.1, id: \.self) { kind in
-                        row(kind)
-                    }
+                DSGroupLabel(group.0)
+                DSGroup {
+                    ForEach(group.1, id: \.self) { kind in row(kind) }
                 }
             }
-            Section {
-                Stepper("Aviso de dormir \(prefs.bedtimeLeadMinutes) min antes", value: $prefs.bedtimeLeadMinutes, in: 0...120, step: 15)
-                Stepper("Sin pulsera tras \(prefs.offWristMinutes) min", value: $prefs.offWristMinutes, in: 15...240, step: 15)
-                Stepper("Quieto tras \(prefs.inactivityMinutes) min", value: $prefs.inactivityMinutes, in: 30...180, step: 15)
-                Stepper("Batería baja por debajo del \(prefs.batteryThreshold) %", value: $prefs.batteryThreshold, in: 5...50, step: 5)
-            } header: {
-                Text("Ajustes")
+
+            DSGroupLabel("Ajustes")
+            DSGroup {
+                stepper("Aviso de dormir", "\(prefs.bedtimeLeadMinutes) min antes", value: $prefs.bedtimeLeadMinutes, range: 0...120, step: 15)
+                stepper("Sin pulsera tras", "\(prefs.offWristMinutes) min", value: $prefs.offWristMinutes, range: 15...240, step: 15)
+                stepper("Quieto tras", "\(prefs.inactivityMinutes) min", value: $prefs.inactivityMinutes, range: 30...180, step: 15)
+                stepper("Batería baja", "\(prefs.batteryThreshold) %", value: $prefs.batteryThreshold, range: 5...50, step: 5)
             }
-            Section {
-                DatePicker("Desde", selection: $quietStart, displayedComponents: .hourAndMinute)
-                DatePicker("Hasta", selection: $quietEnd, displayedComponents: .hourAndMinute)
-            } header: {
-                Text("Horas de silencio")
-            } footer: {
-                Text("Los avisos que pueden esperar (batería, tendencias…) se guardan hasta el final de las horas de silencio. El informe al despertar, la hora de acostarse y las alarmas no se ven afectados.")
+
+            DSGroupLabel("Horas de silencio")
+            DSGroup(footer: "Los avisos que pueden esperar (batería, tendencias…) se guardan hasta el final de las horas de silencio. El informe al despertar, la hora de acostarse y las alarmas no se ven afectados.") {
+                DSRow(icon: "moon", label: "Desde") {
+                    DatePicker("Desde", selection: $quietStart, displayedComponents: .hourAndMinute).labelsHidden()
+                }
+                DSRow(icon: "sunrise", label: "Hasta") {
+                    DatePicker("Hasta", selection: $quietEnd, displayedComponents: .hourAndMinute).labelsHidden()
+                }
             }
-                    }
-            .listRowBackground(Theme.card)
         }
-        .pulsoList()
-        .pulsoTitle("Avisos")
         .onAppear {
             guard !loaded else { return }
             loaded = true
@@ -58,29 +54,41 @@ struct NotificationsView: View {
     }
 
     private func row(_ kind: AlertKind) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Toggle(isOn: Binding(get: { prefs.isOn(kind) }, set: { prefs.enabled[kind] = $0 })) {
-                Label(kind.label, systemImage: kind.icon)
-            }
-            if prefs.isOn(kind) {
-                // A compact chip instead of a second full-size switch (two switches stacked looked like one).
-                let on = prefs.buzzes(kind)
-                Button {
-                    prefs.strapBuzz[kind] = !on
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: on ? "checkmark.circle.fill" : "circle")
-                        Text("Vibrar también la pulsera")
+        let on = prefs.isOn(kind)
+        let buzz = prefs.buzzes(kind)
+        return HStack(spacing: 12) {
+            Image(systemName: kind.icon).font(.system(size: 16)).foregroundStyle(on ? DS.t2 : DS.t3).frame(width: 22)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(kind.label).dsFont(16).foregroundStyle(on ? DS.t1 : DS.t2).lineLimit(1).minimumScaleFactor(0.85)
+                if on {
+                    // A compact chip instead of a second switch (two switches stacked looked like one).
+                    Button { prefs.strapBuzz[kind] = !buzz } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: buzz ? "checkmark.circle.fill" : "circle").font(.system(size: 11, weight: .semibold))
+                            Text(buzz ? "Vibra la pulsera" : "Vibrar también la pulsera").dsFont(12.5, .medium)
+                        }
+                        .foregroundStyle(buzz ? DSLevel.buena.ink : DS.t3)
                     }
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(on ? Theme.better : Theme.secondary)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .background((on ? Theme.better : Color.white).opacity(0.1), in: Capsule())
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Vibrar también la pulsera")
+                    .accessibilityValue(buzz ? "Sí" : "No")
                 }
-                .buttonStyle(.borderless)
-                .padding(.leading, 34)
             }
+            Spacer(minLength: 8)
+            Toggle(kind.label, isOn: Binding(get: { prefs.isOn(kind) }, set: { prefs.enabled[kind] = $0 }))
+                .labelsHidden()
+                .tint(DSLevel.buena.mark)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .frame(minHeight: on ? 60 : 50)
+    }
+
+    private func stepper(_ label: String, _ value: String, value binding: Binding<Int>, range: ClosedRange<Int>, step: Int) -> some View {
+        DSRow(label: label, value: value) {
+            TuStepper(value: Binding(get: { Double(binding.wrappedValue) }, set: { binding.wrappedValue = Int($0) }),
+                      range: Double(range.lowerBound)...Double(range.upperBound), step: Double(step))
         }
     }
 
