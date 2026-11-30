@@ -51,6 +51,9 @@ struct HoyEdadPulsoView: View {
                             color: d < 0 ? DSLevel.excelente.ink : DSLevel.justa.ink)
                 }
             }
+        } footer: {
+            Text("No cumples años, los ganas.").dsFont(13, .medium).foregroundStyle(DS.t3)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 12)
         }
     }
 
