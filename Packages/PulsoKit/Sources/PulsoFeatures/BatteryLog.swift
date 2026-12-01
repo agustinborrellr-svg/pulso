@@ -44,47 +44,75 @@ public enum BatteryLog {
         public var daysPerCharge: Double { perDay > 0 ? 100 / perDay : .infinity }
     }
 
+    /// For each consecutive pair of readings (i, i+1): whether it belongs to a charge. A charge is a rise of
+    /// `chargeJump` or more over the lowest reading since the previous charge, followed up to its peak; small
+    /// ups and downs of the reading (58 → 58.5 → 58) are not charges.
+    public static func chargePairs(_ sorted: [Point]) -> [Bool] {
+        let n = sorted.count
+        guard n >= 2 else { return [] }
+        var charge = [Bool](repeating: false, count: n - 1)
+        var trough = 0
+        var i = 1
+        while i < n {
+            if sorted[i].pct < sorted[trough].pct { trough = i }
+            if sorted[i].pct - sorted[trough].pct >= chargeJump {
+                var j = i
+                while j + 1 < n, sorted[j + 1].pct > sorted[j].pct { j += 1 }
+                for k in trough..<j { charge[k] = true }
+                trough = j
+                i = j + 1
+                continue
+            }
+            i += 1
+        }
+        return charge
+    }
+
+    /// End time of each charge (its peak). Rises split by a flat reading or two, less than 3 h apart, are one charge.
+    public static func charges(_ sorted: [Point]) -> [Int] {
+        let charge = chargePairs(sorted)
+        var out: [Int] = []
+        var lastEnd: Int?
+        for k in charge.indices where charge[k] {
+            let startT = sorted[k].t, endT = sorted[k + 1].t
+            if let e = lastEnd, startT - e < 3 * 3600, !out.isEmpty { out[out.count - 1] = endT } else { out.append(endT) }
+            lastEnd = endT
+        }
+        return out
+    }
+
+    /// Net points lost and hours covered by the discharging pairs in `from...` (jitter up counts back).
+    public static func netDrop(_ sorted: [Point], from: Int = .min) -> (drop: Double, hours: Double, liveDrop: Double, liveHours: Double) {
+        let charge = chargePairs(sorted)
+        var drop = 0.0, hours = 0.0, liveDrop = 0.0, liveH = 0.0
+        for k in charge.indices where !charge[k] && sorted[k + 1].t > from {
+            let a = sorted[k], b = sorted[k + 1]
+            let h = Double(b.t - max(a.t, from)) / 3600
+            let d = a.pct - b.pct
+            drop += d
+            hours += h
+            if a.live {
+                liveDrop += d
+                liveH += h
+            }
+        }
+        return (max(0, drop), hours, max(0, liveDrop), liveH)
+    }
+
     /// The discharge since the last charge. Needs 6 h and 2 points lost, or the pace is mostly rounding.
     public static func drain(_ log: [Point]) -> Drain? {
         let sorted = log.sorted { $0.t < $1.t }
         guard sorted.count >= 2 else { return nil }
-        // A charge seen in small steps (40, 40.5, 41 …) never jumps 2 points between two readings, so compare
-        // against the trough since the run began. Once a charge is recognised, the run follows the level up
-        // and starts at its peak: the discharge is measured from the highest point after the last charge.
-        var start = 0
-        var low = sorted[0].pct
-        var charged = false
-        for i in 1..<sorted.count {
-            let p = sorted[i].pct
-            if charged && p > sorted[start].pct {
-                start = i
-                low = p
-            } else if p - low >= chargeJump {
-                charged = true
-                start = i
-                low = p
-            } else {
-                low = min(low, p)
-            }
-        }
+        let charge = chargePairs(sorted)
+        let start = (charge.lastIndex(of: true).map { $0 + 1 }) ?? 0
         let run = Array(sorted[start...])
         guard run.count >= 2 else { return nil }
-        var hours = 0.0, drop = 0.0, liveH = 0.0, liveDrop = 0.0
-        for (a, b) in zip(run, run.dropFirst()) {
-            let h = Double(b.t - a.t) / 3600
-            let d = max(0, a.pct - b.pct)
-            hours += h
-            drop += d
-            if a.live {
-                liveH += h
-                liveDrop += d
-            }
-        }
-        guard hours >= 6, drop >= 2 else { return nil }
-        let idleH = hours - liveH
-        return Drain(perDay: drop / hours * 24, hours: hours,
-                     liveHourly: liveH >= 2 ? liveDrop / liveH : nil,
-                     idleHourly: idleH >= 2 ? (drop - liveDrop) / idleH : nil,
-                     liveHours: liveH)
+        let n = netDrop(run)
+        guard n.hours >= 6, n.drop >= 2 else { return nil }
+        let idleH = n.hours - n.liveHours
+        return Drain(perDay: n.drop / n.hours * 24, hours: n.hours,
+                     liveHourly: n.liveHours >= 2 ? n.liveDrop / n.liveHours : nil,
+                     idleHourly: idleH >= 2 ? max(0, n.drop - n.liveDrop) / idleH : nil,
+                     liveHours: n.liveHours)
     }
 }

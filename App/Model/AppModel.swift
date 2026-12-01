@@ -511,16 +511,49 @@ final class AppModel: ObservableObject {
     /// the strap a notification a second, and a screen left open on Live used to keep it going all day and night.
     private static let screenOnlyLiveClients: Set<String> = ["view", "monitor", "scan", "poincare", "breathing", "orthostatic", "hrr", "maxhr"]
 
+    /// When each client asked for the stream: anything but a workout, the alarm or the broadcast lets go on its own
+    /// after `liveClientLimit`. A client whose "off" never came (a screen that didn't disappear, a session cut short)
+    /// kept the stream on for days and the strap lasted 3-4 days instead of 2 weeks.
+    private var liveClientSince: [String: Date] = [:]
+    private var lastLiveEnforce: Date?
+    private static let liveClientLimit: TimeInterval = 2 * 3600
+    private static let unboundedLiveClients: Set<String> = ["workout", "alarm", "broadcast"]
+
     func setLive(_ on: Bool, client: String = "view") {
-        if on { liveClients.insert(client) } else { liveClients.remove(client) }
+        if on {
+            if liveClients.insert(client).inserted { liveClientSince[client] = Date() }
+        } else {
+            liveClients.remove(client)
+            liveClientSince[client] = nil
+        }
         applyLive()
     }
 
-    private func applyLive() {
+    /// Who keeps the live stream on right now (for the log and the battery screen).
+    var liveReasons: [String] {
+        var r = liveClients.sorted()
+        if liveWorkout != nil, !r.contains("workout") { r.append("workout") }
+        if settings.hrBroadcast, !r.contains("broadcast") { r.append("broadcast") }
+        return r
+    }
+
+    private func expireLiveClients(now: Date = Date()) {
+        for c in liveClients where !Self.unboundedLiveClients.contains(c) {
+            if let t = liveClientSince[c], now.timeIntervalSince(t) > Self.liveClientLimit {
+                liveClients.remove(c)
+                liveClientSince[c] = nil
+                appendLog("Directo: «\(c)» llevaba más de 2 h encendido, se apaga")
+            }
+        }
+    }
+
+    func applyLive() {
+        expireLiveClients()
         let clients = UIApplication.shared.applicationState == .background ? liveClients.subtracting(Self.screenOnlyLiveClients) : liveClients
         let wanted = !clients.isEmpty || liveWorkout != nil || settings.hrBroadcast
         // The alarm re-checks every second: only a change reaches the strap (it re-sends the wish on every new link).
         guard wanted != liveStreamOn else { return }
+        appendLog(wanted ? "Directo encendido por: \(liveReasons.joined(separator: ", "))" : "Directo apagado")
         strap.setLive(wanted)
         if let b = battery, charging != true { logBattery(b, live: wanted) }
         liveStreamOn = wanted
@@ -884,6 +917,18 @@ extension AppModel: StrapManagerDelegate {
 
     func handleLive(heartRate: Int, rr: [Int], at date: Date) {
         guard heartRate > 25 && heartRate < 240 else { return }
+        // Once a minute: drop clients past their limit, and if nobody wants the stream but the strap keeps sending
+        // it (a lost "off", or a stream left on by another app), tell it again to stop.
+        if !AppMode.screenshots, lastLiveEnforce.map({ date.timeIntervalSince($0) >= 60 }) ?? true {
+            lastLiveEnforce = date
+            applyLive()
+            if !liveStreamOn {
+                appendLog("Directo llegando sin pedirlo: se vuelve a apagar")
+                strap.setLive(false)
+                liveHR = nil
+                return
+            }
+        }
         liveHR = heartRate
         livePoints.append(LivePoint(date: date, hr: heartRate))
         let cutoff = date.addingTimeInterval(-600)

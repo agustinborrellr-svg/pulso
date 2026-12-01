@@ -225,35 +225,20 @@ enum TuBatteryData {
         return real
     }
 
-    /// Times where the level rose 2 points or more over the lowest reading since the previous charge
-    /// (the same rule as `BatteryLog.drain`), at the top of each rise.
-    static func charges(_ log: [BatteryLog.Point]) -> [Int] {
-        guard var low = log.first?.pct else { return [] }
-        var out: [Int] = []
-        var rising = false
-        for (i, p) in log.enumerated() where i > 0 {
-            if p.pct - low >= 2 {
-                if rising, let last = out.indices.last { out[last] = p.t } else { out.append(p.t) }
-                rising = true
-                low = p.pct
-            } else {
-                if p.pct < low { rising = false }
-                low = min(low, p.pct)
-            }
-        }
-        return out
-    }
+    /// Charges in the log, at the top of each rise (same rule as `BatteryLog.drain`).
+    static func charges(_ log: [BatteryLog.Point]) -> [Int] { BatteryLog.charges(log) }
 
     /// Media %/día, día de más gasto and number of charges in the window.
     static func stats(log: [BatteryLog.Point], from: Int, to: Int, charges: [Int], days: Int) -> [DSStat] {
-        var drop = 0.0, hours = 0.0
+        // Net drop of the discharging stretches only: charging ramps and small ups and downs of the reading no
+        // longer count as spending (they inflated the pace to 100 %/día).
+        let net = BatteryLog.netDrop(log, from: from)
+        let drop = net.drop, hours = net.hours
         var perDay: [Date: Double] = [:]
         let cal = Calendar.current
-        for (a, b) in zip(log, log.dropFirst()) where b.t > from {
-            let d = max(0, a.pct - b.pct)
-            drop += d
-            hours += Double(b.t - max(a.t, from)) / 3600
-            perDay[cal.startOfDay(for: Date(timeIntervalSince1970: TimeInterval(b.t))), default: 0] += d
+        let charge = BatteryLog.chargePairs(log)
+        for k in charge.indices where !charge[k] && log[k + 1].t > from {
+            perDay[cal.startOfDay(for: Date(timeIntervalSince1970: TimeInterval(log[k + 1].t))), default: 0] += log[k].pct - log[k + 1].pct
         }
         var out: [DSStat] = []
         if hours >= 6, drop >= 1 {

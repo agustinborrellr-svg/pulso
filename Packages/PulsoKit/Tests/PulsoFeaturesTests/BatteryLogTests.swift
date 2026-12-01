@@ -68,6 +68,25 @@ final class BatteryLogTests: XCTestCase {
         XCTAssertEqual(d.hours, 10, accuracy: 1e-9)
     }
 
+    func testJitterAndSteppedChargeDoNotInflateThePace() throws {
+        // Real log shape (1-dic): charged 0 → 68 in wobbling 0.5 steps, then 68 → 58 in 20 h with the reading going
+        // back and forth by half a point. Pace = 12 %/día, not the sum of every little drop.
+        let h = 3600
+        var log: [P] = [P(t: 0, pct: 1, live: false)]
+        var t = 0, pct = 1.0
+        let steps = Array(repeating: [1.5, 1.5, -0.5], count: 26).flatMap { $0 } + [1.5, 1.5]
+        for step in steps { t += 300; pct += step; log.append(P(t: t, pct: pct, live: false)) }
+        let peak = t, top = pct
+        XCTAssertEqual(top, 69, accuracy: 1e-9)
+        for i in 1...40 {
+            let level = top - 10 * Double(i) / 40 + (i % 2 == 0 ? 0.5 : 0)
+            log.append(P(t: peak + i * h / 2, pct: level, live: false))
+        }
+        let d = try XCTUnwrap(BatteryLog.drain(log))
+        XCTAssertEqual(d.perDay, 9.5 / 20 * 24, accuracy: 1e-6, "net 69 → 59,5 in 20 h")
+        XCTAssertEqual(BatteryLog.charges(log).count, 1)
+    }
+
     func testDrainNeedsEnoughTime() {
         XCTAssertNil(BatteryLog.drain([P(t: 0, pct: 90, live: false), P(t: 3 * 3600, pct: 85, live: false)]))
         XCTAssertNil(BatteryLog.drain([P(t: 0, pct: 90, live: false), P(t: 10 * 3600, pct: 89, live: false)]))
