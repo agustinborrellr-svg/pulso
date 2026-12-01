@@ -22,7 +22,12 @@ extension AppModel {
     var nextAlarm: PlannedAlarm? { AlarmPlanner.next(alarms, after: Date()) }
 
     func saveAlarm(_ a: AlarmConfig) {
+        var a = a
         if let i = alarms.firstIndex(where: { $0.id == a.id }) {
+            let old = alarms[i]
+            // A new time or new days is a new alarm: today's may still have to ring.
+            if (old.hour, old.minute, old.weekdays, old.dayTimes, old.mode, old.windowMinutes)
+                != (a.hour, a.minute, a.weekdays, a.dayTimes, a.mode, a.windowMinutes) { a.firedDay = nil }
             alarms[i] = a
         } else {
             alarms.append(a)

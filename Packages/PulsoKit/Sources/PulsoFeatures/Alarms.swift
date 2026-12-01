@@ -63,6 +63,10 @@ public struct AlarmConfig: Codable, Identifiable, Equatable, Sendable {
     public var morningReport: Bool
     /// Day key (yyyy-MM-dd) to skip once.
     public var skipDay: String?
+    /// Day key of the occurrence that already ran (rang and was stopped, or ended). A smart alarm stopped early
+    /// in its window still has its latest time ahead: without this the planner would hand back the same
+    /// occurrence and it would ring again seconds later.
+    public var firedDay: String?
     /// Per-weekday times (weekday → minutes after midnight) that replace `hour:minute` on those days.
     /// Empty = the same time every day.
     public var dayTimes: [Int: Int]
@@ -93,7 +97,7 @@ public struct AlarmConfig: Codable, Identifiable, Equatable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case id, enabled, label, hour, minute, weekdays, mode, windowMinutes, vibration, phoneBackup, phoneBackupDelay
-        case snoozeMinutes, maxSnoozes, doubleTap, morningReport, skipDay, dayTimes
+        case snoozeMinutes, maxSnoozes, doubleTap, morningReport, skipDay, dayTimes, firedDay
     }
 
     /// Tolerant decoding: alarms saved by older versions keep working when fields are added, and an enum case
@@ -117,6 +121,7 @@ public struct AlarmConfig: Codable, Identifiable, Equatable, Sendable {
         doubleTap = (try? c.decodeIfPresent(AlarmDoubleTap.self, forKey: .doubleTap)) ?? d.doubleTap
         morningReport = try c.decodeIfPresent(Bool.self, forKey: .morningReport) ?? d.morningReport
         skipDay = try c.decodeIfPresent(String.self, forKey: .skipDay)
+        firedDay = try? c.decodeIfPresent(String.self, forKey: .firedDay)
         dayTimes = try c.decodeIfPresent([Int: Int].self, forKey: .dayTimes) ?? [:]
     }
 
@@ -182,7 +187,7 @@ public enum AlarmPlanner {
                                                matchingPolicy: .nextTime),
                   date > now, calendar.isDate(date, inSameDayAs: day) else { continue }
             let key = DayKey.string(date, calendar: calendar)
-            guard key != alarm.skipDay else { continue }
+            guard key != alarm.skipDay, key != alarm.firedDay else { continue }
             let window = alarm.mode == .fixed ? 0 : max(0, alarm.windowMinutes)
             return PlannedAlarm(alarm: alarm, latest: date, earliest: date.addingTimeInterval(-Double(window) * 60), dayKey: key)
         }
@@ -214,6 +219,7 @@ public enum AlarmPlanner {
         var a = alarm
         if !a.isRepeating { a.enabled = false }
         if a.skipDay == dayKey { a.skipDay = nil }
+        a.firedDay = dayKey
         return a
     }
 }

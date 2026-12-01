@@ -97,6 +97,14 @@ extension AppModel {
     var vitalsSummary: VitalsSummary { VitalsSummary(readings: vitalReadings()) }
 
     func vitalReadings() -> [VitalReading] {
+        let key = "\(daysVersion)|\(currentDayKey)"
+        if let c = vitalsCache, c.key == key { return c.value }
+        let value = computeVitalReadings()
+        vitalsCache = (key, value)
+        return value
+    }
+
+    private func computeVitalReadings() -> [VitalReading] {
         var out: [VitalReading] = []
         func add(_ id: String, _ icon: String, _ title: String, _ short: String, _ metric: TrendMetric, _ key: KeyPath<DaySummary, Double?>,
                  unit: String, bad: Int, fmt: @escaping (Double) -> String, base: (Baselines) -> Baseline?, log: Bool = false,

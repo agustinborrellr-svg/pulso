@@ -42,6 +42,22 @@ final class FeaturesTests: XCTestCase {
         XCTAssertNil(after.skipDay)
     }
 
+    func testStoppedSmartAlarmDoesNotRingAgainSameMorning() throws {
+        // Smart 06:45–07:15 every day, stopped at 06:52 (woke early in light sleep): the 07:15 occurrence must
+        // not come back, the next one is tomorrow.
+        let a = AlarmConfig(hour: 7, minute: 15, weekdays: [1, 2, 3, 4, 5, 6, 7], mode: .smart, windowMinutes: 30)
+        let stoppedAt = date(2026, 10, 26, 6, 52)
+        let today = try XCTUnwrap(AlarmPlanner.next(a, after: stoppedAt, calendar: calendar))
+        XCTAssertEqual(today.dayKey, "2026-10-26")
+        let fired = AlarmPlanner.afterFiring(a, dayKey: today.dayKey)
+        let next = try XCTUnwrap(AlarmPlanner.next(fired, after: stoppedAt, calendar: calendar))
+        XCTAssertEqual(next.dayKey, "2026-10-27")
+        XCTAssertEqual(next.latest, date(2026, 10, 27, 7, 15))
+        // Saved and loaded again (older lists without the field still decode).
+        let back = try JSONDecoder().decode(AlarmConfig.self, from: JSONEncoder().encode(fired))
+        XCTAssertEqual(back.firedDay, "2026-10-26")
+    }
+
     func testPerDayTimes() throws {
         // Weekdays at 07:00 by default, Monday at 06:15 and Saturday at 09:30.
         var a = AlarmConfig(hour: 7, minute: 0, weekdays: [2, 3, 4, 5, 6, 7], mode: .fixed, dayTimes: [2: 6 * 60 + 15, 7: 9 * 60 + 30])

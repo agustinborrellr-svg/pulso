@@ -53,7 +53,12 @@ final class AppModel: ObservableObject {
     @Published var offWristSince: Date?
 
     // Data
-    @Published var days: [DaySummary] = []
+    @Published var days: [DaySummary] = [] { didSet { daysVersion &+= 1 } }
+    /// Bumped on every change of `days`: derived values that scan all the days are cached against it, since the
+    /// views redraw on any published change (each step of a download) and recomputing them made the app lag.
+    private(set) var daysVersion = 0
+    var vitalsCache: (key: String, value: [VitalReading])?
+    var tonightPlanCache: (key: String, alarms: [AlarmConfig], profile: Profile, value: SleepPlanner.Plan?)?
     /// Edad Pulso and its 26-week trend, computed once per reload instead of on every redraw.
     var sleepCache: [Int64: SleepSession?] = [:]
     var daytimeSleepCache: [String: [SleepSession]] = [:]
@@ -277,9 +282,16 @@ final class AppModel: ObservableObject {
 
     /// Tonight's bedtime plan for the next wake time (alarm, else the usual wake time).
     var tonightPlan: SleepPlanner.Plan? {
-        guard let wake = nextWakeDate else { return nil }
-        let need = SleepPlanner.tonightNeed(profile: profile, today: today, recent: days)
-        return SleepPlanner.plan(wake: wake, needMinutes: need, recent: days)
+        // Depends on the clock too (next wake time): recomputed at most once a minute.
+        let key = "\(daysVersion)|\(Int(Date().timeIntervalSince1970) / 60)"
+        if let c = tonightPlanCache, c.key == key, c.alarms == alarms, c.profile == profile { return c.value }
+        let value: SleepPlanner.Plan? = {
+            guard let wake = nextWakeDate else { return nil }
+            let need = SleepPlanner.tonightNeed(profile: profile, today: today, recent: days)
+            return SleepPlanner.plan(wake: wake, needMinutes: need, recent: days)
+        }()
+        tonightPlanCache = (key, alarms, profile, value)
+        return value
     }
 
     var nextWakeDate: Date? {
