@@ -293,7 +293,7 @@ public enum AlertEngine {
 
         // No sync for a day (scheduled from the last sync; rescheduled on every sync).
         if let last = ctx.lastSync {
-            add(.syncStale, "stale.\(last)", "Pulso no sincroniza desde hace un día",
+            add(.syncStale, "stale.\(last)", "Pulse no sincroniza desde hace un día",
                 "Abre la app con la pulsera cerca para descargar tus datos.", at: max(ctx.now, last + 24 * 3600))
         }
 

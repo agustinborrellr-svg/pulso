@@ -32,7 +32,7 @@ struct SleepOnsetLabView: View {
             } header: {
                 Text("Ahora")
             } footer: {
-                Text("La siesta de prueba no te despierta: pon tu alarma de siempre. Pulso solo apunta cuándo te dormiste y cuándo te habría despertado. El directo se apaga solo (10 min después de dormirte tras la 4-7-8, a la hora de despertar en la siesta, y como mucho a los 45 / 90 min).")
+                Text("La siesta de prueba no te despierta: pon tu alarma de siempre. Pulse solo apunta cuándo te dormiste y cuándo te habría despertado. El directo se apaga solo (10 min después de dormirte tras la 4-7-8, a la hora de despertar en la siesta, y como mucho a los 45 / 90 min).")
             }
 
             if !errors.isEmpty {

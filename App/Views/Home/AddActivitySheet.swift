@@ -24,7 +24,7 @@ struct AddActivitySheet: View {
                 DSSheetHeader("Agregar actividad")
                 ScrollView {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Pulso calcula el esfuerzo, el pulso y las zonas con lo que midió la pulsera en ese rato.")
+                        Text("Pulse calcula el esfuerzo, el pulso y las zonas con lo que midió la pulsera en ese rato.")
                             .dsFont(15).foregroundStyle(DS.t2).fixedSize(horizontal: false, vertical: true)
                         HoySheetLabel("Actividad")
                         NavigationLink { ActivityPickerView(selection: $activity) } label: {

@@ -356,7 +356,7 @@ public final class StravaClient: @unchecked Sendable {
         let w = track.workout
         var fields: [(String, String)] = [("data_type", "fit"), ("external_id", Self.externalID(for: w)),
                                           ("name", name ?? w.sport)]
-        let desc = description ?? String(format: "Esfuerzo %.1f · %d kcal · registrado con Pulso", w.strain, Int(w.kcal.rounded()))
+        let desc = description ?? String(format: "Esfuerzo %.1f · %d kcal · registrado con Pulse", w.strain, Int(w.kcal.rounded()))
         fields.append(("description", desc))
         if ["Elíptica"].contains(w.sport) { fields.append(("trainer", "1")) }
         let body = Self.multipart(boundary: boundary, fields: fields, file: FITEncoder.encode(track), filename: "pulso-\(w.start).fit")

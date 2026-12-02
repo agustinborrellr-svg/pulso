@@ -46,7 +46,7 @@ struct SaludPaceView: View {
         let r = model.pulsoAge ?? PulsoAge.compute(days: [], profile: model.profile, today: AppModel.weekStart(model.currentDayKey))
         var s = DSMetricSpec(title: "Ritmo de envejecimiento", value: r.pace.map { ($0 < 0 ? "−" : "") + Fmt.dec(abs($0)) } ?? "–",
                              unit: r.pace == nil ? "" : "x")
-        s.subtitle = "Edad Pulso · cada lunes"
+        s.subtitle = "The Pulse · cada lunes"
         s.back = "Salud"
         s.color = DS.bien
         if let p = r.pace {
@@ -77,7 +77,7 @@ struct SaludPaceView: View {
                             word: a >= 0.4 ? "Fuerte" : (a >= 0.15 ? "Moderado" : (a >= 0.05 ? "Débil" : "Nada")))
         }
         .sorted { abs($0.effect) > abs($1.effect) }
-        s.whatIs = "Proyecta tu Edad Pulso dentro de 6 meses si mantienes tu último mes. 1x es el ritmo del calendario: por debajo, envejeces más despacio que él."
+        s.whatIs = "Proyecta The Pulse dentro de 6 meses si mantienes tu último mes. 1x es el ritmo del calendario: por debajo, envejeces más despacio que él."
         s.footnote = "Necesita al menos tres semanas de datos."
         return s
     }
@@ -113,7 +113,7 @@ struct SaludHabitView: View {
     private func spec(_ item: PulsoAge.Item, items: [PulsoAge.Item]) -> DSMetricSpec {
         let y = item.counted ? item.years : nil
         var s = DSMetricSpec(title: SaludHabits.name(key), value: y.map { SaludFmt.years($0) } ?? "–", unit: y == nil ? "" : "años")
-        s.subtitle = "Edad Pulso · \(item.group == "Fitness" ? "Forma física" : item.group)"
+        s.subtitle = "The Pulse · \(item.group == "Fitness" ? "Forma física" : item.group)"
         s.back = "Salud"
         s.color = SaludHabits.color(key)
         if !item.counted {
@@ -248,7 +248,7 @@ struct SaludHealthReportView: View {
                     .buttonStyle(DSButtonStyle(tint: DS.cor, fullWidth: true))
                     .disabled(report == nil)
             }
-            SaludFootnote("Para tu médico, especialista o entrenador. Pulso no es un dispositivo médico.")
+            SaludFootnote("Para tu médico, especialista o entrenador. Pulse no es un dispositivo médico.")
         }
         .task { if report == nil { report = model.healthReport() } }
     }

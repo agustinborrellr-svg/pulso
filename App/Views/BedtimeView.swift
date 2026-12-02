@@ -70,7 +70,7 @@ struct BedtimeView: View {
                         Label("Me voy a dormir", systemImage: "moon.fill")
                     }
                     .buttonStyle(SuenoSolidButtonStyle())
-                    Text("Deja Pulso en segundo plano (sin cerrarla) y el iPhone cerca, con Bluetooth.")
+                    Text("Deja Pulse en segundo plano (sin cerrarla) y el iPhone cerca, con Bluetooth.")
                         .dsFont(13).foregroundStyle(DS.t3).multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
                         .padding(.top, 4)

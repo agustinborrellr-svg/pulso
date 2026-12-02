@@ -362,7 +362,7 @@ extension AppModel {
         guard !AppMode.screenshots else { return }
         let alarmSoon = wakeSession.map { $0.state != .finished && $0.planned.latest.timeIntervalSinceNow < 14 * 3600 } ?? false
         let content = UNMutableNotificationContent()
-        content.title = "Pulso se ha cerrado"
+        content.title = "Pulse se ha cerrado"
         content.body = alarmSoon
             ? "La alarma no podrá hacer vibrar la pulsera. Ábrela otra vez y déjala en segundo plano, sin cerrarla."
             : "Ábrela otra vez para que siga descargando los datos de la pulsera."
@@ -418,7 +418,7 @@ extension AppModel {
     private func endWakeCallTestIfPending() {
         switch wakeCallTest {
         case .armed: wakeCallTest = .failed("La pulsera no confirmó la alarma.")
-        case .confirmed: wakeCallTest = .failed("La pulsera aceptó la alarma, pero no avisó a Pulso a su hora.")
+        case .confirmed: wakeCallTest = .failed("La pulsera aceptó la alarma, pero no avisó a Pulse a su hora.")
         default: return
         }
         armStrapAlarm()
@@ -432,7 +432,7 @@ extension AppModel {
             wakeCallTest = .confirmed(at)
         case (.armed, true), (.confirmed, true):
             wakeCallTest = .worked(Date())
-            NotificationService.shared.now("La pulsera ha despertado a Pulso",
+            NotificationService.shared.now("La pulsera ha despertado a Pulse",
                                            "Funciona: las alarmas ya no necesitan el pulso en directo de noche.", id: "pulso.wakecall.test")
             armStrapAlarm()
         default:

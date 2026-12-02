@@ -34,7 +34,7 @@ public enum Rhythm: String, Codable, CaseIterable, Sendable {
         }
     }
 
-    public static let disclaimer = "Pulso no es un dispositivo médico. Este registro no puede detectar infartos ni coágulos. Si tienes dolor en el pecho, falta de aire o te encuentras mal, llama al 112."
+    public static let disclaimer = "Pulse no es un dispositivo médico. Este registro no puede detectar infartos ni coágulos. Si tienes dolor en el pecho, falta de aire o te encuentras mal, llama al 112."
 }
 
 public struct ECGAnalysis: Equatable, Sendable {

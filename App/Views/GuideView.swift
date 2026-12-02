@@ -23,24 +23,24 @@ struct GuideView: View {
     }
 
     static let pages: [Page] = [
-        Page(id: 0, symbol: "waveform.path.ecg", color: DS.cor, kicker: "Pulso en 2 minutos",
+        Page(id: 0, symbol: "waveform.path.ecg", color: DS.cor, kicker: "Pulse en 2 minutos",
              title: "Tu pulsera, sin la nube",
-             text: "Pulso habla directamente con tu pulsera por Bluetooth, guarda cada segundo en tu iPhone y calcula todo aquí: recuperación, esfuerzo, sueño, estrés y entrenos.",
+             text: "Pulse habla directamente con tu pulsera por Bluetooth, guarda cada segundo en tu iPhone y calcula todo aquí: recuperación, esfuerzo, sueño, estrés y entrenos.",
              points: [
                 ("lock.shield", "Nada sale del teléfono: ni cuenta, ni servidores, ni apps de terceros."),
                 ("function", "Cada número tiene su fórmula a la vista: toca cualquier métrica para ver de dónde sale."),
                 ("stethoscope", "Son estimaciones de bienestar, no un dispositivo médico."),
              ]),
         Page(id: 1, symbol: "arrow.triangle.2.circlepath", color: DS.recarga, kicker: "Cómo llegan tus datos",
-             title: "La pulsera guarda, Pulso descarga",
-             text: "La pulsera mide sin parar y guarda varios días aunque el iPhone no esté cerca. Pulso descarga lo nuevo al conectarse, al abrir la app y cada media hora mientras está despierta.",
+             title: "La pulsera guarda, Pulse descarga",
+             text: "La pulsera mide sin parar y guarda varios días aunque el iPhone no esté cerca. Pulse descarga lo nuevo al conectarse, al abrir la app y cada media hora mientras está despierta.",
              points: [
-                ("iphone", "Deja Pulso en segundo plano. No la cierres deslizando hacia arriba: así puede seguir conectada."),
+                ("iphone", "Deja Pulse en segundo plano. No la cierres deslizando hacia arriba: así puede seguir conectada."),
                 ("antenna.radiowaves.left.and.right", "Bluetooth activado y el iPhone a unos metros. Si te lo dejas, no pierdes nada: se descarga al volver."),
                 ("arrow.clockwise", "¿Prisa? Tú → Pulsera → Avanzado → Sincronizar ahora. El Registro de conexión te dice qué está pasando."),
              ]),
         Page(id: 2, symbol: "hourglass", color: DSLevel.justa.mark, kicker: "Los primeros días",
-             title: "Pulso aprende cómo eres tú",
+             title: "Pulse aprende cómo eres tú",
              text: "Todo se compara con tu propio normal, no con una media de la población. Por eso al principio hay que esperar un poco.",
              points: [
                 ("moon.stars", "4 noches para la primera recuperación."),
@@ -74,7 +74,7 @@ struct GuideView: View {
              ]),
         Page(id: 6, symbol: "brain.head.profile", color: DS.cor, kicker: "Análisis",
              title: "Patrones que solo salen de tus datos",
-             text: "Pulso busca lo que es raro en ti y lo que de verdad te afecta, y solo cuando hay datos suficientes.",
+             text: "Pulse busca lo que es raro en ti y lo que de verdad te afecta, y solo cuando hay datos suficientes.",
              points: [
                 ("waveform.path", "Coherencia: si tus constantes de anoche encajan con tu patrón. Baja cuando varias se desvían a la vez."),
                 ("sparkles", "Previsión de mañana con rango, y un simulador: ¿y si duermo una hora más o no bebo?"),
@@ -82,7 +82,7 @@ struct GuideView: View {
              ]),
         Page(id: 7, symbol: "cross.case", color: DSLevel.justa.mark, kicker: "Avisos de salud",
              title: "Cuando algo no cuadra",
-             text: "Si la temperatura, el pulso en reposo y la VFC se salen de lo normal a la vez, Pulso te avisa de que podrías estar incubando algo. Suele adelantarse uno o dos días a los síntomas.",
+             text: "Si la temperatura, el pulso en reposo y la VFC se salen de lo normal a la vez, Pulse te avisa de que podrías estar incubando algo. Suele adelantarse uno o dos días a los síntomas.",
              points: [
                 ("exclamationmark.triangle", "No es un diagnóstico: el alcohol, el calor o un viaje dan señales parecidas."),
                 ("bell.badge", "Elige qué avisos quieres en Tú → Avisos."),
@@ -93,7 +93,7 @@ struct GuideView: View {
              points: [
                 ("clock", "Hora fija: vibra a la hora exacta."),
                 ("waveform", "Inteligente: dentro de una ventana, vibra cuando estás en sueño ligero."),
-                ("iphone.radiowaves.left.and.right", "Para que vibre con el iPhone bloqueado, deja Pulso en segundo plano al acostarte. Doble toque en la pulsera para posponer."),
+                ("iphone.radiowaves.left.and.right", "Para que vibre con el iPhone bloqueado, deja Pulse en segundo plano al acostarte. Doble toque en la pulsera para posponer."),
              ]),
         Page(id: 9, symbol: "figure.run.circle", color: DS.act, kicker: "Live y entrenos",
              title: "Tu pulso en directo",
@@ -105,7 +105,7 @@ struct GuideView: View {
              ]),
         Page(id: 10, symbol: "checkmark.seal", color: DSLevel.buena.mark, kicker: "Listo",
              title: "Tres costumbres y ya está",
-             text: "Con esto Pulso funciona solo. Puedes volver a esta guía cuando quieras desde Tú → Guía de Pulso.",
+             text: "Con esto Pulse funciona solo. Puedes volver a esta guía cuando quieras desde Tú → Guía de Pulse.",
              points: [
                 ("1.circle", "Lleva la pulsera también para dormir: la noche es la mitad de los datos."),
                 ("2.circle", "No cierres la app deslizando; ábrela por la mañana para ver tu recuperación."),
@@ -135,7 +135,7 @@ struct GuideView: View {
                 .padding(.horizontal, DS.gutter)
                 .padding(.bottom, 16)
 
-            Button(page < Self.pages.count - 1 ? "Siguiente" : "Empezar a usar Pulso") {
+            Button(page < Self.pages.count - 1 ? "Siguiente" : "Empezar a usar Pulse") {
                 if page < Self.pages.count - 1 {
                     withAnimation { page += 1 }
                 } else {

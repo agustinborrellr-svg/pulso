@@ -50,9 +50,9 @@ final class HRBroadcaster: NSObject, CBPeripheralManagerDelegate {
         measurement = hr
         mgr.startAdvertising([
             CBAdvertisementDataServiceUUIDsKey: [CBUUID(string: HeartRateBroadcast.serviceUUID)],
-            CBAdvertisementDataLocalNameKey: "Pulso HR",
+            CBAdvertisementDataLocalNameKey: "Pulse HR",
         ])
-        onState?("Emitiendo como «Pulso HR»")
+        onState?("Emitiendo como «Pulse HR»")
     }
 
     func peripheralManagerDidUpdateState(_ peripheral: CBPeripheralManager) {
@@ -74,6 +74,6 @@ final class HRBroadcaster: NSObject, CBPeripheralManagerDelegate {
 
     func peripheralManager(_ peripheral: CBPeripheralManager, central: CBCentral, didUnsubscribeFrom characteristic: CBCharacteristic) {
         subscribers = max(0, subscribers - 1)
-        onState?(subscribers == 0 ? "Emitiendo como «Pulso HR»" : "Conectado a \(subscribers) dispositivo\(subscribers == 1 ? "" : "s")")
+        onState?(subscribers == 0 ? "Emitiendo como «Pulse HR»" : "Conectado a \(subscribers) dispositivo\(subscribers == 1 ? "" : "s")")
     }
 }

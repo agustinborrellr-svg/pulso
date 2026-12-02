@@ -41,7 +41,7 @@ struct IntegrationsView: View {
 
             DSGroupLabel("Strava")
             DSGroup(footer: strava.connected ? "Los entrenos se suben como archivo FIT con tu pulso segundo a segundo, esfuerzo y calorías. Lo que grabes con otros dispositivos se importa sin duplicarse."
-                    : strava.credentials.isComplete ? "Se abre la app de Strava (o su web), pulsas «Autorizar» y vuelves solo a Pulso."
+                    : strava.credentials.isComplete ? "Se abre la app de Strava (o su web), pulsas «Autorizar» y vuelves solo a Pulse."
                     : "Strava solo abre su API a suscriptores. Con Apple Salud funciona igual sin pagar.") {
                 if strava.connected {
                     DSRow(icon: "person.crop.circle", label: "Cuenta", value: strava.athleteName ?? "Conectada")
@@ -113,8 +113,8 @@ struct IntegrationsView: View {
             }
 
             DSGroupLabel("Otras apps y máquinas")
-            DSGroup(footer: "El iPhone aparece como «Pulso HR», un pulsómetro Bluetooth estándar: Zwift, Peloton, cintas y bicis del gimnasio y cualquier app que lea pulsómetros pueden usar tu pulsera. Funciona mejor con Pulso abierta.") {
-                DSToggleRow(icon: "dot.radiowaves.left.and.right", label: "Emitir como «Pulso HR»", isOn: settingBinding(\.hrBroadcast))
+            DSGroup(footer: "El iPhone aparece como «Pulse HR», un pulsómetro Bluetooth estándar: Zwift, Peloton, cintas y bicis del gimnasio y cualquier app que lea pulsómetros pueden usar tu pulsera. Funciona mejor con Pulse abierta.") {
+                DSToggleRow(icon: "dot.radiowaves.left.and.right", label: "Emitir como «Pulse HR»", isOn: settingBinding(\.hrBroadcast))
                 if model.settings.hrBroadcast {
                     DSRow(label: "Estado", value: model.broadcastStatus, keyValue: true)
                 }
@@ -181,7 +181,7 @@ struct StravaSetupView: View {
             DSGroupLabel("Pasos (5 minutos, solo una vez)")
             DSGroup {
                 TuStepRow(n: 1, title: "Abre la web de la API", text: "strava.com/settings/api en el navegador, con tu cuenta de Strava.")
-                TuStepRow(n: 2, title: "Crea una aplicación", text: "Nombre «Pulso», categoría «Data Importer», web «http://localhost».")
+                TuStepRow(n: 2, title: "Crea una aplicación", text: "Nombre «Pulse», categoría «Data Importer», web «http://localhost».")
                 TuStepRow(n: 3, title: "Dominio de vuelta", text: "En «Authorization Callback Domain» escribe: localhost")
                 TuStepRow(n: 4, title: "Copia las claves", text: "Pega aquí el «Client ID» y el «Client Secret».")
                 Link(destination: URL(string: "https://www.strava.com/settings/api")!) {

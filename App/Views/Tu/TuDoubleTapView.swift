@@ -13,7 +13,7 @@ struct TuDoubleTapView: View {
     var body: some View {
         DSScreen("Doble toque", back: "Tú") {
             DSGroupLabel("Acción")
-            DSGroup(footer: "Si suena una alarma, el doble toque siempre la pospone o la apaga. Pulso solo recibe el toque mientras está conectada a la pulsera (también con el iPhone bloqueado).") {
+            DSGroup(footer: "Si suena una alarma, el doble toque siempre la pospone o la apaga. Pulse solo recibe el toque mientras está conectada a la pulsera (también con el iPhone bloqueado).") {
                 ForEach(DoubleTapAction.allCases, id: \.self) { a in
                     TuChoiceRow(icon: Self.icon(a), label: a.label, selected: model.settings.doubleTap == a) {
                         binding(\.doubleTap).wrappedValue = a
@@ -79,7 +79,7 @@ struct TuDoubleTapView: View {
             }
         case .shortcut:
             DSGroupLabel("Atajo")
-            DSGroup(footer: "iOS solo deja ejecutar Atajos con la app delante: si Pulso está en segundo plano te llega un aviso y al tocarlo se ejecuta.") {
+            DSGroup(footer: "iOS solo deja ejecutar Atajos con la app delante: si Pulse está en segundo plano te llega un aviso y al tocarlo se ejecuta.") {
                 DSRow(label: "Nombre") {
                     TextField("Nombre exacto del atajo", text: $shortcut)
                         .textInputAutocapitalization(.never)
@@ -144,14 +144,14 @@ struct TuAboutView: View {
     private var build: String? { Bundle.main.infoDictionary?["CFBundleVersion"] as? String }
 
     var body: some View {
-        DSScreen("Acerca de Pulso", back: "Tú") {
+        DSScreen("Acerca de Pulse", back: "Tú") {
             VStack(spacing: 8) {
                 Image("Logo")
                     .resizable()
                     .frame(width: 76, height: 76)
                     .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                     .accessibilityHidden(true)
-                Text("Pulso").dsFont(24, .bold, relativeTo: .title2).foregroundStyle(DS.t1)
+                Text("Pulse").dsFont(24, .bold, relativeTo: .title2).foregroundStyle(DS.t1)
                 Text("Versión \(version)\(build.map { " (\($0))" } ?? "")")
                     .dsFont(14).foregroundStyle(DS.t2)
                     .padding(.horizontal, 12).padding(.vertical, 4)
@@ -176,7 +176,7 @@ struct TuAboutView: View {
 
             if model.settings.labEnabled {
                 DSGroupLabel("Desarrollo")
-                DSGroup(footer: "Graba los mensajes de la pulsera que Pulso aún no entiende y prueba vibraciones. No hace falta para usar la app.") {
+                DSGroup(footer: "Graba los mensajes de la pulsera que Pulse aún no entiende y prueba vibraciones. No hace falta para usar la app.") {
                     RouteLink(.salud(.laboratorio)) { DSRow(icon: "testtube.2", label: "Laboratorio", chevron: true) }
                     DSButtonRow(icon: "eye.slash", label: "Ocultar herramientas de desarrollo") {
                         var s = model.settings

@@ -131,7 +131,7 @@ struct WhoopImportView: View {
 
             if !r.files.isEmpty || r.stored.journal > 0 {
                 DSGroupLabel("Resultado")
-                DSGroup(footer: "Antes de importar, Pulso hizo una copia de seguridad.") {
+                DSGroup(footer: "Antes de importar, Pulse hizo una copia de seguridad.") {
                     ForEach(r.files, id: \.name) { f in
                         fileRow(f, stored: r.stored)
                     }

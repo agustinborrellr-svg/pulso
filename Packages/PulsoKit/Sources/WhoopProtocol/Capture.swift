@@ -48,7 +48,7 @@ public final class FrameRecorder {
 
     /// One line per frame: `unix_ms channel hex # note`.
     public func export() -> String {
-        var lines = ["# Pulso frame capture · \(entries.count) frames", "# unix_ms\tchannel\thex\tnote"]
+        var lines = ["# Pulse frame capture · \(entries.count) frames", "# unix_ms\tchannel\thex\tnote"]
         for e in entries {
             lines.append("\(Int64(e.ts * 1000))\t\(e.channel)\t\(Hex.encode(e.bytes))\t\(e.note)")
         }

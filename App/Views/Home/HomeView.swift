@@ -128,7 +128,7 @@ struct HomeView: View {
                     .hoyFont(13, relativeTo: .footnote).foregroundStyle(Hoy.t2)
             }
             if day.nightImported {
-                Label("Noche importada: la pulsera no estaba conectada a Pulso esa noche.", systemImage: "square.and.arrow.down")
+                Label("Noche importada: la pulsera no estaba conectada a Pulse esa noche.", systemImage: "square.and.arrow.down")
                     .hoyFont(13, relativeTo: .footnote).foregroundStyle(Hoy.t2)
             }
         }

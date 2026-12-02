@@ -107,7 +107,7 @@ struct RootView: View {
                 .interactiveDismissDisabled()
         }
         .fullScreenCover(isPresented: $showGuide) { GuideView() }
-        .alert("Pulso", isPresented: Binding(get: { model.errorMessage != nil && !AppMode.screenshots },
+        .alert("Pulse", isPresented: Binding(get: { model.errorMessage != nil && !AppMode.screenshots },
                                              set: { if !$0 { model.errorMessage = nil } })) {
             Button("OK", role: .cancel) { model.errorMessage = nil }
         } message: {

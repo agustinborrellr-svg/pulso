@@ -167,7 +167,7 @@ public enum Rhythms {
                          formula: fFrag, version: version))
         } else {
             out.append(.insufficient("fragmentationCost", "Coste de cada despertar", unit: "pts",
-                                     need: "21 noches medidas por Pulso (las importadas no traen los despertares)", have: fragRows.count,
+                                     need: "21 noches medidas por Pulse (las importadas no traen los despertares)", have: fragRows.count,
                                      formula: fFrag, version: version))
         }
 
@@ -198,7 +198,7 @@ public enum Rhythms {
         let partialText = partial.map { " Hoy, en lo que va de día: \(Int($0.beats).formatted()) (sin comparar: el día no ha terminado)." } ?? ""
         guard complete.count >= 5, let last = complete.last, let med = Num.median(complete.dropLast().suffix(28).map(\.beats)), med > 0 else {
             return .insufficient("cardiacCost", "Coste cardíaco del día", unit: "latidos",
-                                 need: "5 días completos medidos por Pulso (los importados no traen el pulso minuto a minuto)", have: complete.count,
+                                 need: "5 días completos medidos por Pulse (los importados no traen el pulso minuto a minuto)", have: complete.count,
                                  formula: f, version: version)
         }
         let rel = (last.beats / med - 1) * 100

@@ -40,7 +40,7 @@ struct HomeWidget: Codable, Equatable, Identifiable {
         case .stress: return "Monitor de estrés"
         case .vitals: return "Constantes"
         case .activity: return "Pasos y calorías"
-        case .pulsoAge: return "Edad Pulso"
+        case .pulsoAge: return "The Pulse"
         case .hrv: return "VFC (gráfica)"
         case .respiration: return "Respiración (gráfica)"
         case .skinTemp: return "Temperatura (gráfica)"

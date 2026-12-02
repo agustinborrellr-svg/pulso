@@ -879,7 +879,7 @@ extension StrapManager: CBCentralManagerDelegate {
             // Leaving `.scanning` here would orphan the scan (its stop paths check that state).
             if !unsupportedLogged {
                 unsupportedLogged = true
-                log("Se ha encontrado una pulsera de generación anterior: Pulso necesita una Pulse Band 5.0 / MG, la ignoro")
+                log("Se ha encontrado una pulsera de generación anterior: Pulse necesita una Pulse Band 5.0 / MG, la ignoro")
             }
             return
         }
@@ -931,7 +931,7 @@ extension StrapManager: CBPeripheralDelegate {
         }
         if !services.contains(where: { $0.uuid == StrapUUID.service }) {
             if services.contains(where: { $0.uuid == StrapUUID.gen4Service }) {
-                state = .unsupported("Pulso necesita una Pulse Band 5.0 o MG. La pulsera encontrada es de una generación anterior.")
+                state = .unsupported("Pulse necesita una Pulse Band 5.0 o MG. La pulsera encontrada es de una generación anterior.")
             }
         }
         for s in services {

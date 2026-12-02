@@ -226,7 +226,7 @@ final class AppModel: ObservableObject {
         switch strapState {
         case .noStrap: return "Primero vincula tu pulsera en Más → Pulsera."
         case .bluetoothOff: return "Activa el Bluetooth del iPhone."
-        case .unauthorized: return "Pulso no tiene permiso de Bluetooth: actívalo en Ajustes."
+        case .unauthorized: return "Pulse no tiene permiso de Bluetooth: actívalo en Ajustes."
         case .scanning, .connecting, .pairing: return "Conectando con la pulsera…"
         default: return "Esperando tu pulso: ajusta la pulsera a la muñeca, con el sensor contra la piel."
         }
@@ -569,7 +569,7 @@ final class AppModel: ObservableObject {
         // for it from the background, where the prompt can't appear, and the morning report never arrives.
         if hasOnboarded { NotificationService.shared.requestAuthorization() }
         if dbIsTemporary {
-            errorMessage = "No se ha podido abrir tu base de datos (¿iPhone sin espacio?). Pulso no confirmará nada a la pulsera ni hará copias hasta que se pueda abrir: tus datos siguen en la pulsera y en las copias de seguridad. Libera espacio y vuelve a abrir la app."
+            errorMessage = "No se ha podido abrir tu base de datos (¿iPhone sin espacio?). Pulse no confirmará nada a la pulsera ni hará copias hasta que se pueda abrir: tus datos siguen en la pulsera y en las copias de seguridad. Libera espacio y vuelve a abrir la app."
         }
         autoBackupIfDue()
         strap.connect()
@@ -878,7 +878,7 @@ extension AppModel: StrapManagerDelegate {
             case .alarmSet:
                 self.wakeCallTestEvent(executed: false)
             case .strapAlarmExecuted:
-                self.appendLog("La pulsera ha hecho sonar su alarma (despierta a Pulso)")
+                self.appendLog("La pulsera ha hecho sonar su alarma (despierta a Pulse)")
                 self.wakeCallTestEvent(executed: true)
             default: break
             }

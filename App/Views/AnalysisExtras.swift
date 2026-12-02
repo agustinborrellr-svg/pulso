@@ -146,7 +146,7 @@ struct MonthlyReportView: View {
                     .buttonStyle(DSButtonStyle(tint: DS.recarga, fullWidth: true))
                     .disabled(report.daysWithData == 0)
             }
-            SaludFootnote("Generado por Pulso con tus propios datos. No es un informe médico.")
+            SaludFootnote("Generado por Pulse con tus propios datos. No es un informe médico.")
         }
     }
 
@@ -246,7 +246,7 @@ struct MonthlyReportView: View {
 
     @MainActor
     static func renderPDF(_ r: MonthlyReport.Report) -> URL? {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Pulso-informe-\(r.month).pdf")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Pulse-informe-\(r.month).pdf")
         let renderer = ImageRenderer(content: MonthlyReportPage(report: r, light: true).frame(width: 595))
         renderer.proposedSize = ProposedViewSize(width: 595, height: nil)
         var ok = false
@@ -312,7 +312,7 @@ struct MonthlyReportPage: View {
             if let b = report.bestDay, let w = report.worstDay {
                 Text("Mejor día: \(Fmt.shortDay(b)) · Peor día: \(Fmt.shortDay(w))").font(.subheadline).foregroundStyle(fg)
             }
-            Text("Generado por Pulso con tus propios datos. No es un informe médico.").font(.caption2).foregroundStyle(sub)
+            Text("Generado por Pulse con tus propios datos. No es un informe médico.").font(.caption2).foregroundStyle(sub)
         }
         .padding(24)
     }

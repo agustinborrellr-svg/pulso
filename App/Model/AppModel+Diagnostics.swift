@@ -13,7 +13,7 @@ extension AppModel {
         uname(&sys)
         let machine = withUnsafePointer(to: &sys.machine) { $0.withMemoryRebound(to: CChar.self, capacity: 1) { String(cString: $0) } }
         let header = [
-            "Pulso — diagnóstico",
+            "Pulse — diagnóstico",
             "Fecha: \(ISO8601DateFormatter().string(from: Date()))",
             "App: \(version)",
             "iOS: \(UIDevice.current.systemVersion) · iPhone: \(machine)",

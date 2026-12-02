@@ -473,9 +473,9 @@ struct AlarmEditor: View {
     private var modeFooter: String {
         switch alarm.mode {
         case .fixed:
-            return "Vibra exactamente a la hora elegida. Funciona con el iPhone bloqueado si dejas Pulso en segundo plano (sin cerrarla): un minuto antes, la pulsera despierta a la app."
+            return "Vibra exactamente a la hora elegida. Funciona con el iPhone bloqueado si dejas Pulse en segundo plano (sin cerrarla): un minuto antes, la pulsera despierta a la app."
         case .smart:
-            return "Durante los \(alarm.windowMinutes) min antes de la hora, Pulso mira tu sueño y vibra cuando estés en sueño ligero. Te despiertas más despejado."
+            return "Durante los \(alarm.windowMinutes) min antes de la hora, Pulse mira tu sueño y vibra cuando estés en sueño ligero. Te despiertas más despejado."
         case .sleepGoal:
             return "Vibra cuando hayas dormido lo que necesitas (según tu esfuerzo y tu deuda de sueño), siempre dentro de la ventana y nunca después de la hora elegida."
         }
@@ -541,14 +541,14 @@ struct SmartAlarmHelp: View {
                 Image(systemName: "lock.fill").font(.system(size: 16)).foregroundStyle(DS.t2).padding(.top, 2)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Con el iPhone bloqueado").dsFont(17, .semibold).foregroundStyle(DS.t1)
-                    Text("Un minuto antes de la ventana, la pulsera salta una alarma propia sin vibración que despierta a Pulso. Desde ahí lee tu pulso en directo solo durante la ventana y mientras suena.")
+                    Text("Un minuto antes de la ventana, la pulsera salta una alarma propia sin vibración que despierta a Pulse. Desde ahí lee tu pulso en directo solo durante la ventana y mientras suena.")
                         .dsFont(15).foregroundStyle(DS.t2).fixedSize(horizontal: false, vertical: true)
                 }
             }
             .dsCard(padding: 16)
             DSSectionHeader("Consejos")
             VStack(alignment: .leading, spacing: 10) {
-                tip("Deja el iPhone cerca de la cama con Bluetooth y Pulso abierta en segundo plano (no la cierres deslizando).")
+                tip("Deja el iPhone cerca de la cama con Bluetooth y Pulse abierta en segundo plano (no la cierres deslizando).")
                 tip("Una ventana de 30 minutos funciona bien para la mayoría.")
                 tip("La vibración progresiva empieza suave y va subiendo: es la más agradable para despertar.")
             }
@@ -589,7 +589,7 @@ struct WakeCallTestCard: View {
             switch state {
             case nil:
                 if model.wakeCallVerified {
-                    header("checkmark.circle.fill", DSLevel.buena.ink, "Funciona", "La pulsera ha despertado a Pulso con el iPhone bloqueado.")
+                    header("checkmark.circle.fill", DSLevel.buena.ink, "Funciona", "La pulsera ha despertado a Pulse con el iPhone bloqueado.")
                     action("Volver a probar") { model.startWakeCallTest() }
                 } else {
                     header("questionmark.circle", DSLevel.justa.ink, "Sin comprobar",
@@ -602,11 +602,11 @@ struct WakeCallTestCard: View {
                 VStack(alignment: .leading, spacing: 10) {
                     stepRow(true, "Alarma enviada a la pulsera")
                     stepRow(state == .confirmed(at), "Aceptada · salta a las \(Fmt.time(Int(at.timeIntervalSince1970)))")
-                    stepRow(false, "Despierta a Pulso")
+                    stepRow(false, "Despierta a Pulse")
                 }
                 .padding(.leading, 34)
             case .worked?:
-                header("checkmark.circle.fill", DSLevel.buena.ink, "Funciona", "La pulsera ha despertado a Pulso con el iPhone bloqueado.")
+                header("checkmark.circle.fill", DSLevel.buena.ink, "Funciona", "La pulsera ha despertado a Pulse con el iPhone bloqueado.")
                 action("Volver a probar") { model.wakeCallTest = nil }
             case .failed(let why)?:
                 header("xmark.circle.fill", DSLevel.baja.ink, "No ha funcionado", why)

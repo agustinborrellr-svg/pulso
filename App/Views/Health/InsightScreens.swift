@@ -71,7 +71,7 @@ struct BehaviorsView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(item.label).dsFont(17, .medium).foregroundStyle(DS.t1).lineLimit(2)
                 Spacer()
-                Text(item.automatic ? "Pulso" : "Diario").dsFont(13).foregroundStyle(DS.t3)
+                Text(item.automatic ? "Pulse" : "Diario").dsFont(13).foregroundStyle(DS.t3)
             }
             HStack(spacing: 12) {
                 GeometryReader { g in
@@ -276,7 +276,7 @@ struct BloodPressureView: View {
                 VStack(spacing: 12) {
                     Image(systemName: "gauge.with.needle").font(.system(size: 34)).foregroundStyle(DS.t3)
                     Text("Sin lecturas").dsFont(20, .semibold).foregroundStyle(DS.t1)
-                    Text("Mide tu tensión con un tensiómetro y apúntala aquí. Pulso te enseña la tendencia y te avisa si sube.")
+                    Text("Mide tu tensión con un tensiómetro y apúntala aquí. Pulse te enseña la tendencia y te avisa si sube.")
                         .dsFont(16).foregroundStyle(DS.t2).multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity).padding(.top, 70).padding(.bottom, 16).padding(.horizontal, 12)
@@ -561,7 +561,7 @@ struct DoubleTapView: View {
                 .pickerStyle(.inline)
                 .labelsHidden()
             } footer: {
-                Text("Si está sonando una alarma, el doble toque siempre la pospone o la apaga. Pulso solo recibe el toque mientras está conectada a la pulsera (en primer o segundo plano).")
+                Text("Si está sonando una alarma, el doble toque siempre la pospone o la apaga. Pulse solo recibe el toque mientras está conectada a la pulsera (en primer o segundo plano).")
             }
             switch model.settings.doubleTap {
             case .toggleWorkout:
@@ -603,7 +603,7 @@ struct DoubleTapView: View {
                 } header: {
                     Text("Atajo")
                 } footer: {
-                    Text("iOS solo deja ejecutar Atajos con la app delante: si Pulso está en segundo plano te llega un aviso y al tocarlo se ejecuta. Con un atajo puedes mandar un mensaje, abrir HomeKit, poner una escena…")
+                    Text("iOS solo deja ejecutar Atajos con la app delante: si Pulse está en segundo plano te llega un aviso y al tocarlo se ejecuta. Con un atajo puedes mandar un mensaje, abrir HomeKit, poner una escena…")
                 }
             case .speakStatus:
                 Section {

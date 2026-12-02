@@ -23,7 +23,7 @@ enum HoyBlock: String, Codable, CaseIterable, Identifiable {
         case .anoche: return "Anoche"
         case .estres: return "Estrés del día"
         case .tendencias: return "Tendencias de tu cuerpo"
-        case .edadPulso: return "Edad Pulso"
+        case .edadPulso: return "The Pulse"
         case .estaNoche: return "Esta noche"
         case .tuSemana: return "Tu semana"
         case .cargaSemana: return "Carga de la semana"

@@ -16,7 +16,7 @@ struct LabView: View {
     var body: some View {
         DSScreen("Laboratorio", back: "Acerca de") {
             DSGroupLabel("Captura de tramas")
-            DSGroup(footer: "Guarda los mensajes de la pulsera que Pulso aún no entiende, para descifrar su formato (hasta 20.000, en memoria; se para al salir). «Crear archivo» hace un .txt con hora, canal y bytes. Nunca incluye tu nombre ni tus métricas.") {
+            DSGroup(footer: "Guarda los mensajes de la pulsera que Pulse aún no entiende, para descifrar su formato (hasta 20.000, en memoria; se para al salir). «Crear archivo» hace un .txt con hora, canal y bytes. Nunca incluye tu nombre ni tus métricas.") {
                 DSToggleRow(label: "Grabar tramas", isOn: $capturing).dsRowInset(14)
                 DSToggleRow(label: "Grabar también las conocidas", isOn: $captureAll).dsRowInset(14)
                 DSButtonRow(label: "Crear archivo para compartir") {
@@ -56,7 +56,7 @@ struct LabView: View {
             }
 
             DSGroupLabel("Emparejamiento")
-            DSGroup(footer: "En automático, si un modo falla Pulso prueba el otro solo.") {
+            DSGroup(footer: "En automático, si un modo falla Pulse prueba el otro solo.") {
                 DSRow(label: "Modo de conexión") {
                     Picker("", selection: Binding(get: { model.strap.forcedMode?.rawValue ?? "auto" }, set: { v in
                         model.strap.setForcedMode(HandshakeMode(rawValue: v))

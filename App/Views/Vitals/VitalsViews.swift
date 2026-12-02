@@ -249,7 +249,7 @@ struct VitalsView: View {
                 NavigationLink { VitalDetailView(id: r.id) } label: { VitalRow(reading: r) }.buttonStyle(.plain)
             }
             HealthReportButton()
-            Text("Cada constante se compara solo contigo: tu rango son tus 30 noches anteriores. Pulso no es un dispositivo médico.")
+            Text("Cada constante se compara solo contigo: tu rango son tus 30 noches anteriores. Pulse no es un dispositivo médico.")
                 .font(.caption2).foregroundStyle(Theme.tertiary)
         }
     }
@@ -379,7 +379,7 @@ struct VitalDetailView: View {
                     .background(Theme.card, in: RoundedRectangle(cornerRadius: 14))
                 }
                 .buttonStyle(.plain)
-                Text("Pulso no es un dispositivo médico. Consulta a un profesional antes de tomar decisiones de salud.")
+                Text("Pulse no es un dispositivo médico. Consulta a un profesional antes de tomar decisiones de salud.")
                     .font(.caption2).foregroundStyle(Theme.tertiary)
             }
         } else {

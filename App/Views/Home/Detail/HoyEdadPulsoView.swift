@@ -10,7 +10,7 @@ struct HoyEdadPulsoView: View {
 
     var body: some View {
         let r = model.pulsoAge
-        DSScreen("Edad Pulso", subtitle: subtitle, back: "Hoy") {
+        DSScreen("The Pulse", subtitle: subtitle, back: "Hoy") {
             if let r, let age = r.pulsoAge {
                 hero(r, age)
                 if model.ageTrend.count >= 2 {
@@ -71,9 +71,9 @@ struct HoyEdadPulsoView: View {
                         .foregroundStyle(DS.t2)
                 }
                 ForEach(pts.indices, id: \.self) { i in
-                    AreaMark(x: .value("Semana", pts[i].date), yStart: .value("Pulso", pts[i].age), yEnd: .value("Real", real[i].age))
+                    AreaMark(x: .value("Semana", pts[i].date), yStart: .value("Pulse", pts[i].age), yEnd: .value("Real", real[i].age))
                         .foregroundStyle(DS.bien.opacity(0.14))
-                    LineMark(x: .value("Semana", pts[i].date), y: .value("Edad", pts[i].age), series: .value("s", "Pulso"))
+                    LineMark(x: .value("Semana", pts[i].date), y: .value("Edad", pts[i].age), series: .value("s", "Pulse"))
                         .interpolationMethod(.monotone)
                         .lineStyle(StrokeStyle(lineWidth: 2))
                         .foregroundStyle(DS.bien)
@@ -82,7 +82,7 @@ struct HoyEdadPulsoView: View {
                     PointMark(x: .value("Semana", last.date), y: .value("Edad", last.age))
                         .symbol { Circle().fill(DS.bien).overlay(Circle().stroke(DS.card, lineWidth: 2)).frame(width: 9, height: 9) }
                         .annotation(position: .bottom, alignment: .trailing, spacing: 4) {
-                            Text("Pulso").dsFont(12, .semibold, relativeTo: .caption1).foregroundStyle(DS.bien)
+                            Text("The Pulse").dsFont(12, .semibold, relativeTo: .caption1).foregroundStyle(DS.bien)
                         }
                 }
                 if let last = real.last {
@@ -112,7 +112,7 @@ struct HoyEdadPulsoView: View {
         }
         .dsCard(padding: 14)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Edad Pulso semana a semana frente a tu edad real")
+        .accessibilityLabel("The Pulse semana a semana frente a tu edad real")
     }
 
     @ViewBuilder

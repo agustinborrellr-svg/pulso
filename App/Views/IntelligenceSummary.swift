@@ -48,7 +48,7 @@ struct IntelLearning: View {
         VStack(spacing: 8) {
             Image(systemName: "chart.line.uptrend.xyaxis").font(.system(size: 26, weight: .light)).foregroundStyle(DS.t3)
             Text("Aún aprendiendo tu patrón").dsFont(20, .semibold).foregroundStyle(DS.t1)
-            Text("Con unas noches más, Pulso sabrá qué es normal para ti. Llevas \(nights) \(nights == 1 ? "noche" : "noches") con la pulsera.")
+            Text("Con unas noches más, Pulse sabrá qué es normal para ti. Llevas \(nights) \(nights == 1 ? "noche" : "noches") con la pulsera.")
                 .dsFont(16).foregroundStyle(DS.t1).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity)
@@ -116,7 +116,7 @@ struct IntelNightCard: View {
                     }
                 } else {
                     Text("Aún aprendiendo tu patrón").dsFont(18, .semibold).foregroundStyle(DS.t1)
-                    Text(report.metric("coherence")?.summary ?? "Con unas noches más Pulso sabrá qué es normal para ti.")
+                    Text(report.metric("coherence")?.summary ?? "Con unas noches más Pulse sabrá qué es normal para ti.")
                         .dsFont(14).foregroundStyle(DS.t2).fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -283,7 +283,7 @@ struct IntelDiscoveries: View {
             if items.isEmpty {
                 NavigationLink(value: Route.salud(.comportamientos)) {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Pulso compara tus días con y sin cada comportamiento. Cada uno aparece con al menos \(Behaviors.minEach) días de cada.")
+                        Text("Pulse compara tus días con y sin cada comportamiento. Cada uno aparece con al menos \(Behaviors.minEach) días de cada.")
                             .dsFont(14).foregroundStyle(DS.t2).fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
                         ForEach(report.locked.prefix(3)) { it in
                             HStack {
@@ -334,7 +334,7 @@ struct DiscoveryCard: View {
         let p = item.impactPct ?? 0
         let tint = p >= 0 ? DSLevel.buena : DSLevel.baja
         VStack(alignment: .leading, spacing: 8) {
-            Text(item.automatic ? "Detectado por Pulso" : "De tu diario").dsFont(12.5).foregroundStyle(DS.t3)
+            Text(item.automatic ? "Detectado por Pulse" : "De tu diario").dsFont(12.5).foregroundStyle(DS.t3)
             Text(item.label).dsFont(17, .semibold).foregroundStyle(DS.t1).lineLimit(2).fixedSize(horizontal: false, vertical: true)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(SaludFmt.pct(p)).dsFont(26, .semibold).foregroundStyle(tint.ink)

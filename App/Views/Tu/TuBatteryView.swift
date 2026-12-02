@@ -19,7 +19,7 @@ struct TuBatteryView: View {
                 chartCard(log: log, charges: charges)
             } else {
                 DSEmptyState(icon: "battery.50percent", title: "Aún sin historial",
-                             message: "Pulso apunta el nivel de batería en cada descarga. En unas horas con la pulsera conectada verás aquí la curva.")
+                             message: "Pulse apunta el nivel de batería en cada descarga. En unas horas con la pulsera conectada verás aquí la curva.")
             }
             if let d = drain, let live = d.liveHourly, let idle = d.idleHourly {
                 spending(d, live: live, idle: idle)
@@ -32,7 +32,7 @@ struct TuBatteryView: View {
             }
             .padding(.top, 6)
             DSSectionHeader("Qué es")
-            DSWhatIs(text: "Cada vez que Pulso descarga, apunta el nivel de batería y si el pulso en directo estaba encendido. Con eso calcula a qué ritmo se gasta desde la última carga y cuánto te durará una carga completa. El pulso en directo es lo que más gasta: Pulso lo enciende solo cuando hace falta.",
+            DSWhatIs(text: "Cada vez que Pulse descarga, apunta el nivel de batería y si el pulso en directo estaba encendido. Con eso calcula a qué ritmo se gasta desde la última carga y cuánto te durará una carga completa. El pulso en directo es lo que más gasta: Pulse lo enciende solo cuando hace falta.",
                      footnote: nil)
         }
     }

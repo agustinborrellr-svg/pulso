@@ -25,7 +25,7 @@ struct VO2MaxView: View {
             norms(age: age, sex: sex, you: latest?.v)
             inputs
             DSSectionHeader("Qué es")
-            DSWhatIs(text: "El oxígeno máximo que tu cuerpo usa en ejercicio: el mejor reflejo de tu salud cardiovascular. Pulso lo estima sin prueba (Jurca 2005) con sexo, edad, IMC, FC en reposo y minutos en zonas 2-5; con 3 carreras en 90 días mandan las carreras.",
+            DSWhatIs(text: "El oxígeno máximo que tu cuerpo usa en ejercicio: el mejor reflejo de tu salud cardiovascular. Pulse lo estima sin prueba (Jurca 2005) con sexo, edad, IMC, FC en reposo y minutos en zonas 2-5; con 3 carreras en 90 días mandan las carreras.",
                      footnote: "Estimación, no prueba de laboratorio.")
         }
     }

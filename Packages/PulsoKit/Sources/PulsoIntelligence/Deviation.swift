@@ -242,7 +242,7 @@ public enum Deviation {
         case 10..<50: text = "Combinación algo inusual para ti" + (top.map { ", sobre todo por \($0.label.lowercased()) \(arrow($0))" } ?? "") + "."
         default: text = "Combinación muy poco habitual para ti" + (top.map { ": destaca \($0.label.lowercased()) \(arrow($0))" } ?? "") + ". Pasa con enfermedad, alcohol, viajes o mucho estrés."
         }
-        if p.mixesSources { text += " Tu referencia mezcla noches importadas y medidas por Pulso (métodos distintos)." }
+        if p.mixesSources { text += " Tu referencia mezcla noches importadas y medidas por Pulse (métodos distintos)." }
         return MetricResult(id: "coherence", name: name, value: p.coherence.rounded(), unit: "/100", summary: text,
                             confidence: .from(samples: p.baselineNights, medium: 20, high: 28), sampleSize: p.baselineNights,
                             formula: coherenceFormula, version: version, confidenceNote: referenceNote(p.baselineNights))

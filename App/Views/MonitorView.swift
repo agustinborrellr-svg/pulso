@@ -21,7 +21,7 @@ struct MonitorView: View {
                     ForEach(tiles) { MonitorTileView(tile: $0) }
                 }
                 chartCard
-                Text("Noche = calculado por Pulso con los datos por segundo de tu sueño. Puntual = medido con el pulso en directo (escaneo de 60 s). Lo que no se mide en tiempo real no se muestra como si lo fuera.")
+                Text("Noche = calculado por Pulse con los datos por segundo de tu sueño. Puntual = medido con el pulso en directo (escaneo de 60 s). Lo que no se mide en tiempo real no se muestra como si lo fuera.")
                     .font(.caption2).foregroundStyle(Theme.tertiary)
             }
             .padding(16)
@@ -157,7 +157,7 @@ struct MonitorView: View {
         let isCurrent = d.day == model.currentDayKey
         let end = d.sleepEnd.map { " · despertar \(Fmt.time($0))" } ?? ""
         t.when = isCurrent ? "Anoche\(end)" : "Noche del \(Fmt.dayTitle(d.day).lowercased())\(end)"
-        t.source = d.source == "strap" ? "Noche · calculado por Pulso" : "Importado"
+        t.source = d.source == "strap" ? "Noche · calculado por Pulse" : "Importado"
         t.state = isCurrent ? .fresh : .stale("No es de la última noche: aún no está descargada o analizada.")
         return t
     }
@@ -179,7 +179,7 @@ struct MonitorView: View {
                     t.value = Fmt.dec(v)
                     t.color = Theme.stressColor(v)
                     t.when = "Ciclo actual, \(String(format: "%02d", h)):00–\(String(format: "%02d", (h + 1) % 24)):00"
-                    t.source = "Datos de la pulsera · calculado por Pulso"
+                    t.source = "Datos de la pulsera · calculado por Pulse"
                     t.state = .fresh
                 } else {
                     t.extra.append(line)

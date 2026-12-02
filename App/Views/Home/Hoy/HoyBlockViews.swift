@@ -604,7 +604,7 @@ struct HoyAgeBlock: View {
     var body: some View {
         if let r = model.pulsoAge, let age = r.pulsoAge {
             VStack(alignment: .leading, spacing: 10) {
-                RouteLink(.metric(.edadPulso)) { HoySectionTitle("Edad Pulso", chevron: true) }
+                RouteLink(.metric(.edadPulso)) { HoySectionTitle("The Pulse", chevron: true) }
                 RouteLink(.metric(.edadPulso)) {
                     HStack(alignment: .center, spacing: 14) {
                         VStack(alignment: .leading, spacing: 6) {
@@ -645,7 +645,7 @@ struct HoyAgeBlock: View {
                         .lineStyle(StrokeStyle(lineWidth: 1.2, dash: [2, 3]))
                 }
                 ForEach(pts, id: \.date) { p in
-                    LineMark(x: .value("Semana", p.date), y: .value("Edad", p.age), series: .value("s", "Pulso"))
+                    LineMark(x: .value("Semana", p.date), y: .value("Edad", p.age), series: .value("s", "Pulse"))
                         .foregroundStyle(Hoy.bien)
                         .interpolationMethod(.catmullRom)
                         .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round))
@@ -654,7 +654,7 @@ struct HoyAgeBlock: View {
                     PointMark(x: .value("Semana", p.date), y: .value("Edad", p.age))
                         .symbol { Circle().fill(Hoy.bien).frame(width: 7, height: 7) }
                         .annotation(position: .top, alignment: .trailing, spacing: 2) {
-                            Text("Pulso").hoyFont(11, .medium, relativeTo: .caption2).foregroundStyle(Hoy.t2)
+                            Text("The Pulse").hoyFont(11, .medium, relativeTo: .caption2).foregroundStyle(Hoy.t2)
                         }
                 }
                 if let p = real.last {

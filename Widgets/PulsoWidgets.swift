@@ -54,20 +54,20 @@ struct NoDataWidgetView: View {
                 AccessoryWidgetBackground()
                 Image(systemName: "waveform.path.ecg")
             }
-            .accessibilityLabel("Abre Pulso para ver tus datos")
+            .accessibilityLabel("Abre Pulse para ver tus datos")
         case .accessoryInline:
-            Text("Abre Pulso para ver tus datos")
+            Text("Abre Pulse para ver tus datos")
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 2) {
-                Label("Pulso", systemImage: "waveform.path.ecg").font(.headline)
-                Text("Abre Pulso para ver tus datos").font(.caption)
+                Label("Pulse", systemImage: "waveform.path.ecg").font(.headline)
+                Text("Abre Pulse para ver tus datos").font(.caption)
             }
         default:
             VStack(alignment: .leading, spacing: 6) {
                 Image(systemName: "waveform.path.ecg").font(.title3.weight(.semibold)).foregroundStyle(WTheme.red)
                 Spacer(minLength: 0)
                 Text("Sin datos todavía").font(.headline).foregroundStyle(.white)
-                Text("Abre Pulso para ver tus datos").font(.caption).foregroundStyle(WTheme.secondary)
+                Text("Abre Pulse para ver tus datos").font(.caption).foregroundStyle(WTheme.secondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
@@ -174,7 +174,7 @@ struct DayWidget: Widget {
             DayWidgetView(entry: entry)
                 .containerBackground(WTheme.bg, for: .widget)
         }
-        .configurationDisplayName("Pulso · Hoy")
+        .configurationDisplayName("Pulse · Hoy")
         .description("Recuperación, esfuerzo y sueño.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }

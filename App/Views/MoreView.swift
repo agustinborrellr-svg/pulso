@@ -196,7 +196,7 @@ struct JournalEditor: View {
                 }
             }
 
-            DSGroupLabel("Lo que ya sabe Pulso")
+            DSGroupLabel("Lo que ya sabe Pulse")
             DSGroup {
                 RouteLink(.salud(.comportamientos)) {
                     DSRow(icon: "function", label: "Qué te afecta", subtitle: "En Salud → Análisis", chevron: true)
@@ -258,10 +258,10 @@ struct PairingGuideView: View {
                 TuStepRow(n: 1, title: "Libera la pulsera", text: "Solo admite un emparejamiento: desvincúlala de la otra app (o desinstala esa app).")
                 TuStepRow(n: 2, title: "Olvida el emparejamiento antiguo", text: "Ajustes → Bluetooth → (i) → Omitir dispositivo.")
                 TuStepRow(n: 3, title: "Modo emparejamiento", text: "Toca la pulsera varias veces seguidas hasta que parpadee en azul.")
-                TuStepRow(n: 4, title: "Elígela en Pulso", text: "Tú → Pulsera → Avanzado → Vincular, elige la tuya por su nombre y acepta la solicitud de iOS.")
+                TuStepRow(n: 4, title: "Elígela en Pulse", text: "Tú → Pulsera → Avanzado → Vincular, elige la tuya por su nombre y acepta la solicitud de iOS.")
             }
             DSGroupLabel("Bueno saber")
-            DSGroup(footer: "Pulso ajusta el reloj de la pulsera al conectar (sin reloj no guarda datos), descarga lo que tiene guardado y solo entonces confirma cada bloque. Mantén Pulso en segundo plano: iOS reconecta solo cuando la pulsera está cerca.") {
+            DSGroup(footer: "Pulse ajusta el reloj de la pulsera al conectar (sin reloj no guarda datos), descarga lo que tiene guardado y solo entonces confirma cada bloque. Mantén Pulse en segundo plano: iOS reconecta solo cuando la pulsera está cerca.") {
                 DSRow(icon: "checkmark.shield", label: "Nunca envía borrado, firmware ni reinicio")
                 DSRow(icon: "internaldrive", label: "Guarda hasta ~14 días sin el iPhone")
                 DSRow(icon: "arrow.clockwise", label: "Si falla: Bluetooth off/on y repite 2 y 3")
@@ -353,20 +353,20 @@ struct MethodologyView: View {
         Item(icon: "thermometer.medium", color: DS.cons, title: "Posible enfermedad", summary: "Varias constantes fuera a la vez",
              text: "Se avisa cuando varias constantes de la noche se salen a la vez de tu línea base: temperatura +0,5 °C o más, FC en reposo +4 lpm o más, respiración +0,8 rpm o VFC muy baja (la SpO₂ no cuenta hasta confirmar su lectura). Suele adelantarse 1–2 días a los síntomas."),
         Item(icon: "alarm.fill", color: DS.sueno, title: "Alarma inteligente", summary: "Despierta en sueño ligero",
-             text: "En la ventana elegida, Pulso descarga cada 2–3 minutos lo último de la pulsera y despierta cuando detecta sueño ligero: movimiento, la pulsera te marca despierto, el pulso sube sobre el mínimo de la noche o se vuelve irregular (REM)."),
+             text: "En la ventana elegida, Pulse descarga cada 2–3 minutos lo último de la pulsera y despierta cuando detecta sueño ligero: movimiento, la pulsera te marca despierto, el pulso sube sobre el mínimo de la noche o se vuelve irregular (REM)."),
         Item(icon: "moon.haze.fill", color: DS.sueno, title: "Hora de acostarse", summary: "Necesidad ÷ eficiencia, hacia atrás",
              text: "Tu necesidad de esta noche dividida entre tu eficiencia de sueño habitual, más 15 minutos para dormirte, contada hacia atrás desde tu próxima alarma (o tu hora habitual de despertar)."),
         Item(icon: "waveform.path.ecg.rectangle", color: DS.cor, title: "ECG", summary: "Latidos, onda P e irregularidad",
              text: "Detección de latidos tipo Pan-Tompkins, latido medio para medir la calidad de la señal y buscar la onda P, e irregularidad de los intervalos R-R. Ritmo irregular = intervalos caóticos y sin onda P. Es orientativo y no sustituye a un médico."),
         Item(icon: "sensor.tag.radiowaves.forward", color: DS.t2, title: "Datos de la pulsera", summary: "Cada segundo, por Bluetooth",
-             text: "Cada segundo la pulsera guarda FC, intervalos R-R, gravedad y movimiento, temperatura de la piel, SpO₂ (de noche), pasos y su propio estado de sueño. Pulso lo descarga por Bluetooth con el protocolo documentado por la comunidad open source y lo guarda en el iPhone."),
+             text: "Cada segundo la pulsera guarda FC, intervalos R-R, gravedad y movimiento, temperatura de la piel, SpO₂ (de noche), pasos y su propio estado de sueño. Pulse lo descarga por Bluetooth con el protocolo documentado por la comunidad open source y lo guarda en el iPhone."),
         Item(icon: "lock.fill", color: DS.t2, title: "Privacidad", summary: "Sin cuentas, sin servidores",
              text: "Sin cuentas, sin servidores, sin analítica. Tus datos no salen del iPhone salvo que los exportes tú o conectes Strava (solo se envían los entrenos)."),
     ]
 
     var body: some View {
         DSScreen("Cómo se calcula", back: "Tú") {
-            DSGroup(footer: "Pulso no es un dispositivo médico: todas las métricas son estimaciones de bienestar.") {
+            DSGroup(footer: "Pulse no es un dispositivo médico: todas las métricas son estimaciones de bienestar.") {
                 ForEach(items, id: \.title) { item in
                     row(item)
                 }
@@ -453,7 +453,7 @@ struct OnboardingView: View {
                 .frame(width: 120, height: 120)
                 .clipShape(RoundedRectangle(cornerRadius: 27, style: .continuous))
                 .shadow(color: Theme.red.opacity(0.4), radius: 20)
-            Text("Pulso").font(.largeTitle.bold())
+            Text("Pulse").font(.largeTitle.bold())
             Text("Tu Pulse Band, sin la nube. Recuperación, esfuerzo, sueño y estrés calculados en tu iPhone, con cada fórmula a la vista.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(Theme.secondary)
@@ -493,7 +493,7 @@ struct OnboardingView: View {
                 StrapIllustration(ledBlue: true, showSensors: false, tapHint: true)
                     .frame(height: 220)
                 Text("Emparejar, cuando quieras").font(.title2.bold())
-                Text("Pulso no se conecta a ninguna pulsera por su cuenta. Cuando quieras, toca el icono de la pulsera arriba a la derecha en Inicio y sigue los pasos.")
+                Text("Pulse no se conecta a ninguna pulsera por su cuenta. Cuando quieras, toca el icono de la pulsera arriba a la derecha en Inicio y sigue los pasos.")
                     .foregroundStyle(Theme.secondary)
                 Label("Usa una pulsera que no esté vinculada a otra app (solo admite un emparejamiento).", systemImage: "1.circle.fill")
                 Label("En Ajustes → Bluetooth, omite la pulsera si aparece.", systemImage: "2.circle.fill")
@@ -522,7 +522,7 @@ struct StorageView: View {
             if let u = usage { usageCard(u) }
 
             DSGroupLabel("Guardar datos por segundo")
-            DSGroup(footer: "La pulsera mide cada segundo: pulso, latidos, movimiento, temperatura, SpO₂ y pasos. Con esos datos Pulso recalcula el historial cuando mejoran los algoritmos. Si eliges un límite, lo antiguo solo sale de la app cuando su mes ya está archivado en Copias de seguridad, que se guarda para siempre. Puntuaciones, sueños, entrenos, diario e importaciones se guardan siempre.") {
+            DSGroup(footer: "La pulsera mide cada segundo: pulso, latidos, movimiento, temperatura, SpO₂ y pasos. Con esos datos Pulse recalcula el historial cuando mejoran los algoritmos. Si eliges un límite, lo antiguo solo sale de la app cuando su mes ya está archivado en Copias de seguridad, que se guarda para siempre. Puntuaciones, sueños, entrenos, diario e importaciones se guardan siempre.") {
                 ForEach([(0, "Siempre"), (365, "1 año"), (120, "120 días"), (30, "30 días")], id: \.0) { opt in
                     TuChoiceRow(label: opt.1, subtitle: opt.0 == 0 ? "Recomendado · unos 4–5 MB al día" : nil,
                                 selected: model.profile.rawRetentionDays == opt.0) {
@@ -534,7 +534,7 @@ struct StorageView: View {
             }
 
             DSGroupLabel("Copias automáticas")
-            DSGroup(footer: "Están en Archivos → En mi iPhone → Pulso → Copias de seguridad. Las ligeras entran en la copia de iCloud del iPhone; los archivos grandes no.") {
+            DSGroup(footer: "Están en Archivos → En mi iPhone → Pulse → Copias de seguridad. Las ligeras entran en la copia de iCloud del iPhone; los archivos grandes no.") {
                 DSRow(icon: "externaldrive", label: "Diaria", subtitle: "Ligera · se guardan \(BackupPolicy.keepDaily)",
                       value: usage?.latest[.daily].map(TuStorage.when))
                 DSRow(icon: "externaldrive", label: "Semanal", subtitle: "Todo + segundos del mes · \(BackupPolicy.keepWeekly)",
@@ -576,7 +576,7 @@ struct StorageView: View {
                         DSRow(icon: "sparkles", iconColor: DSLevel.baja.ink, label: "Quitar datos de ejemplo", destructive: true)
                     }
                     .buttonStyle(.plain)
-                    .confirmationDialog("Los datos de ejemplo están mezclados con los tuyos: quitarlos borra todo lo guardado en Pulso. Antes se hace una copia completa en Archivos → Copias de seguridad.",
+                    .confirmationDialog("Los datos de ejemplo están mezclados con los tuyos: quitarlos borra todo lo guardado en Pulse. Antes se hace una copia completa en Archivos → Copias de seguridad.",
                                         isPresented: $confirmClearDemo, titleVisibility: .visible) {
                         Button("Borrar todo", role: .destructive) { model.clearDemo() }
                     }

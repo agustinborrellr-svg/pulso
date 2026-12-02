@@ -184,14 +184,14 @@ struct DeviceView: View {
             progressNotice("Sincronizando…", n > 0 ? "Descargando datos de la pulsera · \(n) s" : "Descargando datos de la pulsera.", progress: nil)
         case .ready:
             if ConnectionStatus(model).kind == .pending {
-                TuNote(text: "Conectada, pero los datos tienen más de 2 horas. Pulso los descargará en la próxima sincronización automática, o toca Avanzado → Sincronizar ahora.",
+                TuNote(text: "Conectada, pero los datos tienen más de 2 horas. Pulse los descargará en la próxima sincronización automática, o toca Avanzado → Sincronizar ahora.",
                        icon: "clock.badge.exclamationmark", tint: DSLevel.justa.ink)
             } else if model.analyzing {
                 progressNotice("Analizando…", "Calculando tus métricas con los datos nuevos.", progress: model.analysisProgress)
             }
         case .noStrap:
             if model.strap.hasSavedStrap {
-                TuNote(text: "Sin conexión: la pulsera está fuera de alcance, sin batería o en uso por otra app. Pulso se reconecta en cuanto la encuentre.",
+                TuNote(text: "Sin conexión: la pulsera está fuera de alcance, sin batería o en uso por otra app. Pulse se reconecta en cuanto la encuentre.",
                        icon: "bolt.horizontal.circle", tint: DS.t2)
             }
         case .pairingRefused:
@@ -202,7 +202,7 @@ struct DeviceView: View {
         case .bluetoothOff:
             TuNote(text: "El Bluetooth del iPhone está apagado.", icon: "exclamationmark.triangle", tint: DSLevel.justa.ink)
         case .unauthorized:
-            TuNote(text: "Pulso no tiene permiso de Bluetooth: actívalo en Ajustes → Pulso.", icon: "exclamationmark.triangle", tint: DSLevel.justa.ink)
+            TuNote(text: "Pulse no tiene permiso de Bluetooth: actívalo en Ajustes → Pulse.", icon: "exclamationmark.triangle", tint: DSLevel.justa.ink)
         case .unsupported(let msg):
             TuNote(text: msg, icon: "exclamationmark.triangle", tint: DSLevel.justa.ink)
         }
@@ -447,7 +447,7 @@ struct PairingFlowView: View {
         let ready = model.strapState.isConnected
         let refused = model.strapState == .pairingRefused
         stepLayout(title: ready ? "¡Conectada!" : (refused ? "No se ha podido emparejar" : finishingTitle),
-                   text: ready ? "Tu pulsera ya está con Pulso. La primera descarga empieza sola."
+                   text: ready ? "Tu pulsera ya está con Pulse. La primera descarga empieza sola."
                        : (refused ? "Suele ser porque sigue vinculada a otra app o a un emparejamiento antiguo. Revisa el primer paso y vuelve a intentarlo."
                            : "Acepta la solicitud de emparejamiento de iOS si aparece. Puede tardar unos segundos."),
                    primary: ready ? "Empezar" : (refused ? "Volver a intentar" : "Ver la guía")) {

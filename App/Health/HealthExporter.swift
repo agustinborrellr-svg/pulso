@@ -317,7 +317,7 @@ final class HealthExporter {
             samples.append(HKQuantitySample(type: type, quantity: HKQuantity(unit: .meter(), doubleValue: dist), start: start, end: end))
         }
         let metadata: [String: Any] = [HKMetadataKeySyncIdentifier: "pulso.workout.\(w.start)", HKMetadataKeySyncVersion: 1,
-                                       HKMetadataKeyWorkoutBrandName: "Pulso"]
+                                       HKMetadataKeyWorkoutBrandName: "Pulse"]
         builder.beginCollection(withStart: start) { ok, _ in
             guard ok else { return DispatchQueue.main.async { completion(nil) } }
             let finish = {

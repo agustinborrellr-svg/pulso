@@ -63,9 +63,9 @@ struct YouTab: View {
 
             DSGroupLabel("Ayuda")
             DSGroup {
-                RouteLink(.tu(.guia(page: 0))) { DSRow(icon: "book.pages", label: "Guía de Pulso", chevron: true) }
+                RouteLink(.tu(.guia(page: 0))) { DSRow(icon: "book.pages", label: "Guía de Pulse", chevron: true) }
                 RouteLink(.tu(.comoSeCalcula)) { DSRow(icon: "function", label: "Cómo se calcula cada métrica", chevron: true) }
-                RouteLink(.tu(.acerca)) { DSRow(icon: "info.circle", label: "Acerca de Pulso", chevron: true) }
+                RouteLink(.tu(.acerca)) { DSRow(icon: "info.circle", label: "Acerca de Pulse", chevron: true) }
                 if model.settings.labEnabled {
                     RouteLink(.salud(.laboratorio)) { DSRow(icon: "testtube.2", label: "Laboratorio", chevron: true) }
                 }
@@ -120,7 +120,7 @@ struct YouTab: View {
         var names: [String] = []
         if model.profile.healthKitEnabled { names.append("Apple Salud") }
         if model.strava.connected { names.append("Strava") }
-        if model.settings.hrBroadcast { names.append("Pulso HR") }
+        if model.settings.hrBroadcast { names.append("Pulse HR") }
         return names.isEmpty ? nil : names.joined(separator: ", ")
     }
 }

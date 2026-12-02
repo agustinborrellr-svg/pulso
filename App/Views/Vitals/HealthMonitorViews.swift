@@ -235,7 +235,7 @@ struct VitalPanel: View {
                     }
                 }
             }
-            Text("El monitor de \(["hrv", "spo2"].contains(reading.id) ? reading.short : reading.short.lowercased()) de Pulso no es un dispositivo médico. Consulta a un profesional de la salud antes de tomar decisiones de tipo médico.")
+            Text("El monitor de \(["hrv", "spo2"].contains(reading.id) ? reading.short : reading.short.lowercased()) de Pulse no es un dispositivo médico. Consulta a un profesional de la salud antes de tomar decisiones de tipo médico.")
                 .font(.caption).foregroundStyle(Theme.secondary)
             Button(action: trends) {
                 Caps("Abrir vista de tendencias", size: 13)
@@ -310,7 +310,7 @@ enum HealthReportPDF {
 
     @MainActor
     static func render(_ r: HealthReport.Report, profile: Profile) -> URL? {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Pulso-informe-de-salud-\(r.days.last ?? "").pdf")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Pulse-informe-de-salud-\(r.days.last ?? "").pdf")
         var box = CGRect(origin: .zero, size: page)
         guard let ctx = CGContext(url as CFURL, mediaBox: &box, nil) else { return nil }
         for p in HealthReportPage.Kind.allCases {
@@ -420,7 +420,7 @@ struct HealthReportPage: View {
         let range = long ? (report.longDays.first, report.longDays.last) : (report.days.first, report.days.last)
         return HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 4) {
-                Text((profile.name.isEmpty ? "Pulso" : profile.name).uppercased()).font(.system(size: 17, weight: .bold)).tracking(1).foregroundStyle(Self.ink)
+                Text((profile.name.isEmpty ? "Pulse" : profile.name).uppercased()).font(.system(size: 17, weight: .bold)).tracking(1).foregroundStyle(Self.ink)
                 Text("NACIMIENTO \(String(profile.birthYear))  |  EDAD \(profile.age)").font(.system(size: 9, weight: .semibold)).tracking(1).foregroundStyle(Self.sub)
             }
             Spacer()
@@ -434,7 +434,7 @@ struct HealthReportPage: View {
     private var footer: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("PULSO").font(.system(size: 14, weight: .heavy)).tracking(3).foregroundStyle(Self.ink)
-            Text("Pulso no es un dispositivo médico: no sirve para diagnosticar ninguna enfermedad y no sustituye el consejo, el diagnóstico ni el tratamiento de un profesional. Todo lo que muestra es orientativo y sale de tus propios datos.")
+            Text("Pulse no es un dispositivo médico: no sirve para diagnosticar ninguna enfermedad y no sustituye el consejo, el diagnóstico ni el tratamiento de un profesional. Todo lo que muestra es orientativo y sale de tus propios datos.")
                 .font(.system(size: 7.5)).foregroundStyle(Self.sub)
         }
     }

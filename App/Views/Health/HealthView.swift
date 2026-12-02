@@ -21,7 +21,7 @@ struct HealthView: View {
             habits(result)
             heart
             more
-            SaludFootnote("La Edad Pulso es una estimación calculada en tu iPhone. Pulso no es un dispositivo médico.")
+            SaludFootnote("The Pulse es una estimación calculada en tu iPhone. Pulse no es un dispositivo médico.")
         }
         .task(id: model.intelligence?.generated) { behaviors = model.behaviorReport() }
     }
@@ -50,7 +50,7 @@ struct HealthView: View {
 
     @ViewBuilder
     private func ageSection(_ r: PulsoAge.Result) -> some View {
-        NavigationLink(value: Route.metric(.edadPulso)) { DSSectionHeader("Edad Pulso", chevron: true) }.buttonStyle(.plain)
+        NavigationLink(value: Route.metric(.edadPulso)) { DSSectionHeader("The Pulse", chevron: true) }.buttonStyle(.plain)
         VStack(alignment: .leading, spacing: 12) {
             NavigationLink(value: Route.metric(.edadPulso)) {
                 VStack(alignment: .leading, spacing: 10) {
@@ -271,7 +271,7 @@ struct SaludAgeScale: View {
                 Circle().fill(DS.bien).overlay(Circle().stroke(DS.card, lineWidth: 2)).frame(width: 12, height: 12)
                     .offset(x: x(pulso) * w - 6, y: 2)
                 Rectangle().fill(DS.t2).frame(width: 1.5, height: 14).offset(x: x(real) * w, y: 1)
-                Text("Pulso").dsFont(12, .medium).foregroundStyle(DS.t2).fixedSize()
+                Text("The Pulse").dsFont(12, .medium).foregroundStyle(DS.t2).fixedSize()
                     .position(x: x(pulso) * w, y: 26)
                 Text("Real \(Fmt.dec(real))").dsFont(12).foregroundStyle(DS.t3).fixedSize()
                     .position(x: x(real) * w, y: 26)
@@ -536,7 +536,7 @@ struct AgeOrbHero: View {
                         .scaledFont(50, weight: .bold, relativeTo: .largeTitle, maxScale: 1.3)
                         .monospacedDigit()
                         .foregroundStyle(.white)
-                    Caps("Edad Pulso", size: 13)
+                    Caps("The Pulse", size: 13)
                     if let d = result.difference {
                         Text(abs(d) < 0.05 ? "como tu edad real" : "\(Fmt.dec(abs(d))) años \(d > 0 ? "mayor" : "menor")")
                             .scaledFont(17, weight: .semibold, relativeTo: .body)

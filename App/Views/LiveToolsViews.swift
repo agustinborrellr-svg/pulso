@@ -392,7 +392,7 @@ struct ScanView: View {
                     ], footer: "Último chequeo · \(ActHistory.date(last.date))")
                 } else {
                     DSEmptyState(icon: "dot.radiowaves.left.and.right", title: "Un minuto quieto",
-                                 message: "Siéntate, apoya el brazo y respira normal. Pulso compara tu pulso, tu VFC y tu respiración con tu normal en calma.")
+                                 message: "Siéntate, apoya el brazo y respira normal. Pulse compara tu pulso, tu VFC y tu respiración con tu normal en calma.")
                 }
                 dsFailure(outcome)
                 DSStartTest(title: outcome == nil && records.isEmpty ? "Empezar chequeo" : "Repetir") { model.startLiveTest(.scan) }
@@ -868,7 +868,7 @@ struct RecoveryTestView: View {
                     }
                     .dsCard(padding: 16)
                 } else {
-                    Text("Haz un esfuerzo intenso (una subida, un sprint, un intervalo) y, al parar, quédate quieto 2 minutos. Pulso mide cuánto baja tu pulso.")
+                    Text("Haz un esfuerzo intenso (una subida, un sprint, un intervalo) y, al parar, quédate quieto 2 minutos. Pulse mide cuánto baja tu pulso.")
                         .dsFont(15).foregroundStyle(DS.t2).dsCard(padding: 16)
                 }
                 scale(drop: drop(outcome) ?? records.last?.value)
@@ -1004,7 +1004,7 @@ struct MaxHRTestView: View {
                         Label("10–15 min de calentamiento suave.", systemImage: "1.circle")
                         Label("3 min fuerte, 2 min suave.", systemImage: "2.circle")
                         Label("2–3 min a tope, acelerando hasta no poder más (mejor cuesta arriba).", systemImage: "3.circle")
-                        Label("Pulsa Terminar. Pulso se queda con tu mejor media de 5 segundos.", systemImage: "4.circle")
+                        Label("Pulsa Terminar. Pulse se queda con tu mejor media de 5 segundos.", systemImage: "4.circle")
                     }
                     .dsFont(15).foregroundStyle(DS.t2)
                     .dsCard(padding: 16)

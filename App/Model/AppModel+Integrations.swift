@@ -229,14 +229,14 @@ extension AppModel {
         try? FileManager.default.removeItem(at: tmp)
         guard (try? FileManager.default.copyItem(at: url, to: tmp)) != nil, PulsoDatabase.isValidBackup(path: tmp.path),
               let dest = Self.restorePath else {
-            errorMessage = "Ese archivo no es una copia de Pulso válida."
+            errorMessage = "Ese archivo no es una copia de Pulse válida."
             return false
         }
         // A month archive only holds per-second data: restoring it would leave every summary empty. It is merged
         // on its own into whatever copy is restored.
         if PulsoDatabase.monthArchiveInfo(path: tmp.path) != nil {
             try? FileManager.default.removeItem(at: tmp)
-            errorMessage = "Ese archivo solo guarda los datos por segundo de un mes y Pulso lo usa por su cuenta al restaurar. Elige una copia diaria, semanal o «antes de»."
+            errorMessage = "Ese archivo solo guarda los datos por segundo de un mes y Pulse lo usa por su cuenta al restaurar. Elige una copia diaria, semanal o «antes de»."
             return false
         }
         // A copy of the current data first (everything but the archived months' seconds, which come back on
@@ -249,7 +249,7 @@ extension AppModel {
         try? FileManager.default.removeItem(atPath: dest)
         do {
             try FileManager.default.moveItem(at: tmp, to: URL(fileURLWithPath: dest))
-            errorMessage = "Copia lista. Cierra Pulso del todo y vuelve a abrirla para restaurarla. Los datos por segundo que no estén en la copia se recuperan solos."
+            errorMessage = "Copia lista. Cierra Pulse del todo y vuelve a abrirla para restaurarla. Los datos por segundo que no estén en la copia se recuperan solos."
             return true
         } catch {
             errorMessage = "No se pudo preparar la restauración: \(error)"

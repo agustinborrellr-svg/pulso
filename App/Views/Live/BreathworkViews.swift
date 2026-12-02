@@ -32,7 +32,7 @@ struct BreathworkInfo {
                 icon: "gauge.with.dots.needle.67percent", color: ActBreath.color(kind),
                 about: "Series de respiraciones rápidas y profundas, una retención con los pulmones vacíos y una inspiración final que aguantas arriba. Activa tu sistema nervioso simpático: sube el pulso, libera adrenalina y te deja despierto y con energía.",
                 benefitsTitle: "Beneficios de la hiperventilación cíclica",
-                benefits: "Una dosis corta y controlada de estrés entrena tu tolerancia a otras formas de estrés (hormesis). Va bien antes de entrenar, de estudiar o cuando te falta energía. Pulso cronometra cada retención y te enseña cómo baja tu pulso mientras aguantas.",
+                benefits: "Una dosis corta y controlada de estrés entrena tu tolerancia a otras formas de estrés (hormesis). Va bien antes de entrenar, de estudiar o cuando te falta energía. Pulse cronometra cada retención y te enseña cómo baja tu pulso mientras aguantas.",
                 prep: "Siéntate o recuéstate por si te mareas.",
                 disclaimer: "No lo hagas en el agua ni conduciendo. Evítalo si estás embarazada, tienes la tensión alta, te recuperas de una operación o tienes antecedentes de problemas graves como insuficiencia cardíaca, epilepsia o ictus.")
         case .sigh:
@@ -42,7 +42,7 @@ struct BreathworkInfo {
                 icon: "wind", color: ActBreath.color(kind),
                 about: "Dos inspiraciones por la nariz, una larga y otra corta para llenar del todo, y una espiración lenta y larga por la boca. Vacía el aire viejo de los pulmones y frena el corazón en cada espiración.",
                 benefitsTitle: "Por qué funciona",
-                benefits: "En un estudio de Stanford (Balban y cols., Cell Reports Medicine 2023), 5 minutos al día de suspiro cíclico mejoraron el ánimo y bajaron la respiración en reposo más que la meditación. Pulso te enseña cuánto bajan tu pulso y tu estrés.",
+                benefits: "En un estudio de Stanford (Balban y cols., Cell Reports Medicine 2023), 5 minutos al día de suspiro cíclico mejoraron el ánimo y bajaron la respiración en reposo más que la meditación. Pulse te enseña cuánto bajan tu pulso y tu estrés.",
                 prep: calmPrep, disclaimer: calmDisclaimer)
         case .coherence:
             return BreathworkInfo(
@@ -51,7 +51,7 @@ struct BreathworkInfo {
                 icon: "waveform.path.ecg", color: ActBreath.color(kind),
                 about: "Respiras despacio a un ritmo fijo, unas 6 veces por minuto. A ese ritmo el pulso sube al inspirar y baja al espirar con la máxima amplitud (frecuencia de resonancia) y tu VFC se dispara.",
                 benefitsTitle: "Por qué funciona",
-                benefits: "La respiración a frecuencia de resonancia (Lehrer) se usa en biofeedback para la ansiedad, la tensión arterial y la recuperación. Pulso compara tu VFC y tu estrés antes y después.",
+                benefits: "La respiración a frecuencia de resonancia (Lehrer) se usa en biofeedback para la ansiedad, la tensión arterial y la recuperación. Pulse compara tu VFC y tu estrés antes y después.",
                 prep: calmPrep, disclaimer: calmDisclaimer)
         case .box:
             return BreathworkInfo(
@@ -60,7 +60,7 @@ struct BreathworkInfo {
                 icon: "square", color: ActBreath.color(kind),
                 about: "Cuatro tiempos iguales: inhalar, aguantar, exhalar y aguantar. Un ritmo lento y predecible que calma sin adormecer.",
                 benefitsTitle: "Cuándo usarla",
-                benefits: "Para mantener la calma bajo presión: un examen, una competición, hablar en público. Pulso mide cuánto baja tu estrés.",
+                benefits: "Para mantener la calma bajo presión: un examen, una competición, hablar en público. Pulse mide cuánto baja tu estrés.",
                 prep: calmPrep, disclaimer: calmDisclaimer)
         case .sleep:
             return BreathworkInfo(
@@ -837,7 +837,7 @@ struct BreathworkResultView: View {
             }
             Text(days >= Behaviors.minEach
                  ? "Ya tienes días suficientes con sesión: mira cuánto mueve tu recuperación al día siguiente."
-                 : "Con \(Behaviors.minEach) días con sesión y \(Behaviors.minEach) sin, Pulso te dice cuánto mueve tu recuperación.")
+                 : "Con \(Behaviors.minEach) días con sesión y \(Behaviors.minEach) sin, Pulse te dice cuánto mueve tu recuperación.")
                 .dsFont(15).foregroundStyle(DS.t2).fixedSize(horizontal: false, vertical: true)
             DSDivider()
             NavigationLink { BehaviorsView() } label: {

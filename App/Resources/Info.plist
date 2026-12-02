@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>es</string>
 	<key>CFBundleDisplayName</key>
-	<string>Pulso</string>
+	<string>Pulse</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -25,15 +25,15 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Pulso se conecta por Bluetooth a tu pulsera para descargar tus datos de frecuencia cardiaca, sueño y actividad.</string>
+	<string>Pulse se conecta por Bluetooth a tu pulsera para descargar tus datos de frecuencia cardiaca, sueño y actividad.</string>
 	<key>NSMotionUsageDescription</key>
-	<string>Pulso mira si estás quieto o caminando para no confundir un paseo con estrés antes de avisarte.</string>
+	<string>Pulse mira si estás quieto o caminando para no confundir un paseo con estrés antes de avisarte.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Pulso lee los entrenos de otras apps (Garmin, Strava, Nike…) y los ECG del Apple Watch para sumarlos a tu historial.</string>
+	<string>Pulse lee los entrenos de otras apps (Garmin, Strava, Nike…) y los ECG del Apple Watch para sumarlos a tu historial.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>Pulso guarda en Salud tu frecuencia cardiaca, VFC, respiración, SpO₂, fases de sueño y entrenos medidos por tu pulsera.</string>
+	<string>Pulse guarda en Salud tu frecuencia cardiaca, VFC, respiración, SpO₂, fases de sueño y entrenos medidos por tu pulsera.</string>
 	<key>NSAlarmKitUsageDescription</key>
-	<string>Pulso usa una alarma del iPhone como respaldo por si la vibración de la pulsera no te despierta.</string>
+	<string>Pulse usa una alarma del iPhone como respaldo por si la vibración de la pulsera no te despierta.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>CFBundleURLTypes</key>
