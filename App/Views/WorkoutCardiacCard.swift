@@ -1,7 +1,7 @@
 import SwiftUI
 import Charts
-import PulsoStore
-import PulsoIntelligence
+import PulseStore
+import PulseIntelligence
 
 /// Per-workout cardiac analysis (1 Hz data): heart-rate recovery, drift, reserve and the nights it cost.
 struct WorkoutCardiacCard: View {

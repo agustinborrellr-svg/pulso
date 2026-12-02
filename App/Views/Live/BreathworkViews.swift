@@ -1,9 +1,9 @@
 import SwiftUI
 import UIKit
 import Charts
-import PulsoStore
-import PulsoAnalytics
-import PulsoIntelligence
+import PulseStore
+import PulseAnalytics
+import PulseIntelligence
 
 // MARK: - What each session is
 

@@ -168,5 +168,5 @@ private struct SensorPod: View {
         StrapIllustration(showSensors: true)
     }
     .frame(height: 260)
-    .background(PulsoBackground())
+    .background(PulseBackground())
 }

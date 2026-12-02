@@ -1,7 +1,7 @@
 import SwiftUI
 import Charts
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 /// Análisis (studio D-salud 02 / 12 / 13 / 24): DS nav bar «‹ Salud · Análisis» and the segmented
 /// «Inteligencia · Tendencias». `initialMode` 1 = Inteligencia, 0 = Tendencias.

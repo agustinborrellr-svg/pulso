@@ -1,5 +1,5 @@
 import Foundation
-import PulsoStore
+import PulseStore
 
 extension AppModel {
     /// Logs the moment, keeps the strap connected for tonight's alarm and syncs now so the morning

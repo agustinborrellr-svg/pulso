@@ -1,6 +1,6 @@
 import Foundation
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 /// One heart-rate reading of the live stream (unix seconds).
 struct HRSample: Equatable {

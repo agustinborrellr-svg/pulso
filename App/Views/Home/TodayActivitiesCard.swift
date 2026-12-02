@@ -1,7 +1,7 @@
 import SwiftUI
-import PulsoStore
-import PulsoAnalytics
-import PulsoIntegrations
+import PulseStore
+import PulseAnalytics
+import PulseIntegrations
 
 /// One thing you did in the day: the night, a nap or daytime sleep, or any activity (a run, the gym, intimacy…).
 struct DayActivity: Identifiable {

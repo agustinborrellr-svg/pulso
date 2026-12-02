@@ -1,6 +1,6 @@
 import SwiftUI
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 /// 14 Actividades del día: totals (asleep, activities, active time, strain) and Hoy's activities card in full.
 struct HoyActividadesDiaView: View {

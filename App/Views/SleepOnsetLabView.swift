@@ -1,5 +1,5 @@
 import SwiftUI
-import PulsoAnalytics
+import PulseAnalytics
 
 /// Laboratorio → Dormirse (prueba en silencio): the running trial, a test nap, and each trial's live onset against
 /// the downloaded one.
@@ -71,8 +71,8 @@ struct SleepOnsetLabView: View {
             }
             .listRowBackground(Theme.card)
         }
-        .pulsoList()
-        .pulsoTitle("Dormirse (prueba)")
+        .pulseList()
+        .pulseTitle("Dormirse (prueba)")
         .onAppear(perform: refresh)
         .onChange(of: model.lastSync) { _, _ in refresh() }
         .onChange(of: model.onsetTrial == nil) { _, _ in refresh() }

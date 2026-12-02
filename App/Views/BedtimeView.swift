@@ -1,7 +1,7 @@
 import SwiftUI
-import PulsoStore
-import PulsoAnalytics
-import PulsoFeatures
+import PulseStore
+import PulseAnalytics
+import PulseFeatures
 
 /// «Me voy a dormir» (studio B-sueno 13): what you can sleep if you fall asleep now against what you need, the
 /// night as a ruler, tomorrow's alarm, a quick journal, a minute of breathing and a calm send-off.

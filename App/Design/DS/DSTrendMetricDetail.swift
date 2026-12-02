@@ -1,5 +1,5 @@
 import SwiftUI
-import PulsoStore
+import PulseStore
 
 /// A metric detail built from real daily data (`TrendMetric.value` over `model.days`) with the DS template: the
 /// selected day's value, «tu normal» = mean ± 1 SD of the 30 days before, yesterday, your limits, 7 d / 30 d / 6 m

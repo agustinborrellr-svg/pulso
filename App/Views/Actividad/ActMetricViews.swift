@@ -1,7 +1,7 @@
 import SwiftUI
 import Charts
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 // Metric details of Actividad (studio C 51–54): pasos and calorías on the shared template, zonas and carga with their
 // own hero and chart. Only real data; parts without data are left out.

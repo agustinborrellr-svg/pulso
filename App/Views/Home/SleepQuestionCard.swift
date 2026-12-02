@@ -1,6 +1,6 @@
 import SwiftUI
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 /// "¿Te acabas de echar una siesta?" with one button per answer (studio B-sueno 10).
 struct SleepQuestionCard: View {

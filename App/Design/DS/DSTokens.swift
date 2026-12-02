@@ -1,6 +1,6 @@
 import SwiftUI
 import UIKit
-import PulsoStore
+import PulseStore
 
 /// Pulso design system (DS): the FINAL graphite palette, approved for the whole app (studio `FINAL/tokens.py`, dark
 /// theme). `Hoy` and `HoyLevel` are the names Hoy was built with; they stay as aliases. Old screens still use `Theme`,

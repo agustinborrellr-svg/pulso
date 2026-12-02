@@ -2,10 +2,10 @@ import Foundation
 #if canImport(ActivityKit)
 import ActivityKit
 #endif
-import PulsoStore
-import PulsoAnalytics
-import PulsoFeatures
-import PulsoIntegrations
+import PulseStore
+import PulseAnalytics
+import PulseFeatures
+import PulseIntegrations
 
 extension AppModel {
     // MARK: - Double tap

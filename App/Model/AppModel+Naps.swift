@@ -1,6 +1,6 @@
 import Foundation
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 /// "¿Te acabas de echar una siesta o era tu sueño?": daytime sleeps waiting for an answer.
 extension AppModel {

@@ -1,6 +1,6 @@
 import SwiftUI
 import UniformTypeIdentifiers
-import PulsoAnalytics
+import PulseAnalytics
 
 /// Importar historial (studio E-tu 12–13): the CSV export of another app (never named in the UI): add any of its CSV files (all optional, several at once), see what
 /// each one is, then import.

@@ -1,6 +1,6 @@
 import SwiftUI
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 /// 03 / 04 Monitor de salud: your pulse now, last night's five vitals as segments (out of range: amber with the value and
 /// one line saying why) and one row per vital with its range, a small bar and the value; stress, the health report.

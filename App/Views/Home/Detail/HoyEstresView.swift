@@ -1,7 +1,7 @@
 import SwiftUI
 import Charts
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 /// 10 Estrés: the latest reading on the 0–3 scale, the day's mean and peak, the curve of the day with sleep and
 /// workouts shaded, time per level against a usual day, where the high stress came from, the week and guided breathing.

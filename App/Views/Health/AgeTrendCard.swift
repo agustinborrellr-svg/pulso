@@ -1,7 +1,7 @@
 import SwiftUI
 import Charts
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 /// Edad Pulso week by week for the last six months, against your calendar age.
 struct AgeTrendCard: View {

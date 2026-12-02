@@ -1,7 +1,7 @@
 import SwiftUI
 import Charts
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 // MARK: - Hero: live heart rate like a bedside monitor
 

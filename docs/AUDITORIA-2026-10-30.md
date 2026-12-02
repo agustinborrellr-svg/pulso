@@ -19,7 +19,7 @@ dato presentado como real sin serlo, **[INERTE]** control que no hace nada, **[R
 Qué da la pulsera: FC por segundo, hasta 4 R-R por segundo, gravedad x/y/z + aceleración dinámica (no
 acelerómetro bruto), contador de pasos acumulado, clase de actividad, estado de sueño propio, temperatura
 cutánea, batería. Todo lo demás (VFC, respiración, fases, recuperación, esfuerzo, estrés, calorías,
-VO₂máx) lo calcula Pulso.
+VO₂máx) lo calcula Pulse.
 
 ## 2. Día fisiológico, sueño y siestas
 
@@ -38,12 +38,12 @@ VO₂máx) lo calcula Pulso.
 - **Pasos**: contador acumulado u16, se pierden pasos en huecos o reinicios (saltos ≥512 descartados); ventana despertar→ahora, no día natural. la diferencia con WHOOP es compatible con esto, sin demostrar.
 - **FC máxima**: ancla = máximo de 180 días sin filtro de valores atípicos; un minuto espurio rebaja esfuerzo/zonas e infla VO₂máx 6 meses.
 - **VO₂máx** [FICTICIO]: Uth con FC de sueño (más baja que la FC en reposo despierto) → sale alto; en el panel aparece sin «estimado».
-- **Edad Pulso** más joven que la de WHOOP: los dos pesos mayores (VO₂máx 1,5 y FCR 0,9) usan valores halagadores; hoy parcial cuenta como día completo; días importados sin zonas cuentan como cero.
+- **The Pulse** más joven que la de WHOOP: los dos pesos mayores (VO₂máx 1,5 y FCR 0,9) usan valores halagadores; hoy parcial cuenta como día completo; días importados sin zonas cuentan como cero.
 
 ## 4. Análisis
 
-- **Coste cardíaco 2/5**: sólo cuenta días con pulso por minuto de Pulso; los ~140 días importados de WHOOP no lo traen. El «2» son dos días medidos por Pulso. No es un error de conteo; el texto engaña.
-- **21 noches** (coste de despertar, sensibilidad horaria): exige despertares, que el CSV de WHOOP no trae → sólo cuentan noches de Pulso. «Falta: 21 noches» muestra el requisito total, no lo que falta.
+- **Coste cardíaco 2/5**: sólo cuenta días con pulso por minuto de Pulse; los ~140 días importados de WHOOP no lo traen. El «2» son dos días medidos por Pulse. No es un error de conteo; el texto engaña.
+- **21 noches** (coste de despertar, sensibilidad horaria): exige despertares, que el CSV de WHOOP no trae → sólo cuentan noches de Pulse. «Falta: 21 noches» muestra el requisito total, no lo que falta.
 - **Hábitos** («Desayuno −19»): decenas de pruebas al 90 % sin corrección (≈1 de cada 10 «claros» es azar); se colorea aunque el intervalo cruce 0; no muestra n.
 - **Coherencia 64/100**: percentil de lo raro que es la noche frente a las 28 anteriores; «alta» sólo significa ≥28 noches. «Anoche» puede ser otra noche sin avisar.
 - **Explorador**: «día siguiente» por posición en la lista (empareja días no consecutivos si hay huecos); el emparejamiento por defecto usa la noche equivocada.
@@ -51,7 +51,7 @@ VO₂máx) lo calcula Pulso.
 
 ## 5. Herramientas, ECG e interfaz
 
-- [INERTE] Ortostático, Recuperación FC, FC máx, Escanear, Empezar entreno: deshabilitados salvo estado `.ready`; la 5.0 suele rechazar el emparejamiento pero manda pulso estándar → se ve el pulso y los botones no hacen nada; el estilo del botón no muestra el estado deshabilitado (`PulsoUI.swift:269`).
+- [INERTE] Ortostático, Recuperación FC, FC máx, Escanear, Empezar entreno: deshabilitados salvo estado `.ready`; la 5.0 suele rechazar el emparejamiento pero manda pulso estándar → se ve el pulso y los botones no hacen nada; el estilo del botón no muestra el estado deshabilitado (`PulseUI.swift:269`).
 - [ERROR] Poincaré sólo se recalcula al cambiar el pulso y nunca explica que faltan R-R.
 - [FICTICIO] ECG simulado: titular «Ritmo sinusal», usa tu pulso real, el PDF «para el médico» no dice SIMULADO en el título ni en el nombre del archivo. La pantalla gris/bloqueada = resultado sin scroll que se recorta.
 - [FICTICIO] Widgets sin App Group muestran siempre 72 / 9,8 / 68.
@@ -68,7 +68,7 @@ VO₂máx) lo calcula Pulso.
 5. ECG simulado marcado en pantalla, historial y PDF; corazón parado sin dato fresco.
 6. Análisis: textos «Faltan N», sensibilidad horaria con historial importado, coste cardíaco explicado.
 
-**Fase 2 — algoritmos**: estrés (referencia mediana por hora, excluir post-entreno), ancla de FC máx robusta, VO₂máx/Edad Pulso con FCR despierto y «estimado», SpO₂ como experimental, hábitos con n y corrección múltiple, explorador por fecha, deuda única.
+**Fase 2 — algoritmos**: estrés (referencia mediana por hora, excluir post-entreno), ancla de FC máx robusta, VO₂máx/The Pulse con FCR despierto y «estimado», SpO₂ como experimental, hábitos con n y corrección múltiple, explorador por fecha, deuda única.
 
 **Fase 3 — producto y diseño**: sistema de diseño único, Dynamic Type y accesibilidad, monitor fisiológico, tendencias con selector, calendario, laboratorio explicado, animación de conexión, imagen del dispositivo.
 
@@ -81,14 +81,14 @@ VO₂máx) lo calcula Pulso.
 | Registros del historial sin decodificar se guardan (tabla `undecoded_records`, migración 2) **antes** del ACK; `lastSync` sólo si la descarga termina bien | `Offload.swift`, `Database.swift`, `StrapManager.swift`, `AppModel.swift` | `testUndecodedHistoryRecordsTravelWithTheirChunk` |
 | Tarjeta «Tu noche aún no está descargada / No encuentro tu noche» en Inicio, con sincronizar o añadir sueño, en vez de mostrar el día anterior como hoy | `NightStatus.swift`, `HomeView`, `SleepQuestionCard.swift` | `NightStatusTests` (5) |
 | Siestas: detección diurna más estricta (flag de sueño de la pulsera, o ≥30 min con FC cerca del suelo nocturno); «No dormí» persistente; borrar una automática no vuelve; editar no duplica; siestas manuales analizadas (antes contaban 0 min); añadir/ajustar/descartar desde Sueño | `SleepDetector`, `DayEngine`, `Models`, `AppModel(+Naps)`, `SleepDetailView`, `SleepView` | 4 tests nuevos en `SleepConfidenceNapTests` |
-| Botones de pruebas en vivo: se activan con pulso en vivo real (aunque la pulsera rechace el emparejamiento), muestran el motivo si no, y el estilo enseña el estado deshabilitado. Ortostático dice cuántos latidos faltaron | `PulsoUI.swift`, `LiveToolsViews.swift`, `AppModel.swift` | compila; pendiente en pulsera |
+| Botones de pruebas en vivo: se activan con pulso en vivo real (aunque la pulsera rechace el emparejamiento), muestran el motivo si no, y el estilo enseña el estado deshabilitado. Ortostático dice cuántos latidos faltaron | `PulseUI.swift`, `LiveToolsViews.swift`, `AppModel.swift` | compila; pendiente en pulsera |
 | Corazón en vivo: se para y avisa «sin señal: hace X s»; el pulso se borra al desconectar | `LiveView.swift`, `AppModel.swift` | pendiente en pulsera |
 | ECG simulado → «Demostración», aparte, sin tu pulso, banner amarillo, sin PDF; el PDF de una simulación titula «SIMULACIÓN - NO ES UN ECG REAL»; el resultado hace scroll | `ECGView`, `AppModel+ECG`, `ECGReport` | test de PDF actualizado |
-| Análisis: «Faltan N · necesita…»; sensibilidad al horario usa también las noches importadas (con término por fuente); coste de despertar y coste cardíaco dicen que necesitan noches/días medidos por Pulso | `Rhythms.swift`, `AnalysisExtras.swift` | `testImportedNightsCountForTimingButNotForAwakenings` |
+| Análisis: «Faltan N · necesita…»; sensibilidad al horario usa también las noches importadas (con término por fuente); coste de despertar y coste cardíaco dicen que necesitan noches/días medidos por Pulse | `Rhythms.swift`, `AnalysisExtras.swift` | `testImportedNightsCountForTimingButNotForAwakenings` |
 | Estrés: referencia = mediana de tus momentos quietos (no el cuartil más tranquilo), excluye 90 min tras entrenar; gráfica desde la hora de despertar, sin unir huecos, color según el nivel real | `Recovery.swift`, `DayEngine`, `HomeView`, `StrainDetailView`, `HealthView` | `StressTests` |
 | FC máx: ancla = segundo pico diario más alto (un minuto espurio ya no fija zonas/esfuerzo/VO₂ 6 meses) | `Activity.swift`, `DayEngine`, `HistoryMerge`, `AppModel` | `MaxHRAnchorTests` |
-| SpO₂ fuera de la recuperación y marcado «experimental»; VO₂ máx «estimado» | `DayEngine`, `TrendMetric`, `PulsoAge` | — |
-| Edad Pulso: sin el día en curso; días importados sin zonas no cuentan como cero | `PulsoAge.swift` | suite existente |
+| SpO₂ fuera de la recuperación y marcado «experimental»; VO₂ máx «estimado» | `DayEngine`, `TrendMetric`, `PulseAge` | — |
+| The Pulse: sin el día en curso; días importados sin zonas no cuentan como cero | `PulseAge.swift` | suite existente |
 | Hábitos: n por hábito, los no claros en gris y «no claro», aviso de comparaciones múltiples | `AnalysisExtras.swift` | — |
 | Explorador: «día siguiente» por fecha (no por posición); por defecto mismo día; frase de asociación | `AnalysisTools.swift`, `AnalysisExtras.swift` | `RelationByDateTests` |
 | Laboratorio explicado; repeticiones 1–8 y efectos ≤251 (límites reales); contador de registros sin decodificar | `LabView.swift` | — |

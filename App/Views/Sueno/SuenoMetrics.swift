@@ -1,7 +1,7 @@
 import SwiftUI
 import Charts
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 // The sleep metric screens (studio B-sueno 03–09), all with the B template: hero, own card(s), chart, «Qué es».
 // «Qué lo mueve» is left out: the app doesn't compute what moves these metrics (only for recovery).

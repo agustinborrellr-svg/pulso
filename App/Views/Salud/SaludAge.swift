@@ -1,14 +1,14 @@
 import SwiftUI
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 // Studio D-salud 22 (ritmo de envejecimiento) and 23 (each habit of Edad Pulso), on the DS metric template. The weekly
-// history is Edad Pulso recomputed as of each of the last 26 Mondays (as `AppModel.refreshPulsoAge` does for the trend).
+// history is Edad Pulso recomputed as of each of the last 26 Mondays (as `AppModel.refreshPulseAge` does for the trend).
 
 /// Edad Pulso as of each of the last 26 Mondays (oldest first).
 @MainActor
 final class SaludAgeHistory: ObservableObject {
-    @Published var weeks: [(day: String, result: PulsoAge.Result)] = []
+    @Published var weeks: [(day: String, result: PulseAge.Result)] = []
 
     func load(_ model: AppModel) async {
         guard weeks.isEmpty else { return }
@@ -16,16 +16,16 @@ final class SaludAgeHistory: ObservableObject {
         let monday = AppModel.weekStart(model.currentDayKey)
         let now = Int(Date().timeIntervalSince1970)
         let workouts = (try? model.db.workouts(from: now - 400 * 86400, to: now + 86400)) ?? []
-        let out = await Task.detached(priority: .userInitiated) { () -> [(day: String, result: PulsoAge.Result)] in
+        let out = await Task.detached(priority: .userInitiated) { () -> [(day: String, result: PulseAge.Result)] in
             (0..<26).reversed().map { w in
                 let end = DayKey.shift(monday, days: -7 * w)
-                return (end, PulsoAge.compute(days: days.filter { $0.day <= end }, profile: profile, today: end, workouts: workouts))
+                return (end, PulseAge.compute(days: days.filter { $0.day <= end }, profile: profile, today: end, workouts: workouts))
             }
         }.value
         weeks = out
     }
 
-    func series(_ value: (PulsoAge.Result) -> Double?) -> [DSPeriod: [DSPoint]] {
+    func series(_ value: (PulseAge.Result) -> Double?) -> [DSPeriod: [DSPoint]] {
         let pts = weeks.compactMap { w in value(w.result).flatMap { v in DayKey.date(w.day).map { DSPoint(date: $0, value: v) } } }
         let cut = Date().addingTimeInterval(-31 * 86400)
         return [.halfYear: pts, .month: pts.filter { $0.date >= cut }]
@@ -43,7 +43,7 @@ struct SaludPaceView: View {
     }
 
     private var spec: DSMetricSpec {
-        let r = model.pulsoAge ?? PulsoAge.compute(days: [], profile: model.profile, today: AppModel.weekStart(model.currentDayKey))
+        let r = model.pulseAge ?? PulseAge.compute(days: [], profile: model.profile, today: AppModel.weekStart(model.currentDayKey))
         var s = DSMetricSpec(title: "Ritmo de envejecimiento", value: r.pace.map { ($0 < 0 ? "−" : "") + Fmt.dec(abs($0)) } ?? "–",
                              unit: r.pace == nil ? "" : "x")
         s.subtitle = "The Pulse · cada lunes"
@@ -83,14 +83,14 @@ struct SaludPaceView: View {
     }
 }
 
-/// 23: one habit of Edad Pulso (`PulsoAge.Item.key`).
+/// 23: one habit of Edad Pulso (`PulseAge.Item.key`).
 struct SaludHabitView: View {
     @EnvironmentObject var model: AppModel
     let key: String
     @StateObject private var history = SaludAgeHistory()
 
     var body: some View {
-        let r = model.pulsoAge ?? PulsoAge.compute(days: [], profile: model.profile, today: AppModel.weekStart(model.currentDayKey))
+        let r = model.pulseAge ?? PulseAge.compute(days: [], profile: model.profile, today: AppModel.weekStart(model.currentDayKey))
         if let item = r.items.first(where: { $0.key == key }) {
             DSMetricDetail(spec: spec(item, items: r.items)) {
                 if let m = SaludHabits.trend(key) {
@@ -110,7 +110,7 @@ struct SaludHabitView: View {
         }
     }
 
-    private func spec(_ item: PulsoAge.Item, items: [PulsoAge.Item]) -> DSMetricSpec {
+    private func spec(_ item: PulseAge.Item, items: [PulseAge.Item]) -> DSMetricSpec {
         let y = item.counted ? item.years : nil
         var s = DSMetricSpec(title: SaludHabits.name(key), value: y.map { SaludFmt.years($0) } ?? "–", unit: y == nil ? "" : "años")
         s.subtitle = "The Pulse · \(item.group == "Fitness" ? "Forma física" : item.group)"
@@ -145,7 +145,7 @@ struct SaludHabitView: View {
 }
 
 extension SaludHabits {
-    static func recentText(_ item: PulsoAge.Item) -> String {
+    static func recentText(_ item: PulseAge.Item) -> String {
         let v = value(item, item.recent)
         switch item.key {
         case "sleepHours", "regularity", "rhr": return v + " de media"
@@ -156,7 +156,7 @@ extension SaludHabits {
     }
 
     /// Short label for a point of the scale ("5 h", "40 %", "7 000").
-    static func scale(_ item: PulsoAge.Item, _ v: Double) -> String {
+    static func scale(_ item: PulseAge.Item, _ v: Double) -> String {
         switch item.unit {
         case "h": return DSFmt.duration(v)
         case "%": return "\(Int(v.rounded())) %"

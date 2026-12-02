@@ -1,10 +1,10 @@
 import SwiftUI
-import PulsoStore
-import PulsoAnalytics
-import PulsoFeatures
-import PulsoIntelligence
+import PulseStore
+import PulseAnalytics
+import PulseFeatures
+import PulseIntelligence
 
-/// Older screens the CI screenshot run can open with `-PulsoScreen <name>`. New screens don't go here: add a case to
+/// Older screens the CI screenshot run can open with `-PulseScreen <name>`. New screens don't go here: add a case to
 /// the area's route enum (`App/Navigation/Routes+….swift`) and list it in its `shots`; it is then captured as
 /// `r.<area>.<name>` (see `Route.named`). Tab roots: `tab.hoy`, `tab.sueno`, `tab.actividad`, `tab.salud`, `tab.tu`.
 enum ShotScreen: String, Identifiable {
@@ -278,7 +278,7 @@ struct ShotAgeBars: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
-        let result = model.pulsoAge ?? PulsoAge.compute(days: [], profile: model.profile, today: AppModel.weekStart(model.currentDayKey))
+        let result = model.pulseAge ?? PulseAge.compute(days: [], profile: model.profile, today: AppModel.weekStart(model.currentDayKey))
         ScrollView {
             PCard(padding: 0, spacing: 0) {
                 ForEach(result.items) { item in
@@ -292,6 +292,6 @@ struct ShotAgeBars: View {
             }
             .padding(16)
         }
-        .background(PulsoBackground())
+        .background(PulseBackground())
     }
 }

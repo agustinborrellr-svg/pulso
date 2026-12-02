@@ -1,5 +1,5 @@
 import SwiftUI
-import PulsoFeatures
+import PulseFeatures
 
 /// Avisos (studio E-tu 10): which alerts to receive, which also vibrate the strap, their thresholds and quiet hours.
 struct NotificationsView: View {

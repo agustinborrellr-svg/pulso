@@ -70,7 +70,7 @@ final class AlarmBackup {
 
 #if canImport(AlarmKit)
 @available(iOS 26.0, *)
-struct PulsoAlarmMetadata: AlarmMetadata {}
+struct PulseAlarmMetadata: AlarmMetadata {}
 
 @available(iOS 26.0, *)
 enum SystemAlarm {
@@ -90,8 +90,8 @@ enum SystemAlarm {
     static func schedule(id: UUID, at date: Date, title: String) async throws {
         let stop = AlarmButton(text: "Apagar", textColor: .white, systemImageName: "stop.circle")
         let alert = AlarmPresentation.Alert(title: LocalizedStringResource(stringLiteral: title), stopButton: stop)
-        let attributes = AlarmAttributes<PulsoAlarmMetadata>(presentation: AlarmPresentation(alert: alert), tintColor: .green)
-        let configuration = AlarmManager.AlarmConfiguration<PulsoAlarmMetadata>(schedule: .fixed(date), attributes: attributes)
+        let attributes = AlarmAttributes<PulseAlarmMetadata>(presentation: AlarmPresentation(alert: alert), tintColor: .green)
+        let configuration = AlarmManager.AlarmConfiguration<PulseAlarmMetadata>(schedule: .fixed(date), attributes: attributes)
         _ = try await AlarmManager.shared.schedule(id: id, configuration: configuration)
     }
 

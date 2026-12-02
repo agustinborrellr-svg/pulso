@@ -1,7 +1,7 @@
 import SwiftUI
-import PulsoStore
-import PulsoFeatures
-import PulsoAnalytics
+import PulseStore
+import PulseFeatures
+import PulseAnalytics
 
 // Navigation registry of the redesign.
 //
@@ -14,7 +14,7 @@ import PulsoAnalytics
 //   RouteLink(.sueno(.alarmas)) { … }                     // push, sheet or cover, as the route says
 //   router.open(.hoy(.anadirActividad))                   // in code (`@EnvironmentObject var router: Router`)
 //
-// Screenshots: `-PulsoScreen r.<area>.<name>` (e.g. `r.hoy.monitor`, `r.metric.hrv`) opens the route in its tab;
+// Screenshots: `-PulseScreen r.<area>.<name>` (e.g. `r.hoy.monitor`, `r.metric.hrv`) opens the route in its tab;
 // the names are the `shots` lists of each area (and `MetricKind.shots`). `tab.<hoy|sueno|actividad|salud|tu>` opens a
 // tab root.
 
@@ -97,14 +97,14 @@ protocol AreaRoute: Hashable {
 /// `…MetricDestination`.
 enum MetricKind: Hashable {
     // A · Hoy
-    case recarga, esfuerzo, hrv, rhr, resp, spo2, temp, estres, edadPulso
+    case recarga, esfuerzo, hrv, rhr, resp, spo2, temp, estres, pulseAge
     // B · Sueño
     case calificacion, necesidadSueno, regularidad, eficiencia, reparador, latencia, fase(SleepStage)
     // C · Actividad
     case pasos, calorias, carga, vo2max, zonas
     // D · Salud
     case ritmoEnvejecimiento
-    /// One of the 8 habits of Edad Pulso (`PulsoAge.Item.key`: sleepHours, regularity, zonesLight, zonesHard, strength,
+    /// One of the 8 habits of Edad Pulso (`PulseAge.Item.key`: sleepHours, regularity, zonesLight, zonesHard, strength,
     /// steps, vo2max, rhr).
     case habito(String)
     /// One of the Análisis metrics (`MetricResult.id`: coherence, physDebt…).
@@ -114,7 +114,7 @@ enum MetricKind: Hashable {
 
     var area: AppTab {
         switch self {
-        case .recarga, .esfuerzo, .hrv, .rhr, .resp, .spo2, .temp, .estres, .edadPulso: return .hoy
+        case .recarga, .esfuerzo, .hrv, .rhr, .resp, .spo2, .temp, .estres, .pulseAge: return .hoy
         case .calificacion, .necesidadSueno, .regularidad, .eficiencia, .reparador, .latencia, .fase: return .sueno
         case .pasos, .calorias, .carga, .vo2max, .zonas: return .actividad
         case .ritmoEnvejecimiento, .habito, .intel: return .salud
@@ -126,7 +126,7 @@ enum MetricKind: Hashable {
 
     static let shots: [(String, MetricKind)] = [
         ("recarga", .recarga), ("esfuerzo", .esfuerzo), ("hrv", .hrv), ("rhr", .rhr), ("resp", .resp), ("spo2", .spo2),
-        ("temp", .temp), ("estres", .estres), ("edadPulso", .edadPulso),
+        ("temp", .temp), ("estres", .estres), ("pulseAge", .pulseAge),
         ("calificacion", .calificacion), ("necesidadSueno", .necesidadSueno), ("regularidad", .regularidad),
         ("eficiencia", .eficiencia), ("reparador", .reparador), ("latencia", .latencia),
         ("faseProfundo", .fase(.deep)), ("faseREM", .fase(.rem)), ("faseLigero", .fase(.light)), ("faseDespierto", .fase(.awake)),

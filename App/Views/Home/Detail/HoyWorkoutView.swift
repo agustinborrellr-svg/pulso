@@ -1,9 +1,9 @@
 import SwiftUI
 import Charts
-import PulsoStore
-import PulsoAnalytics
-import PulsoIntegrations
-import PulsoIntelligence
+import PulseStore
+import PulseAnalytics
+import PulseIntegrations
+import PulseIntelligence
 
 /// 13 Detalle de entreno: its strain, duration, calories, distance / pace when Apple Salud (or the app that recorded it)
 /// gave them, the pulse with the zone bands, zones, the heart-rate recovery, sharing and delete. No map: the band

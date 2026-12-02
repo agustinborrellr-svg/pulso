@@ -1,5 +1,5 @@
 import Foundation
-import PulsoStore
+import PulseStore
 
 /// Automatic copies so nothing is ever lost (see `BackupPolicy`): a light copy every day, an archive per closed
 /// month with its per-second data, a weekly copy with the current month, and a safety copy before anything that
@@ -31,7 +31,7 @@ extension AppModel {
             }
             guard (try? db.holdsData()) == true else { return }
             let calendar = db.archiveCalendar()
-            // Each copy is written aside, checked and only then named (see `PulsoDatabase.writeCopy`). Older
+            // Each copy is written aside, checked and only then named (see `PulseDatabase.writeCopy`). Older
             // copies of a kind are rotated out only once the new one of that kind exists.
             var rotate: Set<BackupPolicy.Kind> = [.safety]
             if !plan.makeDaily || (try? db.backupLight(to: dir.appendingPathComponent(BackupPolicy.fileName(.daily, at: now)).path)) != nil {
@@ -108,7 +108,7 @@ extension AppModel {
 
     /// Databases a restore set aside (`applyPendingRestore`), oldest first.
     static func setAsideDatabases() -> [String] {
-        guard let live = try? PulsoDatabase.defaultPath() else { return [] }
+        guard let live = try? PulseDatabase.defaultPath() else { return [] }
         let url = URL(fileURLWithPath: live)
         let dir = url.deletingLastPathComponent()
         let prefix = url.lastPathComponent + ".before-restore"
@@ -182,13 +182,13 @@ extension AppModel {
 
     /// Size of the database and of the automatic copies, for Más → Datos.
     var storageSummary: String {
-        let dbBytes = (try? PulsoDatabase.defaultPath()).map(PulsoDatabase.diskSize) ?? 0
+        let dbBytes = (try? PulseDatabase.defaultPath()).map(PulseDatabase.diskSize) ?? 0
         var copies = 0, months = 0
         var copiesBytes: Int64 = 0, monthsBytes: Int64 = 0
         if let dir = Self.backupsFolder, let names = try? FileManager.default.contentsOfDirectory(atPath: dir.path) {
             for name in names {
                 guard let copy = BackupPolicy.parse(name) else { continue }
-                let bytes = PulsoDatabase.diskSize(path: dir.appendingPathComponent(name).path)
+                let bytes = PulseDatabase.diskSize(path: dir.appendingPathComponent(name).path)
                 if copy.kind == .archive {
                     months += 1
                     monthsBytes += bytes

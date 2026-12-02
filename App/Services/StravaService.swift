@@ -1,5 +1,5 @@
 import Foundation
-import PulsoIntegrations
+import PulseIntegrations
 
 /// Strava connection: the user's own API app credentials and the OAuth tokens live in the Keychain.
 @MainActor

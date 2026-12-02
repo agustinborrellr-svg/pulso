@@ -1,6 +1,6 @@
 # Protocolo Bluetooth de la WHOOP 5.0 / MG (resumen técnico)
 
-Esta es la referencia que implementa `Packages/PulsoKit/Sources/WhoopProtocol`. Los tests usan
+Esta es la referencia que implementa `Packages/PulseKit/Sources/WhoopProtocol`. Los tests usan
 tramas reales capturadas de una WHOOP 5.0.
 
 ## Servicios GATT

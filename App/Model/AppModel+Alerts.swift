@@ -1,7 +1,7 @@
 import Foundation
-import PulsoStore
-import PulsoAnalytics
-import PulsoFeatures
+import PulseStore
+import PulseAnalytics
+import PulseFeatures
 
 extension AppModel {
     private var sentKey: String { "alerts.sent" }

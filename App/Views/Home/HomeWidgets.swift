@@ -1,7 +1,7 @@
 import SwiftUI
 import Charts
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 struct HomeWidgetView: View {
     @EnvironmentObject var model: AppModel
@@ -36,8 +36,8 @@ struct HomeWidgetView: View {
             HomeHealthMonitorTile()
         case .activity:
             NavigationLink { StrainDetailView() } label: { HomeActivityCard(day: day, widget: widget) }.buttonStyle(.plain)
-        case .pulsoAge:
-            NavigationLink { PulsoAgeDetailView() } label: { HomePulsoAgeCard(small: widget.size == .small) }.buttonStyle(.plain)
+        case .pulseAge:
+            NavigationLink { PulseAgeDetailView() } label: { HomePulseAgeCard(small: widget.size == .small) }.buttonStyle(.plain)
         case .journal:
             JournalCard(day: model.selectedDay)
         case .metric, .hrv, .respiration, .skinTemp, .spo2:
@@ -243,24 +243,24 @@ struct HomeActivityCard: View {
     }
 }
 
-struct HomePulsoAgeCard: View {
+struct HomePulseAgeCard: View {
     @EnvironmentObject var model: AppModel
     let small: Bool
 
     var body: some View {
-        let r = model.pulsoAge ?? PulsoAge.compute(days: [], profile: model.profile, today: AppModel.weekStart(model.currentDayKey))
+        let r = model.pulseAge ?? PulseAge.compute(days: [], profile: model.profile, today: AppModel.weekStart(model.currentDayKey))
         let diff = r.difference.map { abs($0) < 0.05 ? "Como tu edad real" : "\(Fmt.dec(abs($0))) años \($0 > 0 ? "mayor" : "menor")" }
         let color = r.difference.map { $0 > 0 ? Theme.worse : Theme.better } ?? Theme.secondary
         if small {
             HomeTileFrame(icon: "hourglass", title: "The Pulse") {
-                Text(r.pulsoAge.map { Fmt.dec($0) } ?? "–").scaledFont(24, weight: .bold, relativeTo: .title1).monospacedDigit().foregroundStyle(.white)
+                Text(r.pulseAge.map { Fmt.dec($0) } ?? "–").scaledFont(24, weight: .bold, relativeTo: .title1).monospacedDigit().foregroundStyle(.white)
                 Text(diff ?? "Faltan datos").scaledFont(11, weight: .medium, relativeTo: .caption1).foregroundStyle(color).lineLimit(1)
             }
         } else {
             PCard {
                 CardHeader(title: "The Pulse", subtitle: "Estimación · \(r.measured) de 7 hábitos medidos", chevron: true)
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    BigValue(value: r.pulsoAge.map { Fmt.dec($0) } ?? "–", unit: "años", size: 32)
+                    BigValue(value: r.pulseAge.map { Fmt.dec($0) } ?? "–", unit: "años", size: 32)
                     Text(diff ?? "Faltan datos").font(.subheadline.weight(.semibold)).foregroundStyle(color)
                 }
             }
@@ -268,12 +268,12 @@ struct HomePulsoAgeCard: View {
     }
 }
 
-struct PulsoAgeDetailView: View {
+struct PulseAgeDetailView: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
         DetailScreen(title: "The Pulse") {
-            AgeOrbHero(result: model.pulsoAge ?? PulsoAge.compute(days: [], profile: model.profile, today: AppModel.weekStart(model.currentDayKey)))
+            AgeOrbHero(result: model.pulseAge ?? PulseAge.compute(days: [], profile: model.profile, today: AppModel.weekStart(model.currentDayKey)))
             AgeTrendCard()
             Text("Estimación orientativa calculada en tu iPhone, no una medida biológica. El detalle de cada hábito está en Salud.")
                 .font(.caption).foregroundStyle(Theme.secondary)

@@ -1,7 +1,7 @@
 import SwiftUI
 import Charts
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 /// Recovery of the selected day: the dial, every vital against your last 30 days, what moved it and the week.
 struct RecoveryDetailView: View {

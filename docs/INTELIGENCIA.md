@@ -1,12 +1,12 @@
-# Inteligencia de Pulso
+# Inteligencia de Pulse
 
 Métricas derivadas que no repiten las puntuaciones de WHOOP, sino que estudian **cómo responde tu
 cuerpo, cómo cambia esa respuesta y qué puede anticipar cambios**. Código en
-`Packages/PulsoKit/Sources/PulsoIntelligence`, tests en `Tests/PulsoIntelligenceTests`.
+`Packages/PulseKit/Sources/PulseIntelligence`, tests en `Tests/PulseIntelligenceTests`.
 
 Parte de la especificación «WHOOP Intelligence Layer» y la mejora en tres puntos:
 
-1. **Más resolución.** La especificación asume la API de WHOOP (resúmenes, FC por minuto). Pulso
+1. **Más resolución.** La especificación asume la API de WHOOP (resúmenes, FC por minuto). Pulse
    tiene datos por segundo: R-R, movimiento, temperatura. Por eso puede medir la recuperación de la
    FC a 60 y 120 s o la deriva cardíaca, que con la API no son fiables.
 2. **Menos métricas redundantes.** Las 25 se agrupan en 7 piezas que comparten cálculos (la misma
@@ -51,7 +51,7 @@ Parte de la especificación «WHOOP Intelligence Layer» y la mejora en tres pun
 ## Cambios del 30-oct-2026
 
 - **Hábitos**: «sin» = solo días en que se preguntó ese hábito; «claro» exige IC 90 % sin el 0 **y** sobrevivir a Benjamini–Hochberg (q < 0,10) entre todos los hábitos. Se muestran n y q.
-- **Sensibilidad al horario**: usa también noches importadas (con término por fuente). **Coste de cada despertar**: solo noches medidas por Pulso.
+- **Sensibilidad al horario**: usa también noches importadas (con término por fuente). **Coste de cada despertar**: solo noches medidas por Pulse.
 - **Coste cardíaco**: compara solo días completos; hoy se muestra «en lo que va de día» sin %.
 - **Explorador**: empareja por fecha; r con IC 90 % (Fisher z); «relación» solo si el IC excluye 0.
 - **Simulador**: hábitos con < 5 días «sí» quedan fuera del modelo.

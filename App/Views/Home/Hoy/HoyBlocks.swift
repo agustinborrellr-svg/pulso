@@ -1,11 +1,14 @@
 import SwiftUI
-import PulsoStore
-import PulsoAnalytics
-import PulsoFeatures
+import PulseStore
+import PulseAnalytics
+import PulseFeatures
 
 /// A block of the customisable part of Hoy. The top (scores, monitor, Ahora) is fixed and not listed here.
 enum HoyBlock: String, Codable, CaseIterable, Identifiable {
-    case actividades, anoche, estres, tendencias, edadPulso, estaNoche
+    case actividades, anoche, estres, tendencias
+    /// Raw value kept: it is what the saved layout of Hoy holds.
+    case pulseAge = "edadPulso"
+    case estaNoche
     case tuSemana, cargaSemana, pasos, racha, meVoyADormir, constantes
 
     var id: String { rawValue }
@@ -23,7 +26,7 @@ enum HoyBlock: String, Codable, CaseIterable, Identifiable {
         case .anoche: return "Anoche"
         case .estres: return "Estrés del día"
         case .tendencias: return "Tendencias de tu cuerpo"
-        case .edadPulso: return "The Pulse"
+        case .pulseAge: return "The Pulse"
         case .estaNoche: return "Esta noche"
         case .tuSemana: return "Tu semana"
         case .cargaSemana: return "Carga de la semana"
@@ -40,7 +43,7 @@ enum HoyBlock: String, Codable, CaseIterable, Identifiable {
         case .anoche: return "Fases, horario y regularidad"
         case .estres: return "Curva por zonas, hora a hora"
         case .tendencias: return "5 constantes · 30 días"
-        case .edadPulso: return "Edad fisiológica · 6 meses"
+        case .pulseAge: return "Edad fisiológica · 6 meses"
         case .estaNoche: return "Hora de acostarte y despertador"
         case .tuSemana: return "Recarga, Sueño y Esfuerzo · 7 días"
         case .cargaSemana: return "Carga de 7 días frente a tus 4 semanas"
@@ -56,11 +59,11 @@ enum HoyBlock: String, Codable, CaseIterable, Identifiable {
         case .tuSemana, .estres: return .recuperacion
         case .racha, .meVoyADormir, .anoche, .estaNoche: return .sueno
         case .cargaSemana, .pasos, .actividades: return .actividad
-        case .constantes, .tendencias, .edadPulso: return .cuerpo
+        case .constantes, .tendencias, .pulseAge: return .cuerpo
         }
     }
 
-    static let defaults: [HoyBlock] = [.actividades, .anoche, .estres, .tendencias, .edadPulso, .estaNoche]
+    static let defaults: [HoyBlock] = [.actividades, .anoche, .estres, .tendencias, .pulseAge, .estaNoche]
 }
 
 /// The user's blocks in order, saved as a JSON list of ids in `pulso.hoy.blocks`. Empty (never saved) = defaults;
@@ -89,7 +92,7 @@ extension AppModel {
         case .anoche: return day.flatMap { sleep(for: $0) }.map { !$0.stages.isEmpty } ?? false
         case .estres: return day.map { !hoyStressPoints(for: $0).isEmpty } ?? false
         case .tendencias, .constantes: return !vitalReadings().isEmpty
-        case .edadPulso: return pulsoAge?.pulsoAge != nil
+        case .pulseAge: return pulseAge?.pulseAge != nil
         case .estaNoche: return tonightPlan != nil || nextAlarm != nil
         case .tuSemana: return days.suffix(7).contains { $0.recovery != nil || $0.sleepPerformance != nil || $0.strain != nil }
         case .cargaSemana: return trainingLoad.last?.acwr != nil

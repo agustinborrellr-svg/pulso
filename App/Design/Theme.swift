@@ -1,10 +1,10 @@
 import SwiftUI
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 enum Theme {
     // Surfaces and text come from the design system (`DS`, graphite #111113) so every old screen takes the new look;
-    // the accent colours still live in `PulsoPalette` (shared with the widgets).
+    // the accent colours still live in `PulsePalette` (shared with the widgets).
     static let background = DS.bg
     static let backgroundTop = DS.bg
     static let card = DS.card
@@ -13,20 +13,20 @@ enum Theme {
     static let secondary = DS.t2
     static let tertiary = DS.t3
 
-    static let green = PulsoPalette.recoveryHigh
-    static let yellow = PulsoPalette.recoveryMid
-    static let red = PulsoPalette.recoveryLow
-    static let strain = PulsoPalette.strain
-    static let sleep = PulsoPalette.sleep
-    static let stress = PulsoPalette.stress
-    static let hrv = PulsoPalette.hrv
+    static let green = PulsePalette.recoveryHigh
+    static let yellow = PulsePalette.recoveryMid
+    static let red = PulsePalette.recoveryLow
+    static let strain = PulsePalette.strain
+    static let sleep = PulsePalette.sleep
+    static let stress = PulsePalette.stress
+    static let hrv = PulsePalette.hrv
     /// Better / worse than your usual (arrows next to each metric).
-    static let better = PulsoPalette.better
-    static let worse = PulsoPalette.worse
-    static let stressLow = PulsoPalette.stressLow
-    static let stressMid = PulsoPalette.stressMid
-    static let stressHigh = PulsoPalette.stressHigh
-    static let link = PulsoPalette.link
+    static let better = PulsePalette.better
+    static let worse = PulsePalette.worse
+    static let stressLow = PulsePalette.stressLow
+    static let stressMid = PulsePalette.stressMid
+    static let stressHigh = PulsePalette.stressHigh
+    static let link = PulsePalette.link
 
     static func recoveryColor(_ score: Double?) -> Color {
         guard let score else { return secondary }
@@ -37,14 +37,14 @@ enum Theme {
         }
     }
 
-    static func zoneColor(_ zone: Int) -> Color { PulsoPalette.zone(zone) }
+    static func zoneColor(_ zone: Int) -> Color { PulsePalette.zone(zone) }
 
     static func stageColor(_ s: SleepStage) -> Color {
         switch s {
-        case .awake: return PulsoPalette.stageAwake
-        case .light: return PulsoPalette.stageLight
-        case .deep: return PulsoPalette.stageDeep
-        case .rem: return PulsoPalette.stageREM
+        case .awake: return PulsePalette.stageAwake
+        case .light: return PulsePalette.stageLight
+        case .deep: return PulsePalette.stageDeep
+        case .rem: return PulsePalette.stageREM
         }
     }
 

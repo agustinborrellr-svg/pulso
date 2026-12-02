@@ -1,6 +1,6 @@
 import SwiftUI
-import PulsoStore
-import PulsoFeatures
+import PulseStore
+import PulseFeatures
 
 /// Pulsera (studio E-tu 03 Estado / 04 Avanzado): battery, connection, the strap's own data and its tools.
 /// Only the UI changed in the redesign: the actions call the same model methods as before.

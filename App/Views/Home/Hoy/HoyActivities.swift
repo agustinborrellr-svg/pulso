@@ -1,7 +1,7 @@
 import SwiftUI
-import PulsoStore
-import PulsoAnalytics
-import PulsoIntegrations
+import PulseStore
+import PulseAnalytics
+import PulseIntegrations
 
 /// «Actividades»: steps and calories in the header, a row per sleep, nap, workout or breathing session, the 24-hour
 /// strip and the two ways to add more.

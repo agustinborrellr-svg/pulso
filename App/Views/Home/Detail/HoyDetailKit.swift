@@ -1,6 +1,6 @@
 import SwiftUI
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 // Pieces shared by the Hoy drill-downs (studio A-hoy): hero card, heart-rate zones, bars by day, points list and the
 // grouped rows of the sheets. Everything draws only what it is given.

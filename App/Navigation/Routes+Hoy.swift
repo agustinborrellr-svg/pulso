@@ -1,10 +1,10 @@
 import SwiftUI
-import PulsoStore
-import PulsoFeatures
-import PulsoAnalytics
+import PulseStore
+import PulseFeatures
+import PulseAnalytics
 
 // A · Hoy drill-downs (studio APP/A-hoy, mapa.md). Owned by the Hoy area: add cases here, map them in
-// `HoyDestination`, list them in `shots` for the screenshot run (`-PulsoScreen r.hoy.<name>`).
+// `HoyDestination`, list them in `shots` for the screenshot run (`-PulseScreen r.hoy.<name>`).
 // Metric details of this area (`.metric(.recarga …)`) are drawn in `HoyMetricDestination`.
 
 enum HoyRoute: AreaRoute {
@@ -111,8 +111,8 @@ struct HoyMetricDestination: View {
             HoyVitalDetail(id: HoyVital.id(kind))
         case .estres:
             HoyEstresView()
-        case .edadPulso:
-            HoyEdadPulsoView()
+        case .pulseAge:
+            HoyPulseAgeView()
         default:
             EmptyView()
         }

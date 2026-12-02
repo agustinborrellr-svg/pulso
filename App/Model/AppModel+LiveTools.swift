@@ -1,6 +1,6 @@
 import Foundation
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 /// A saved 60-second scan, orthostatic test or heart-rate-recovery test.
 struct LiveTestRecord: Codable, Equatable, Identifiable {

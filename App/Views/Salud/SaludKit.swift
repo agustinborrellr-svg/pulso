@@ -1,7 +1,7 @@
 import SwiftUI
-import PulsoStore
-import PulsoAnalytics
-import PulsoIntelligence
+import PulseStore
+import PulseAnalytics
+import PulseIntelligence
 
 // Small building blocks shared by the Salud + Análisis screens (studio APP/D-salud). Generic DS pieces live in
 // `App/Design/DS`; these know about the Análisis types.

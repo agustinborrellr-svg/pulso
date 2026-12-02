@@ -1,7 +1,7 @@
 import Foundation
 import UserNotifications
 import UIKit
-import PulsoFeatures
+import PulseFeatures
 
 /// Local notifications: delivers / schedules the alert engine's output, the alarm categories with
 /// snooze / stop buttons, and the iPhone alarm backup when AlarmKit isn't available.

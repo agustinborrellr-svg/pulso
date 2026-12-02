@@ -1,5 +1,5 @@
 import Foundation
-import PulsoFeatures
+import PulseFeatures
 
 /// The strap's battery over time (kv `battery.log`), to show how long a charge lasts and what the live stream costs.
 extension AppModel {

@@ -1,4 +1,4 @@
-# Pulso
+# Pulse
 
 App de iPhone que se conecta **directamente** a una pulsera digital o smart band por Bluetooth,
 descarga sus datos y calcula todo en el propio iPhone. No usa la nube, mantienes tus datos, no
@@ -14,7 +14,7 @@ tiene cuentas ni servidores, y nunca envía nada fuera del teléfono.
 | **Hoy** | Anillos de Recuperación (0–100 %), Esfuerzo (0–21) y Sueño (%). **Plan del día**: esfuerzo objetivo, aviso de **posible enfermedad**, estado de la carga de entrenamiento y **a qué hora acostarte**. Desglose del **porqué** de la recuperación. VFC, FC en reposo, respiración, SpO₂, temperatura, calorías, pasos, VO₂máx y edad cardio. Zonas, entrenos, estrés por horas, marcas de doble toque y diario de hábitos. |
 | **Sueño** | Hipnograma (despierto / ligero / profundo / REM), duración frente a necesidad, rendimiento, eficiencia, consistencia, deuda de 7 días, latencia y despertares. FC y VFC a lo largo de la noche. Siestas. Puedes corregir las horas a mano y todo se recalcula. |
 | **Tendencias** | 7 / 30 / 90 / 365 días de recuperación, VFC, FC en reposo, esfuerzo, **carga aguda/crónica**, sueño, respiración, temperatura, estrés y VO₂máx. Resumen semanal, ciclo menstrual (opcional) y **qué te afecta**. |
-| **En vivo** | Pulso en tiempo real con zona y VFC, entrenos con esfuerzo y calorías al momento, **planes de intervalos** (4×4, 30/30, Tabata, pirámide, zona 2, tempo) con vibración y voz, vueltas, respiración guiada y Live Activity en la Dynamic Island. |
+| **En vivo** | Pulse en tiempo real con zona y VFC, entrenos con esfuerzo y calorías al momento, **planes de intervalos** (4×4, 30/30, Tabata, pirámide, zona 2, tempo) con vibración y voz, vueltas, respiración guiada y Live Activity en la Dynamic Island. |
 | **Más** | Pulsera, perfil, **despertador** (varias alarmas, inteligente, por objetivo de sueño, posponer con doble toque, respaldo con alarma del iPhone), **avisos**, **conexiones** (Apple Salud, Strava, pulsómetro para otras apps), **electrocardiograma**, doble toque configurable, copia de seguridad, exportación CSV, laboratorio y metodología. |
 
 Además:
@@ -23,10 +23,10 @@ Además:
 - **Avisos**: informe al despertar, hora de acostarse, última cafeína, posible enfermedad, tendencias de VFC/FC/deuda, batería baja, pulsera fuera de la muñeca, sin sincronizar, objetivo de esfuerzo, te estás pasando, mucho rato quieto, estrés alto y resumen semanal. Cada uno se activa por separado, puede vibrar la pulsera y respeta las horas de silencio.
 - **Apple Salud**: envía FC, FC en reposo, VFC, respiración, SpO₂, fases de sueño y **entrenos completos con su pulso**. Importa los entrenos de **otras apps** (Garmin, Strava, Nike, Peloton, gimnasio…) y los **ECG del Apple Watch**.
 - **Strava**: sube cada entreno como archivo FIT (pulso segundo a segundo, esfuerzo, calorías) e importa tus actividades, combinándolas con los datos de la pulsera sin duplicar.
-- **Pulsómetro para otras apps**: el iPhone emite tu pulso como un pulsómetro Bluetooth estándar («Pulso HR») para Zwift, Peloton, máquinas de gimnasio o ciclocomputadores.
+- **Pulsómetro para otras apps**: el iPhone emite tu pulso como un pulsómetro Bluetooth estándar («Pulse HR») para Zwift, Peloton, máquinas de gimnasio o ciclocomputadores.
 - **Archivos**: exporta cada entreno en FIT o TCX (Garmin Connect, TrainingPeaks, Intervals.icu…).
 - **Doble toque** en la pulsera: guardar una marca, empezar/terminar entreno, marcar vuelta o respiración guiada solo con vibraciones.
-- **Siri y Atajos**: «¿Cómo está mi recuperación en Pulso?», empezar/terminar entreno, respirar, sincronizar.
+- **Siri y Atajos**: «¿Cómo está mi recuperación en Pulse?», empezar/terminar entreno, respirar, sincronizar.
 - **Widgets** de pantalla de inicio y de bloqueo con recuperación, esfuerzo y sueño.
 - **ECG preparado para la WHOOP MG**: análisis del ritmo, trazado en papel milimetrado y PDF para el médico. Funciona ya con ECG del Apple Watch y con un simulador; para la MG falta su protocolo (ver [`docs/ECG.md`](docs/ECG.md)).
 - **Tus datos son tuyos**: exporta en CSV los días, los entrenos y los datos por segundo, o haz una **copia de seguridad** completa y restáurala.
@@ -34,17 +34,17 @@ Además:
 
 ## Instalación (PC con Windows + iPhone)
 
-La app la compila GitHub en sus Mac en la nube. Cada cambio en `main` genera `Pulso.ipa` en
+La app la compila GitHub en sus Mac en la nube. Cada cambio en `main` genera `Pulse.ipa` en
 *Releases → ultima*. Tú solo la instalas con **Sideloadly**.
 
 ### Una vez (unos 15 minutos)
 
 1. **En el iPhone**: *Ajustes → Privacidad y seguridad → Modo de desarrollador* → actívalo. El iPhone se reinicia; al volver confirma «Activar».
 2. **En el PC**: instala **iTunes** e **iCloud** descargados de la web de Apple, no los de Microsoft Store. Si ya tienes los de la Store, desinstálalos antes. Después instala [Sideloadly](https://sideloadly.io).
-3. Descarga `Pulso.ipa` desde la pestaña **Releases** del repositorio.
+3. Descarga `Pulse.ipa` desde la pestaña **Releases** del repositorio.
 4. Conecta el iPhone por cable, desbloquéalo y pulsa **Confiar** en este ordenador.
 5. Abre Sideloadly y sigue estos pasos:
-   1. Arrastra `Pulso.ipa`.
+   1. Arrastra `Pulse.ipa`.
    2. Escribe tu Apple ID y pulsa **Start**.
    3. Te pedirá tu contraseña y el código de verificación que llega a tu iPhone. Esos datos solo los ves tú.
 6. **En el iPhone**: *Ajustes → General → VPN y gestión de dispositivos* → toca tu Apple ID → **Confiar**.
@@ -61,14 +61,14 @@ Con un Apple ID gratuito la firma caduca a los 7 días; con la cuenta de desarro
 
 ### Alternativa con Mac
 
-Abre `Pulso.xcodeproj` en Xcode 16 o posterior. En *Signing & Capabilities* elige tu Apple ID como *Team*, conecta el iPhone y pulsa ▶︎.
+Abre `Pulse.xcodeproj` en Xcode 16 o posterior. En *Signing & Capabilities* elige tu Apple ID como *Team*, conecta el iPhone y pulsa ▶︎.
 
 ## Conectar Strava (una vez)
 
-Pulso no tiene servidor, así que usa tu propia «app» de Strava (gratis, 5 minutos):
+Pulse no tiene servidor, así que usa tu propia «app» de Strava (gratis, 5 minutos):
 
-1. Entra en [strava.com/settings/api](https://www.strava.com/settings/api) y crea una aplicación: nombre «Pulso», web `http://localhost`, **Authorization Callback Domain** `localhost`.
-2. En Pulso: *Más → Conexiones → Strava → Configurar* y pega el **Client ID** y el **Client Secret** (se guardan en el llavero del iPhone).
+1. Entra en [strava.com/settings/api](https://www.strava.com/settings/api) y crea una aplicación: nombre «Pulse», web `http://localhost`, **Authorization Callback Domain** `localhost`.
+2. En Pulse: *Más → Conexiones → Strava → Configurar* y pega el **Client ID** y el **Client Secret** (se guardan en el llavero del iPhone).
 3. Pulsa **Conectar con Strava** y acepta.
 
 ## Emparejar la WHOOP 5.0
@@ -78,9 +78,9 @@ La pulsera solo admite **un** emparejamiento a la vez:
 1. En la app de WHOOP, desvincula la pulsera (o desinstala la app).
 2. iPhone → *Ajustes → Bluetooth* → (i) junto a la WHOOP → *Omitir dispositivo*.
 3. Toca la pulsera varias veces seguidas hasta que los LED parpadeen en **azul** (modo emparejamiento).
-4. En Pulso: *Más → Pulsera → Buscar pulsera* y acepta la solicitud de emparejamiento de iOS.
+4. En Pulse: *Más → Pulsera → Buscar pulsera* y acepta la solicitud de emparejamiento de iOS.
 
-Al conectar, Pulso:
+Al conectar, Pulse:
 
 1. Pone en hora la pulsera. Sin reloj, la pulsera no guarda datos.
 2. Descarga el historial que tenga guardado (hasta unos 14 días).
@@ -93,12 +93,12 @@ Lo que conviene saber sobre la sincronización:
 - **Velocidad**: unos 200–250 segundos de datos por segundo real. Un día completo tarda unos 6 minutos.
 - **Primera noche**: da tu primer sueño y tu esfuerzo.
 - **Calibración**: la recuperación aparece a partir de la 5.ª noche, con 4 de calibración (igual que WHOOP). Si importas tu CSV de WHOOP, aparece desde la primera.
-- **Segundo plano**: deja la app en segundo plano. iOS reconecta solo cuando la pulsera está cerca, y Pulso sincroniza al abrirla, con eventos de la pulsera y en las actualizaciones en segundo plano.
+- **Segundo plano**: deja la app en segundo plano. iOS reconecta solo cuando la pulsera está cerca, y Pulse sincroniza al abrirla, con eventos de la pulsera y en las actualizaciones en segundo plano.
 
 ## Cómo funciona
 
 ```
-Pulso/
+Pulse/
 ├── App/                       App iOS (SwiftUI + CoreBluetooth + HealthKit + Swift Charts)
 │   ├── BLE/                       StrapManager (pulsera) y HRBroadcaster (pulsómetro estándar)
 │   ├── Model/                     AppModel + extensiones: alarmas, avisos, integraciones, entrenos, ECG
@@ -109,16 +109,16 @@ Pulso/
 │   └── Views/                     Hoy, Sueño, Tendencias, En vivo, Más, Despertador, Avisos, Conexiones, ECG, Laboratorio
 ├── Widgets/                   Widgets y Live Activity del entreno
 ├── Shared/                    Código común a la app y los widgets
-└── Packages/PulsoKit/         Núcleo en Swift puro (compila y se prueba también en Linux)
+└── Packages/PulseKit/         Núcleo en Swift puro (compila y se prueba también en Linux)
     ├── WhoopProtocol/             Tramas, CRC, comandos, decodificadores, descarga, grabadora de tramas
-    ├── PulsoStore/                SQLite local (datos por segundo, resúmenes, ECG, copias)
-    ├── PulsoAnalytics/            Sueño, VFC, recuperación, esfuerzo, estrés, carga, enfermedad, ciclo…
-    ├── PulsoFeatures/             Alarmas, sesión de despertar, vibraciones, avisos, intervalos, gestos
-    ├── PulsoIntegrations/         Strava, FIT, TCX, catálogo de deportes, pulsómetro 0x2A37
-    └── PulsoECG/                  Análisis del ECG, simulador, PDF y decodificador de la MG
+    ├── PulseStore/                SQLite local (datos por segundo, resúmenes, ECG, copias)
+    ├── PulseAnalytics/            Sueño, VFC, recuperación, esfuerzo, estrés, carga, enfermedad, ciclo…
+    ├── PulseFeatures/             Alarmas, sesión de despertar, vibraciones, avisos, intervalos, gestos
+    ├── PulseIntegrations/         Strava, FIT, TCX, catálogo de deportes, pulsómetro 0x2A37
+    └── PulseECG/                  Análisis del ECG, simulador, PDF y decodificador de la MG
 ```
 
-Tests del núcleo (91): `cd Packages/PulsoKit && swift test`. Validan:
+Tests del núcleo (91): `cd Packages/PulseKit && swift test`. Validan:
 
 - **Protocolo**: tramas **reales** capturadas de una WHOOP 5.0 (saludo, registro v18, fin de bloque, checksums).
 - **Almacenamiento**: base de datos, ECG, copias de seguridad y compatibilidad con datos de versiones anteriores.
@@ -161,7 +161,7 @@ Todos los cálculos se explican en la app (*Más → Cómo se calcula cada métr
 - ECG de la MG hasta que se conozca su protocolo (todo lo demás está hecho), tensión arterial y los modelos propietarios de WHOOP.
 - Vibrar con las notificaciones de otras apps (WhatsApp, llamadas…): iOS no lo permite a apps de terceros.
 - Widgets y Live Activity con un Apple ID gratuito (Sideloadly): necesitan App Groups, que sólo da la cuenta de desarrollador de pago.
-- Que el pulsómetro Bluetooth lo vean equipos no Apple con Pulso en segundo plano.
+- Que el pulsómetro Bluetooth lo vean equipos no Apple con Pulse en segundo plano.
 
 Revisión de código y lista de pendientes: [`docs/REVISION-2026-10-26.md`](docs/REVISION-2026-10-26.md).
 

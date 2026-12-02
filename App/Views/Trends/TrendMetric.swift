@@ -1,6 +1,6 @@
 import SwiftUI
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 /// Every metric that has a trend screen: what it is, how to read and draw it, and what it means.
 enum TrendMetric: String, CaseIterable, Identifiable {

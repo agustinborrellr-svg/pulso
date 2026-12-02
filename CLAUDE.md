@@ -1,4 +1,4 @@
-# Pulso — contexto para Claude Code
+# Pulse — contexto para Claude Code
 
 Este proyecto viene de una sesión en la nube de Claude (Cowork). Este archivo es el relevo:
 léelo entero antes de hacer nada.
@@ -10,7 +10,7 @@ léelo entero antes de hacer nada.
 - Tiene **PC con Windows + iPhone** y una **WHOOP 5.0**. No tiene Mac.
 - Cuenta de GitHub: `agustinborrellr-svg`. Repositorio privado ya creado y **vacío**: `agustinborrellr-svg/pulso`.
 
-## Qué es Pulso
+## Qué es Pulse
 
 App de iPhone (SwiftUI) que habla directamente con una WHOOP 5.0 / MG por Bluetooth, descarga los
 datos por segundo, los guarda en SQLite local y calcula todas las métricas en el teléfono:
@@ -22,12 +22,12 @@ App/                    App iOS (CoreBluetooth, HealthKit, Swift Charts, SwiftUI
   BLE/StrapManager.swift    conexión, emparejamiento, reloj, descarga con ACK, pulso en vivo
   Model/AppModel.swift      estado, análisis en segundo plano, import/export, alarma
   Views/                    Hoy, Sueño, Tendencias, En vivo, Más (perfil, datos, guía)
-Packages/PulsoKit/      Núcleo Swift puro, con tests
+Packages/PulseKit/      Núcleo Swift puro, con tests
   WhoopProtocol/            tramas, CRC8/16/32, comandos, decodificadores, sesión de descarga
-  PulsoStore/               SQLite (muestras por segundo + resúmenes diarios)
-  PulsoAnalytics/           detección y fases de sueño, VFC, respiración, recuperación, esfuerzo…
-Pulso.xcodeproj         generado con XcodeGen desde project.yml (no editar a mano; regenerar)
-.github/workflows/ios.yml  compila en macOS, publica Pulso.ipa en Releases, deja informe en rama ci-status
+  PulseStore/               SQLite (muestras por segundo + resúmenes diarios)
+  PulseAnalytics/           detección y fases de sueño, VFC, respiración, recuperación, esfuerzo…
+Pulse.xcodeproj         generado con XcodeGen desde project.yml (no editar a mano; regenerar)
+.github/workflows/ios.yml  compila en macOS, publica Pulse.ipa en Releases, deja informe en rama ci-status
 docs/PROTOCOLO.md       referencia del protocolo BLE de la WHOOP 5.0
 ```
 
@@ -37,13 +37,13 @@ docs/PROTOCOLO.md       referencia del protocolo BLE de la WHOOP 5.0
   para otras apps, intervalos con vibración y voz, carga de entrenamiento, aviso de enfermedad, ciclo,
   widgets, Live Activity, Siri/Atajos, copia de seguridad, laboratorio y ECG preparado para la MG.
 - Núcleo: 88 tests en verde con Swift 6.2 en Linux (WSL Ubuntu 24.04 en el PC de Gus:
-  `wsl -d Ubuntu-24.04 -u root -- bash -c "cd /mnt/c/Users/agust/Pulso/Packages/PulsoKit && swift test --scratch-path /root/pk-build"`).
+  `wsl -d Ubuntu-24.04 -u root -- bash -c "cd /mnt/c/Users/agust/Pulso/Packages/PulseKit && swift test --scratch-path /root/pk-build"`).
   FIT validado con `fitdecode`, TCX con un parser XML, PDF del ECG renderizado y revisado.
-- Toda la lógica nueva vive en PulsoKit (probada). La capa iOS (App/, Widgets/) solo orquesta y
+- Toda la lógica nueva vive en PulseKit (probada). La capa iOS (App/, Widgets/) solo orquesta y
   pinta; se compila en GitHub Actions (macOS) y la primera pasada puede tener errores de API.
 - Gus se va a comprar **otra pulsera para el piloto** (miedo a que le baneen la cuenta de WHOOP con
   la principal). No le pidas emparejar su pulsera principal.
-- `Pulso.xcodeproj` se regenera en CI con XcodeGen (artefacto `xcodeproj`); tras un build verde,
+- `Pulse.xcodeproj` se regenera en CI con XcodeGen (artefacto `xcodeproj`); tras un build verde,
   bájalo con `gh run download -n xcodeproj` y súbelo al repo para que abra directo en Xcode.
 
 ## Estado (2026-10-26)
@@ -55,7 +55,7 @@ docs/PROTOCOLO.md       referencia del protocolo BLE de la WHOOP 5.0
 - Nuevo: modo demo (35 días), capturas automáticas en CI (commit con `[capturas]` → rama `ci-shots`),
   plan B de emparejamiento (modo secuencial OpenStrap + cambio automático), diagnóstico, «Me voy a dormir»,
   intents de hábitos, icono rojo (`docs/design/make_icon.py`).
-- **PulsoIntelligence** (`docs/INTELIGENCIA.md`): desviación (Mahalanobis, coherencia, deuda), respuesta a
+- **PulseIntelligence** (`docs/INTELIGENCIA.md`): desviación (Mahalanobis, coherencia, deuda), respuesta a
   la carga, análisis por entreno (FCR, deriva, reserva), ritmo (SRI), hábitos con IC y modelo predictivo
   con validación cronológica y simulador. Pestaña «Análisis».
 - Modelo ajustado: deuda de sueño como arrastre decreciente, necesidad acotada, recuperación más suave,
@@ -84,7 +84,7 @@ docs/PROTOCOLO.md       referencia del protocolo BLE de la WHOOP 5.0
 - Importación de WHOOP reescrita (`WhoopExport` en Interop.swift): CSV en español/inglés, ciclos, sueño,
   entrenos (origen `.whoop`) y diario, todos opcionales; probado con la exportación real de Gus (140 días,
   247 entrenos). Pantalla Más → Importar de WHOOP. Los días importados se ven en la app.
-- Guía de Pulso (`GuideView`, 11 páginas): tras la bienvenida y en Más.
+- Guía de Pulse (`GuideView`, 11 páginas): tras la bienvenida y en Más.
 - Descarga automática cada 30 min con la pulsera conectada (y aprovechando el pulso en directo).
 - `MetricsTruthTests`: métricas contra la fisiología conocida de la demo (FC reposo ±0,3 lpm). 101 tests.
 - AccentColor era casi negro (botones invisibles en hojas): ahora blanco. Capturas en es_ES y sin
@@ -93,12 +93,12 @@ docs/PROTOCOLO.md       referencia del protocolo BLE de la WHOOP 5.0
 ## Estado (2026-10-27, interfaz nueva)
 
 - Interfaz rehecha con el estilo de las capturas de referencia de Gus (WHOOP): fondo pizarra, títulos en
-  mayúsculas espaciadas, tarjetas, flechas ▲▼ vs tu media. Componentes en `App/Design/PulsoUI.swift`.
+  mayúsculas espaciadas, tarjetas, flechas ▲▼ vs tu media. Componentes en `App/Design/PulseUI.swift`.
 - Pestañas: Inicio (`Home/HomeView`: diales, panel personalizable, esfuerzo-recuperación, estrés, coach),
-  Salud (`Health/HealthView`: Edad Pulso, ritmo, monitor de salud, hábitos), Análisis, En vivo, Más.
+  Salud (`Health/HealthView`: The Pulse, ritmo, monitor de salud, hábitos), Análisis, En vivo, Más.
 - Detalles: `RecoveryDetailView`, `SleepDetailView` (fases seleccionables), `StrainDetailView`,
   `StressMonitorView`, `Trends/TrendDetailView` (S/M/6M, navegación, tocar para leer), `Device/DeviceView`
-  + `PairingFlowView`. Lógica probada en PulsoKit: `TrendSeries`, `PulsoAge`.
+  + `PairingFlowView`. Lógica probada en PulseKit: `TrendSeries`, `PulseAge`.
 - Ojo con Swift Charts y ejes categóricos: fijar `.chartXScale(domain:)` o el orden sale mal.
 
 ## Estado (2026-10-27, arreglos pasos 1-5)
@@ -109,7 +109,7 @@ docs/PROTOCOLO.md       referencia del protocolo BLE de la WHOOP 5.0
   decisiones en kv `sleep.decisions`.
 - Paso 3: carga TRIMP 7/28; Strava robusto (refresh único, 401, 429, paginación); ECG validado con PhysioNet
   (sens 78 %, esp 96 %; `PULSO_ECG_DIR`, descarga con scratchpad physionet.py).
-- Paso 4: VO₂ máx (normas), plan semanal, actividad manual, tendencia de Edad Pulso.
+- Paso 4: VO₂ máx (normas), plan semanal, actividad manual, tendencia de The Pulse.
 - Paso 5 (subido SIN COMPILAR): restyle del resto (pulsoTitle/pulsoList), Análisis con pestañas.
 - 27-oct: GitHub Actions dejó de arrancar (facturación / minutos de Mac agotados en repo privado).
 
@@ -130,7 +130,7 @@ docs/PROTOCOLO.md       referencia del protocolo BLE de la WHOOP 5.0
   `STRAVA_CLIENT_SECRET`. Conecta abriendo la app de Strava (`strava://oauth/mobile/authorize`, vuelve por
   `pulso://localhost/strava`). Credenciales propias en Conexiones → Strava → Avanzado.
   **Oct-2026: Strava cerró su API a suscriptores; Gus no paga.** Camino por defecto = puente Apple Salud (Strava ↔ Salud
-  ↔ Pulso) explicado en Conexiones; la API queda en «Avanzado (suscriptores)». Export FIT manual sigue disponible.
+  ↔ Pulse) explicado en Conexiones; la API queda en «Avanzado (suscriptores)». Export FIT manual sigue disponible.
 - 81 actividades (`SportCatalog`); «Intimidad» nunca se manda a Strava ni a Salud (`Sport.shareable`).
 - Sueño de días importados: fases y constantes desde el resumen (`HistoryMerge.summarySleep`).
 - Datos de demostración fuera de la UI (solo capturas de CI). 142 tests del núcleo en verde.
@@ -140,7 +140,7 @@ docs/PROTOCOLO.md       referencia del protocolo BLE de la WHOOP 5.0
 1. Comprueba que hay Git (`git --version`). Si no hay historial (`git log` falla): `git init -b main`, `git add -A` y un commit.
 2. `git remote add origin https://github.com/agustinborrellr-svg/pulso.git` (o `set-url` si ya existe).
 3. `git push -u origin main`. La primera vez, Git Credential Manager abre el navegador para iniciar sesión en GitHub.
-4. El push lanza el workflow **Compilar Pulso (iOS)**, que tarda unos 10 minutos. Para seguirlo:
+4. El push lanza el workflow **Compilar Pulse (iOS)**, que tarda unos 10 minutos. Para seguirlo:
    - si hay `gh` CLI: `gh run watch` / `gh run view --log-failed`;
    - si no: espera y haz `git fetch origin ci-status` y luego
      `git show origin/ci-status:status.txt` y `git show origin/ci-status:xcodebuild-errors.txt`.
@@ -150,7 +150,7 @@ docs/PROTOCOLO.md       referencia del protocolo BLE de la WHOOP 5.0
    SwiftUI, Charts o HealthKit, o de concurrencia con el compilador Swift 6 de Xcode 16. El proyecto
    está en modo Swift 5 con `SWIFT_STRICT_CONCURRENCY: minimal`.
 6. El workflow ya ejecuta `xcodegen generate` antes de compilar: no edites el `.pbxproj` a mano.
-7. Cuando esté verde, `Pulso.ipa` queda en **Releases → ultima**. Dile a Gus que lo instale con Sideloadly (pasos abajo).
+7. Cuando esté verde, `Pulse.ipa` queda en **Releases → ultima**. Dile a Gus que lo instale con Sideloadly (pasos abajo).
 
 Límite: el plan gratuito da unos 200 minutos de Mac al mes en repos privados. No lances compilaciones a lo loco.
 
@@ -158,7 +158,7 @@ Límite: el plan gratuito da unos 200 minutos de Mac al mes en repos privados. N
 
 1. iPhone: *Ajustes → Privacidad y seguridad → Modo de desarrollador* → activar y reiniciar.
 2. PC: iTunes e iCloud **de la web de Apple** (no de Microsoft Store), y después Sideloadly (sideloadly.io).
-3. iPhone conectado por cable → «Confiar». En Sideloadly: arrastrar `Pulso.ipa`, poner su Apple ID y pulsar Start.
+3. iPhone conectado por cable → «Confiar». En Sideloadly: arrastrar `Pulse.ipa`, poner su Apple ID y pulsar Start.
    Él escribe la contraseña y el código 2FA. **Nunca le pidas la contraseña.**
 4. iPhone: *Ajustes → General → VPN y gestión de dispositivos* → confiar.
 5. Activar *Automatic refresh* en Sideloadly (la firma gratuita caduca a los 7 días).
@@ -168,7 +168,7 @@ Límite: el plan gratuito da unos 200 minutos de Mac al mes en repos privados. N
 - NOOP 12.0.0 (github.com/ryanbr/noop, la app open source más madura) dice que con la 5.0/MG la
   pulsera **rechaza el handshake de emparejamiento**, nunca recibe hora y las descargas salen vacías.
   Solo funciona el pulso en directo.
-- Pulso usa el mismo método que NOOP y que OpenStrap en iOS: escribir el CLIENT_HELLO
+- Pulse usa el mismo método que NOOP y que OpenStrap en iOS: escribir el CLIENT_HELLO
   `AA 01 08 00 00 01 E6 71 23 01 91 01 36 3E 5C 8D` en `fd4b0002` **con respuesta** para que iOS
   haga el bond, y después suscribirse a `fd4b0003/4/5/7`, GET_HELLO, SET_CLOCK si la deriva es de 2 s
   o más, y SEND_HISTORICAL_DATA.
@@ -198,13 +198,13 @@ Límite: el plan gratuito da unos 200 minutos de Mac al mes en repos privados. N
 - Nuevo: `NightStatus` (noche pendiente), siestas con «No dormí» (`SleepDecision.notSleep`), entrenos rechazados
   (kv `workouts.rejected`), monitor fisiológico (`MonitorView`), pruebas en vivo en el modelo (`AppModel+LiveTests`),
   inicio configurable (`HomeWidgets`, kv `pulso.home`), tendencias/calendario (`TrendExplorer`), `MetricGuide`,
-  `PulsoPalette` compartida app/widgets, `.scaledFont` (Dynamic Type), `PulseLoader`, `ConnectionStatus`.
+  `PulsePalette` compartida app/widgets, `.scaledFont` (Dynamic Type), `PulseLoader`, `ConnectionStatus`.
 - SpO₂ fuera de la recuperación (byte sin confirmar). ECG simulado = «Demostración», sin PDF.
 - Nada validado aún con la pulsera física.
 
 ## Estado (2026-11-01, funciones tipo WHOOP)
 
-- `Behaviors` (PulsoIntelligence): impacto % en la recuperación de comportamientos automáticos (sueño ≥ mediana, horario
+- `Behaviors` (PulseIntelligence): impacto % en la recuperación de comportamientos automáticos (sueño ≥ mediana, horario
   constante, entreno temprano/tardío, estrés alto, esfuerzo alto) y del diario; desbloqueo con 5 con / 5 sin. `BehaviorsView`.
 - `CyclePhases` + `CycleCalendarView` (reglas manuales en kv `cycle.starts` + detección por temperatura).
 - `BloodPressure` + `BloodPressureView`: lecturas manuales (kv `bp.readings`), categorías AHA. **Sin estimación inventada.**
@@ -213,9 +213,9 @@ Límite: el plan gratuito da unos 200 minutos de Mac al mes en repos privados. N
   `shortcut` (notificación que abre `shortcuts://run-shortcut`). Pantalla `DoubleTapView`. Evento de la 5.0 sin confirmar.
 - Tests en Linux: `IntelData` (no instanciar XCTestCase para helpers). 195 tests del núcleo.
 
-## Estado (2026-11-01, Edad Pulso con estudios)
+## Estado (2026-11-01, The Pulse con estudios)
 
-- `PulsoAge`: años = ln(RR(valor)/RR(guía)) / 0,085 (Gompertz). Curvas: sueño (Liu 2017, Cappuccio 2010), regularidad (Pase 2023),
+- `PulseAge`: años = ln(RR(valor)/RR(guía)) / 0,085 (Gompertz). Curvas: sueño (Liu 2017, Cappuccio 2010), regularidad (Pase 2023),
   pasos (Ding 2025), zonas 1-3 (Lee 2022), zonas 4-5 (Ahmadi 2022), fuerza (Momma 2022), VO₂ (Lang 2024), FC reposo (Zhang 2016).
   Aeróbico cuenta una vez (mejor de pasos / zonas 1-3 / zonas 4-5). Ventana 90 días, «último mes» 30 días, se calcula a fecha
   del lunes (`AppModel.weekStart`). Ritmo = 1 + 12·(edad30 − edad90). Gus no quiere márgenes de error a la vista.
@@ -247,7 +247,7 @@ Límite: el plan gratuito da unos 200 minutos de Mac al mes en repos privados. N
 
 - Referencia de cómo calcula cada métrica la pulsera original (patentes, API, white paper de Healthspan, estudios):
   `docs/CALCULOS-REFERENCIA-2026-11-02.md`. Casi todas las constantes son privadas.
-- Contrastado con la exportación real de Gus (148 días) y 3 noches con la pulsera en Pulso (copia en Descargas, no en el
+- Contrastado con la exportación real de Gus (148 días) y 3 noches con la pulsera en Pulse (copia en Descargas, no en el
   repo). Replay: `PULSO_REAL_DB=/ruta/copia.sqlite swift test --filter RealDataReplayTests` (líneas `NIGHT`).
 - Necesidad de sueño = base + `1,7/(1+e^((17−esfuerzo)/3,5))` h (patente; en la exportación peso 0,99, error 2 min) + deuda − siestas.
 - Deuda = 0,703·deuda anterior + 0,289·déficit (o 0,896·superávit) de la noche anterior, tope 180 min (ajustada; es el
@@ -260,14 +260,14 @@ Límite: el plan gratuito da unos 200 minutos de Mac al mes en repos privados. N
 - Fases: `SleepStager.wakeBias −2,5 / deepBias 0,75 / remBias 0,3` (ajustado a las 3 noches: error total 507 → 189 min).
   Respiración: banda 0,2–0,5 Hz (error ≤ 0,6 rpm; antes ~4 rpm por debajo). Zonas: Z1 40–60 % FCR, FC reposo 14 días.
 - Un día de pulsera sin noche toma la noche importada para la deuda y las líneas base (`DayEngine.withImportedNight`).
-- Edad Pulso con el método del white paper (10·ln(HR), 6 meses, umbrales por edad/sexo, ajuste 0,85 → −1,6 años en los
+- The Pulse con el método del white paper (10·ln(HR), 6 meses, umbrales por edad/sexo, ajuste 0,85 → −1,6 años en los
   miembros medianos). Comportamientos: 90 días, impacto ajustado por sueño y esfuerzo previo. Planificador 100/85/75 %.
 - Esfuerzo, estrés y calorías sin cambios (constantes no publicadas). `derivedVersion` 8.
 - Ojo: las 3 noches son pocas; recalibrar `wakeBias`/`deepBias`/`remBias` y la banda con más noches de las dos pulseras.
 
 ## Estado (2026-11-04, fases de sueño contrastadas con 5 noches)
 
-- Pulso contaba de más despierto (3-nov: 60 min vs 16) y profundo (4-nov: 158 vs 98). Contrastado con 5 noches con las dos
+- Pulse contaba de más despierto (3-nov: 60 min vs 16) y profundo (4-nov: 158 vs 98). Contrastado con 5 noches con las dos
   pulseras en la misma muñeca (31-oct a 4-nov; error total en las 4 fases 425 → 353 min):
   - `absorbArousals`: un tramo despierto dentro de la noche pasa a ligero si el pulso no sube `wakeHRRise` 5 lpm sobre la
     mediana de los 31 min de alrededor, la muñeca no pasa de `wakeMotionFactor` 4 × umbral de quietud y la pulsera no lo
@@ -291,7 +291,7 @@ Límite: el plan gratuito da unos 200 minutos de Mac al mes en repos privados. N
   respiración; Agregar/Iniciar actividad). Agregar actividad rehecha (`AddActivitySheet` + `ActivityPickerView` con buscador y
   pestañas Todo/Esfuerzo/Recuperación/Sueño; ubicación de la pulsera en las notas).
 - Monitor de salud (`HealthMonitorViews.swift`): página con pulso en vivo + baldosas por constante → `VitalPanel` → tendencias.
-  SpO₂ con rangos clínicos (≥95 / 90–94 / <90). Informe de salud PDF 30/180 días (`HealthReport` en PulsoAnalytics, 4 páginas A4).
+  SpO₂ con rangos clínicos (≥95 / 90–94 / <90). Informe de salud PDF 30/180 días (`HealthReport` en PulseAnalytics, 4 páginas A4).
 - Estrés por minuto también andando, dormido o entrenando: pulso «adicional» que el movimiento no explica (Myrtek 2004,
   Verkuil 2016) en `Stress.everyMinute`, `DaySummary.stressMinutes`, `derivedVersion` 10. Gráfica de las últimas 24 h.
   `StressSummary.split`: minutos de estrés alto en entreno (o 90 min después), sueño (60 min tras despertar / siestas) u otros.
@@ -336,8 +336,8 @@ Límite: el plan gratuito da unos 200 minutos de Mac al mes en repos privados. N
 ## Estado (2026-11-16, comparación día a día con la pulsera original, 31-oct a 16-nov)
 
 - Bien (error medio): FC reposo 1,3 lpm, VFC 6 ms (r 0,92), respiración 0,4, necesidad/deuda/constancia de sueño, sueño total
-  32 min sin sesgo. La fórmula de recuperación reproduce la original con SUS entradas (6 pts); con las de Pulso, 11,6: el error
-  viene de la VFC noche a noche y del sueño (Pulso cuenta ~17 min más despierto → 16-nov 283 vs 347 min). Pendiente: recalibrar
+  32 min sin sesgo. La fórmula de recuperación reproduce la original con SUS entradas (6 pts); con las de Pulse, 11,6: el error
+  viene de la VFC noche a noche y del sueño (Pulse cuenta ~17 min más despierto → 16-nov 283 vs 347 min). Pendiente: recalibrar
   despertares/fases con los segundos de las noches nuevas (exportación .zip).
 - Arreglado: FC media del día desde que te duermes (como la original; desde que te levantas daba +9 lpm); FC máx = mayor mediana
   de 3 s (`MinuteEpoch.hrPeak`; la media por minuto la bajaba 10-15 lpm). Calorías: `Calories.keytelWeight` = 1 − e^(−(p−0,26)/0,3)
@@ -346,22 +346,22 @@ Límite: el plan gratuito da unos 200 minutos de Mac al mes en repos privados. N
 - Apple Salud «other» entraba como «Tareas de casa» (primer deporte con esa clave): ahora «Actividad» + migración única
   (kv `migration.healthOtherSport`). La exportación CSV sale en un .zip (`ZipWriter`, DEFLATE de `NSData.compressed(.zlib)`),
   ~8 veces más pequeña; columna origen «importado» en vez del nombre de la marca.
-- Comparación reproducible: scratchpad `cmp.py`, `rec.py`, `kday.py` (exportación de la original + CSV de Pulso).
+- Comparación reproducible: scratchpad `cmp.py`, `rec.py`, `kday.py` (exportación de la original + CSV de Pulse).
 - Con los segundos del 9 al 16-nov (10 noches contra la original): despertares — REM y microdespertares suben el pulso
   5-15 lpm sin despertarte; `wakeHRRise` 5 → 20 y `wakeBias` −2,5 → −3 (despierto 248 → 123 min de error en 10 noches, sesgo
   +17 → ~0 min/noche; 4 fases 800 → 716). 16-nov 283 → 329 min (original 347). `derivedVersion` 16.
-- Edad Pulso 29 vs 27,4 de la original: los pasos no entraban (la historia importada no trae pasos, 17 días < 21) y 10 700
+- The Pulse 29 vs 27,4 de la original: los pasos no entraban (la historia importada no trae pasos, 17 días < 21) y 10 700
   pasos/día restan 0,9 años. Si ya hay ≥4 hábitos con 6 meses, un hábito con ≥7 días usa los que tiene. Ahora 28,0.
   Resto del desglose (6 meses): regularidad 57 % +1,46; VO₂ 42,1 +1,33; fuerza +1,13; zonas 4-5 +0,97; sueño 6,5 h +0,5;
   FC reposo −0,4; zonas 1-3 −1,07; pasos −0,9.
 - Con el desglose de la app original (capturas 16-nov: regularidad 57 % +0,9, sueño 6:28 +0,5, zonas 1-3 3:54 −1,1, zonas 4-5
   0:02 +0,1, fuerza 0:01 +1,5, pasos 8 769 −0,1, VO₂ 43 +0,9, FC reposo 55 −0,6; total +2,1, suma simple, edad 25,3 con
-  decimales): el 0,85 común se cambia por un peso por hábito (`PulsoAge.weights`: sueño 0,83, regularidad 0,53, zonas 1-3 1,0,
+  decimales): el 0,85 común se cambia por un peso por hábito (`PulseAge.weights`: sueño 0,83, regularidad 0,53, zonas 1-3 1,0,
   zonas 4-5 0,09, fuerza 1,1, pasos 0,25, VO₂ 0,78, FC reposo 1,39) y la edad lleva decimales (cumpleaños a mitad de año;
   `decimalAge`). La mediana del white paper sigue en −1,6/−1,5. Con los datos de Gus: 27,5 vs 27,4 (VO₂ 42,1 vs 43 y pasos
-  son diferencias de entrada). El ritmo (Pulso −1 vs 0,7x) NO cuadra: con sus propios valores de 30 días saldría ~1,2, así que
+  son diferencias de entrada). El ritmo (Pulse −1 vs 0,7x) NO cuadra: con sus propios valores de 30 días saldría ~1,2, así que
   la fórmula del ritmo de la original es otra; hace falta más de una captura para ajustarla.
-- Pasos: un día Pulso 11 400 vs original 8 900. El contador de la pulsera suma 6-7 de golpe cuando cree que empiezas a andar,
+- Pasos: un día Pulse 11 400 vs original 8 900. El contador de la pulsera suma 6-7 de golpe cuando cree que empiezas a andar,
   muchas veces sin nada detrás (un gesto del brazo). Ahora el día cuenta `MinuteEpoch.walkSteps` (`Epochs.countedSteps`: tramos
   de ≥ 13 pasos con pausas ≤ 3 s; quita ~21 %); `stepsDelta` sigue crudo como señal de movimiento. Ajustado con UN día:
   confirmar con más días (pedir a Gus pasos de las dos apps con fecha). `derivedVersion` 17.
@@ -375,7 +375,7 @@ Límite: el plan gratuito da unos 200 minutos de Mac al mes en repos privados. N
   (5 segmentos + estrés), «Ahora» (directo o últimos 15 min descargados) y bloques personalizables. Código en `App/Views/Home/Hoy/`,
   paleta FINAL en `App/Design/DS/DSTokens.swift` (antes `HoyStyle.swift`; `Hoy`/`HoyLevel` son alias de `DS`/`DSLevel`).
 - Bloques (`HoyBlock`, kv/AppStorage `pulso.hoy.blocks`, lista JSON de ids; vacío = por defecto): Actividades, Anoche, Estrés del día,
-  Tendencias de tu cuerpo, Edad Pulso, Esta noche + extra Tu semana, Carga de la semana, Pasos y movimiento, Racha, Me voy a dormir,
+  Tendencias de tu cuerpo, The Pulse, Esta noche + extra Tu semana, Carga de la semana, Pasos y movimiento, Racha, Me voy a dormir,
   Constantes vitales. Un bloque sin datos reales no se pinta ni se ofrece en «Añadir a Hoy» (`AppModel.hoyHasData`).
 - Editor `HoyEditor` (pantalla completa, List en modo edición) + `HoyAddSheet`. Capturas CI: `today todayEdit todayAdd todayMin todayScrolled`.
 - Quitado: cabecera de diales que se encogía (`HomeDialHeader`) y el banner flotante del coach (`CoachBanner`/`CoachSheet`). `pulso.home`
@@ -383,7 +383,7 @@ Límite: el plan gratuito da unos 200 minutos de Mac al mes en repos privados. N
 
 ## Estado (2026-11-22, dormirse en silencio)
 
-- `SleepOnsetWatch` (PulsoAnalytics, 7 tests): tras «Respiración para dormir» (4-7-8, si `sleepOnset.afterBreathing`, por defecto sí)
+- `SleepOnsetWatch` (PulseAnalytics, 7 tests): tras «Respiración para dormir» (4-7-8, si `sleepOnset.afterBreathing`, por defecto sí)
   o con una siesta de prueba, el directo sigue encendido (cliente `onsetWatch`, no es solo de pantalla) y se estima la hora de
   dormirse con épocas de 30 s: línea base de los primeros 3 min, época «adormilada» si FC ≤ base − 3, sin salto de +8 lpm y RMSSD
   ≥ 90 % de la base; inicio = primeros 5 min seguidos. Se suelta 10 min después de dormirse (siesta: a la hora de despertar = inicio +
@@ -401,7 +401,7 @@ Límite: el plan gratuito da unos 200 minutos de Mac al mes en repos privados. N
 - `SQLiteConnection.transaction` reentrante (SAVEPOINT dentro); `DayEngine.recompute` escribe cada día en una transacción, mete
   los días importados sin datos de pulsera en `past` y, con retención, no recalcula el primer día recortado.
 - Fusión de restauración: tras 3 arranques fallando, la base apartada pasa a `-revisar` y el recálculo sigue.
-- Edad Pulso: ritmo solo con hábitos que tienen valor de 6 meses y de 30 días; umbrales con la edad del día calculado; la
+- The Pulse: ritmo solo con hábitos que tienen valor de 6 meses y de 30 días; umbrales con la edad del día calculado; la
   reserva de la UI ya no calcula sin entrenos (salía ~+3,8 años).
 - SpO₂ fuera del veredicto Bien/Regular/Mal y del aviso de enfermedad (byte sin confirmar). Despertador de la pulsera marcado
   «sin comprobar» hasta que la prueba salga bien. Permiso de notificaciones al abrir la app (y en la bienvenida).
@@ -416,7 +416,7 @@ Límite: el plan gratuito da unos 200 minutos de Mac al mes en repos privados. N
 ## Estado (2026-11-24, rediseño: base)
 
 - Rama de integración `rediseno-app` (worktree `C:\Users\agust\Pulso-rd`); áreas en `rediseno-<área>`. Maquetas: studio `APP/<A-hoy|B-sueno|C-actividad|D-salud|E-tu>`.
-- **Sistema de diseño** (`App/Design/DS/`), por defecto en toda la app: `Theme` y `PulsoBackground` apuntan al grafito `#111113`.
+- **Sistema de diseño** (`App/Design/DS/`), por defecto en toda la app: `Theme` y `PulseBackground` apuntan al grafito `#111113`.
   - `DSTokens`: `DS` (colores, `radius` 18, `gutter` 16, `zone(n)`), `DSLevel` (Baja/Justa/Buena/Excelente, `mark`/`ink`), `dsFont` (cifras tabulares), `dsCard()`, `DSFmt`.
   - `DSComponents`: `DSSectionHeader(_:chevron:note:)`, `DSGroupLabel`, `DSLargeTitle`, `DSLevelWord(level:text:meter:)`, `DSMeter`, `DSDelta`,
     `DSSegmented(options:selection:)`, `DSSideTable(rows:)`, `DSStatStrip(stats:)`, `DSRangeBar`, `DSButtonStyle(tint:size:gray:)`, `DSCard`, `DSDivider`, `DSChevron`.
@@ -434,7 +434,7 @@ Límite: el plan gratuito da unos 200 minutos de Mac al mes en repos privados. N
   `<Área>Destination` y su `<Área>MetricDestination`. Abrir: `NavigationLink(value: Route…)`, `RouteLink(route) { … }` o `router.open(route)`.
   Las hojas traen su propio NavigationStack. Para añadir una pantalla: caso en tu enum + vista en tu Destination + línea en `shots`. No toques
   `Route.swift` salvo para un `MetricKind` nuevo.
-- **Capturas**: `-PulsoScreen tab.<hoy|sueno|actividad|salud|tu>` abre una pestaña; `r.<área>.<nombre>` (p. ej. `r.hoy.monitor`, `r.metric.hrv`) abre la
+- **Capturas**: `-PulseScreen tab.<hoy|sueno|actividad|salud|tu>` abre una pestaña; `r.<área>.<nombre>` (p. ej. `r.hoy.monitor`, `r.metric.hrv`) abre la
   ruta en su pestaña, con la barra y la píldora atrás. CI: `gh workflow run ios.yml --ref <rama> -f pantallas="tab.sueno r.sueno.alarmas"` o
   `-f paginas="r.metric.hrv"`. Los nombres antiguos de `ShotScreen` siguen valiendo.
 
@@ -462,7 +462,7 @@ Límite: el plan gratuito da unos 200 minutos de Mac al mes en repos privados. N
   Pantallas reescritas con el DS sin tocar fórmulas: `IntelTodayView`, `WhatIfView`, `BehaviorsView`, `IntelSectionView`, `IntelMoreView`,
   `MetricDetailView` (plantilla de las 20 métricas), explorador, informe mensual, ECG (lista/grabando/registro), tensión (+ hoja y vacío), ciclo, laboratorio.
 - Nuevos en `App/Views/Salud/`: `SaludKit` (franja con punto, tarjeta de métrica, por desbloquear…) y `SaludAge` (ritmo 22 y hábito 23 sobre
-  `DSMetricDetail`, historial = Edad Pulso recalculada los 26 últimos lunes; informe de salud 17 con las páginas reales en miniatura).
+  `DSMetricDetail`, historial = The Pulse recalculada los 26 últimos lunes; informe de salud 17 con las páginas reales en miniatura).
 - Capturas de estados vacíos: `r.salud.tensionVacia`, `r.salud.analisisAprendiendo`. El menú «Más métricas» (13) es un `Menu` del sistema (sin captura).
 
 

@@ -1,7 +1,7 @@
 import SwiftUI
 import Charts
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 /// Strain of the selected day: dial, target, energy, heart-rate zones, activities and the week.
 struct StrainDetailView: View {

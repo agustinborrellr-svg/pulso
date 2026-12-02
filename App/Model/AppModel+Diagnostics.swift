@@ -1,6 +1,6 @@
 import Foundation
 import UIKit
-import PulsoStore
+import PulseStore
 
 extension AppModel {
     /// A text file with everything needed to understand a connection problem: app / iOS / iPhone

@@ -1,7 +1,7 @@
 import SwiftUI
 import Charts
-import PulsoStore
-import PulsoIntelligence
+import PulseStore
+import PulseIntelligence
 
 enum SignalBar {
     /// A signal's value in the unit people read.

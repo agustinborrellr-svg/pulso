@@ -1,7 +1,7 @@
 import Foundation
 import WhoopProtocol
-import PulsoStore
-import PulsoECG
+import PulseStore
+import PulseECG
 
 extension AppModel {
     /// The connected strap can record ECGs (an MG whose ECG stream layout is known).

@@ -1,7 +1,7 @@
 import SwiftUI
 import Charts
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 /// «Anoche» (studio B-sueno 02): bed and wake times, hours with the night's heart rate, selectable stages with their
 /// minute strips, restorative sleep, stage confidence, the night's metrics and the daytime sleeps.

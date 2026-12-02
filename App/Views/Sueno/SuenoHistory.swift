@@ -1,6 +1,6 @@
 import SwiftUI
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 /// «Tus noches» (studio B-sueno 19): 7 / 30 nights as stage ribbons on a clock axis (or 6 months by week), with the
 /// mean, the best night and how many fell in your normal; below, the weekly trends of the sleep metrics.

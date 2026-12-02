@@ -1,7 +1,7 @@
 import Foundation
-import PulsoStore
-import PulsoAnalytics
-import PulsoIntelligence
+import PulseStore
+import PulseAnalytics
+import PulseIntelligence
 
 extension AppModel {
     /// Cached 60-s heart-rate recovery of one workout. Only final answers are stored: a workout whose

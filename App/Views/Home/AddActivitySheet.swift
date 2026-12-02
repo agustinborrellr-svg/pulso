@@ -1,6 +1,6 @@
 import SwiftUI
-import PulsoStore
-import PulsoIntegrations
+import PulseStore
+import PulseIntegrations
 
 /// 15 Agregar actividad: something the strap didn't detect (or you want named): pick it, say when, and where you wore
 /// the strap. Strain, heart rate and zones are then computed from the strap's own data for that window; a nap or a

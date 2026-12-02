@@ -1,6 +1,6 @@
 import SwiftUI
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 /// 01 Recarga: the score with its level, your normal / month mean / yesterday, the coach's sentence and the effort it
 /// recommends, the chart, «Qué ha influido» in points (the waterfall from a normal day for you), habits and «Qué es».

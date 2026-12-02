@@ -154,5 +154,5 @@ enum PulseWave {
         PulseLoaderLabel(text: "Sincronizando…")
     }
     .padding()
-    .background(PulsoBackground())
+    .background(PulseBackground())
 }

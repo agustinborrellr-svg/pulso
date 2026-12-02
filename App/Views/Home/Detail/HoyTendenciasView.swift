@@ -1,7 +1,7 @@
 import SwiftUI
 import Charts
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 /// 11 Tendencias de tu cuerpo: the five vitals over 7 d / 30 d / 6 m, each a small line over your normal band with
 /// last night's value (each opens its detail), and this month against the previous one.

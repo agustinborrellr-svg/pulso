@@ -1,8 +1,8 @@
 import SwiftUI
-import PulsoStore
-import PulsoFeatures
-import PulsoIntegrations
-import PulsoAnalytics
+import PulseStore
+import PulseFeatures
+import PulseIntegrations
+import PulseAnalytics
 
 /// 17 Iniciar actividad: the sport (your recent ones first), the real interval plans of the app, «Empezar» and
 /// «¿Ya la hiciste?» (opens «Agregar actividad»).

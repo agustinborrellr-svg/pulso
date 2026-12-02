@@ -1,12 +1,12 @@
 import Foundation
 
-/// Launch modes used by the CI screenshot run (`-PulsoScreenshots YES -PulsoScreen <name>`).
+/// Launch modes used by the CI screenshot run (`-PulseScreenshots YES -PulseScreen <name>`).
 enum AppMode {
     /// Simulator screenshots: demo data, no Bluetooth, no permission prompts, no onboarding.
-    static let screenshots = ProcessInfo.processInfo.arguments.contains("-PulsoScreenshots")
+    static let screenshots = ProcessInfo.processInfo.arguments.contains("-PulseScreenshots")
 
     /// Screen to open on launch in screenshot mode.
-    static var screen: String? { UserDefaults.standard.string(forKey: "PulsoScreen") }
+    static var screen: String? { UserDefaults.standard.string(forKey: "PulseScreen") }
 
     /// File written when the demo data is ready (the CI script waits for it).
     static var readyFlagURL: URL {

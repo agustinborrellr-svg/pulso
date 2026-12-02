@@ -1,8 +1,8 @@
 import SwiftUI
-import PulsoStore
-import PulsoAnalytics
-import PulsoIntelligence
-import PulsoECG
+import PulseStore
+import PulseAnalytics
+import PulseIntelligence
+import PulseECG
 
 /// Tab «Salud» (studio D-salud 01): Edad Pulso and its pace, Análisis in three lines, the health monitor of last night,
 /// what adds and takes years, heart (ECG, blood pressure) and more. Only real data: a block without data is left out.
@@ -11,7 +11,7 @@ struct HealthView: View {
     @State private var behaviors: Behaviors.Report?
 
     var body: some View {
-        let result = model.pulsoAge ?? PulsoAge.compute(days: [], profile: model.profile, today: AppModel.weekStart(model.currentDayKey))
+        let result = model.pulseAge ?? PulseAge.compute(days: [], profile: model.profile, today: AppModel.weekStart(model.currentDayKey))
         DSTabScreen(spacing: DS.stack) {
             header
         } content: {
@@ -49,13 +49,13 @@ struct HealthView: View {
     // MARK: Edad Pulso
 
     @ViewBuilder
-    private func ageSection(_ r: PulsoAge.Result) -> some View {
-        NavigationLink(value: Route.metric(.edadPulso)) { DSSectionHeader("The Pulse", chevron: true) }.buttonStyle(.plain)
+    private func ageSection(_ r: PulseAge.Result) -> some View {
+        NavigationLink(value: Route.metric(.pulseAge)) { DSSectionHeader("The Pulse", chevron: true) }.buttonStyle(.plain)
         VStack(alignment: .leading, spacing: 12) {
-            NavigationLink(value: Route.metric(.edadPulso)) {
+            NavigationLink(value: Route.metric(.pulseAge)) {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(alignment: .firstTextBaseline) {
-                        HoyValue(value: r.pulsoAge.map { Fmt.dec($0) } ?? "–", unit: r.pulsoAge == nil ? "" : "años", size: 40)
+                        HoyValue(value: r.pulseAge.map { Fmt.dec($0) } ?? "–", unit: r.pulseAge == nil ? "" : "años", size: 40)
                         Spacer()
                         Text("Se actualiza cada lunes").dsFont(12.5).foregroundStyle(DS.t3)
                     }
@@ -66,7 +66,7 @@ struct HealthView: View {
                                 .dsFont(15, .medium)
                         }
                         .foregroundStyle(d <= 0 ? DS.cons : DSLevel.justa.ink)
-                        SaludAgeScale(pulso: r.pulsoAge ?? r.age, real: r.age)
+                        SaludAgeScale(pulso: r.pulseAge ?? r.age, real: r.age)
                     } else {
                         Text("Hacen falta unas semanas de datos para calcularla.").dsFont(14).foregroundStyle(DS.t2)
                     }
@@ -187,7 +187,7 @@ struct HealthView: View {
     // MARK: Habits
 
     @ViewBuilder
-    private func habits(_ r: PulsoAge.Result) -> some View {
+    private func habits(_ r: PulseAge.Result) -> some View {
         let items = r.items.filter { $0.years != nil || $0.longTerm != nil }
         if !items.isEmpty {
             DSSectionHeader("Qué te suma y te quita años")
@@ -363,8 +363,8 @@ enum SaludVitals {
 
 /// One habit of Edad Pulso: icon, name, your 6-month value, a small bar (years) and the years.
 struct SaludHabitRow: View {
-    let item: PulsoAge.Item
-    let items: [PulsoAge.Item]
+    let item: PulseAge.Item
+    let items: [PulseAge.Item]
 
     var body: some View {
         let y = item.counted ? item.years : nil
@@ -449,7 +449,7 @@ enum SaludHabits {
     }
 
     /// The habit's value in words ("7 h 05 de media", "2 h 40 a la semana", "9 850 al día").
-    static func value(_ item: PulsoAge.Item, _ v: Double?) -> String {
+    static func value(_ item: PulseAge.Item, _ v: Double?) -> String {
         guard let v else { return "sin datos" }
         switch item.unit {
         case "h": return DSFmt.duration(v)
@@ -460,7 +460,7 @@ enum SaludHabits {
         }
     }
 
-    static func subtitle(_ item: PulsoAge.Item, items: [PulsoAge.Item]) -> String {
+    static func subtitle(_ item: PulseAge.Item, items: [PulseAge.Item]) -> String {
         if !item.counted {
             let best = items.first { $0.counted && ["steps", "zonesLight", "zonesHard"].contains($0.key) }
             return "No suma" + (best.map { " · ya cuenta \(name($0.key))" } ?? "")
@@ -524,7 +524,7 @@ enum SaludECG {
 }
 
 struct AgeOrbHero: View {
-    let result: PulsoAge.Result
+    let result: PulseAge.Result
 
     var body: some View {
         VStack(spacing: 6) {
@@ -532,7 +532,7 @@ struct AgeOrbHero: View {
                 ParticleOrb()
                     .frame(width: 250, height: 250)
                 VStack(spacing: 4) {
-                    Text(result.pulsoAge.map { Fmt.dec($0) } ?? "–")
+                    Text(result.pulseAge.map { Fmt.dec($0) } ?? "–")
                         .scaledFont(50, weight: .bold, relativeTo: .largeTitle, maxScale: 1.3)
                         .monospacedDigit()
                         .foregroundStyle(.white)
@@ -555,7 +555,7 @@ struct AgeOrbHero: View {
                 if let now = result.recentAge {
                     VStack(spacing: 2) {
                         Text(Fmt.dec(now)).scaledFont(20, weight: .bold).monospacedDigit()
-                            .foregroundStyle(now < (result.pulsoAge ?? now) ? Theme.better : (now > (result.pulsoAge ?? now) ? Theme.worse : .white))
+                            .foregroundStyle(now < (result.pulseAge ?? now) ? Theme.better : (now > (result.pulseAge ?? now) ? Theme.worse : .white))
                         Caps("Con tu último mes", size: 10, color: Theme.secondary)
                     }
                 }
@@ -618,7 +618,7 @@ struct ParticleOrb: View {
 
 /// Gradient bar from poor (orange) to optimal (green) with ▼ recent and △ six-month markers.
 struct HabitRangeBar: View {
-    let item: PulsoAge.Item
+    let item: PulseAge.Item
     let text: String
 
     var body: some View {
@@ -657,7 +657,7 @@ struct HabitRangeBar: View {
     }
 
     /// Short label for an end of the scale ("5h", "40 %", "16K", "70").
-    static func scale(_ item: PulsoAge.Item, _ v: Double) -> String {
+    static func scale(_ item: PulseAge.Item, _ v: Double) -> String {
         switch item.unit {
         case "h": return v.truncatingRemainder(dividingBy: 60) == 0 ? "\(Int(v / 60))h" : "\(Fmt.hmm(v))h" // minutes
         case "%": return "\(Int(v.rounded())) %"

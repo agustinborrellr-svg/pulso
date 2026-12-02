@@ -1,7 +1,7 @@
 import SwiftUI
 import Charts
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 /// "VISTA DE TENDENCIAS": one metric over a week, a month or six months.
 struct TrendDetailView: View {

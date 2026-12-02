@@ -1,6 +1,6 @@
 import SwiftUI
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 // MARK: - Calendar, streaks and records
 
@@ -95,8 +95,8 @@ struct CalendarRecordsView: View {
             .padding(16)
             .animation(.easeInOut(duration: 0.25), value: picked)
         }
-        .background(PulsoBackground())
-        .pulsoTitle("Calendario")
+        .background(PulseBackground())
+        .pulseTitle("Calendario")
         .navigationDestination(item: $open) { d in
             switch d {
             case .recovery: RecoveryDetailView()

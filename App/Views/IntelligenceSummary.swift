@@ -1,8 +1,8 @@
 import SwiftUI
 import Charts
-import PulsoStore
-import PulsoAnalytics
-import PulsoIntelligence
+import PulseStore
+import PulseAnalytics
+import PulseIntelligence
 
 // MARK: - «Inteligencia» (studio D-salud 02, 24)
 

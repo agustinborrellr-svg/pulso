@@ -1,8 +1,8 @@
 import Foundation
 import CoreMotion
 import UserNotifications
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 /// A finished guided-breathing session, kept next to the activity it was logged as.
 struct BreathworkRecord: Codable, Identifiable, Equatable {

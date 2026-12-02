@@ -1,10 +1,10 @@
 import SwiftUI
 import Charts
-import PulsoStore
-import PulsoAnalytics
-import PulsoIntelligence
-import PulsoFeatures
-import PulsoIntegrations
+import PulseStore
+import PulseAnalytics
+import PulseIntelligence
+import PulseFeatures
+import PulseIntegrations
 
 // MARK: - 05 Comportamientos
 
@@ -626,8 +626,8 @@ struct DoubleTapView: View {
                 Text("Si tocas dos veces y aquí no cambia, tu pulsera no está mandando el gesto (todavía no está confirmado en la 5.0).")
             }
         }
-        .pulsoList()
-        .pulsoTitle("Doble toque")
+        .pulseList()
+        .pulseTitle("Doble toque")
         .onAppear {
             url = model.settings.tapURL
             shortcut = model.settings.tapShortcut

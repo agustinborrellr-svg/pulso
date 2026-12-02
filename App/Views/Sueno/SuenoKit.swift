@@ -1,7 +1,7 @@
 import SwiftUI
 import Charts
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 // Shared pieces of the Sueño tab (studio APP/B-sueno): levels of the sleep factors, the night-metric spec builder
 // (tu normal, ayer, 7 d / 30 d / 6 m), the B hero, the metric screen and small night drawings.

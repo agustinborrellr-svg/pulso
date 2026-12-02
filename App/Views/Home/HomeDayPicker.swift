@@ -1,6 +1,6 @@
 import SwiftUI
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 /// Inicio's calendar: tap the date and the month drops down with each day's number in its recovery colour; tapping a
 /// day shows Inicio for that day, so you don't have to walk there with the arrows.

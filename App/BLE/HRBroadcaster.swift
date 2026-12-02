@@ -1,6 +1,6 @@
 import Foundation
 import CoreBluetooth
-import PulsoIntegrations
+import PulseIntegrations
 
 /// Makes the iPhone advertise the standard Bluetooth Heart Rate service (0x180D) and forwards the
 /// strap's live pulse to it, so Zwift, Peloton, gym machines, bike computers and other apps can

@@ -4,12 +4,12 @@ import UIKit
 import Combine
 import UserNotifications
 import WhoopProtocol
-import PulsoStore
-import PulsoAnalytics
-import PulsoFeatures
-import PulsoIntegrations
-import PulsoECG
-import PulsoIntelligence
+import PulseStore
+import PulseAnalytics
+import PulseFeatures
+import PulseIntegrations
+import PulseECG
+import PulseIntelligence
 
 struct LivePoint: Identifiable, Equatable {
     let id = UUID()
@@ -62,7 +62,7 @@ final class AppModel: ObservableObject {
     /// Edad Pulso and its 26-week trend, computed once per reload instead of on every redraw.
     var sleepCache: [Int64: SleepSession?] = [:]
     var daytimeSleepCache: [String: [SleepSession]] = [:]
-    @Published var pulsoAge: PulsoAge.Result?
+    @Published var pulseAge: PulseAge.Result?
     @Published var ageTrend: [(day: String, age: Double)] = []
     @Published var selectedDay: String = DayKey.string(Date())
     /// The selected day follows the cycle in progress (it moves to the new day after you wake up).
@@ -120,7 +120,7 @@ final class AppModel: ObservableObject {
     /// Straps found by the last scan (nothing connects until one is chosen).
     @Published var discoveredStraps: [DiscoveredStrap] = []
 
-    let db: PulsoDatabase
+    let db: PulseDatabase
     let strap = StrapManager()
     let health = HealthExporter()
     let strava = StravaService()
@@ -145,13 +145,13 @@ final class AppModel: ObservableObject {
 
     init() {
         AppModel.applyPendingRestore()
-        let defaultPath = try? PulsoDatabase.defaultPath()
+        let defaultPath = try? PulseDatabase.defaultPath()
         var temporary = defaultPath == nil
         do {
-            db = try PulsoDatabase(path: defaultPath ?? NSTemporaryDirectory() + "pulso.sqlite")
+            db = try PulseDatabase(path: defaultPath ?? NSTemporaryDirectory() + "pulso.sqlite")
         } catch {
             // Last resort: an in-temp database so the app still opens.
-            db = try! PulsoDatabase(path: NSTemporaryDirectory() + "pulso-fallback.sqlite")
+            db = try! PulseDatabase(path: NSTemporaryDirectory() + "pulso-fallback.sqlite")
             temporary = true
         }
         profile = db.profile
@@ -328,7 +328,7 @@ final class AppModel: ObservableObject {
             days = HistoryMerge.days(measured: measured, imported: imported, profile: profile,
                                          workouts: (try? db.workouts(from: Int(Date().timeIntervalSince1970) - 500 * 86400, to: Int(Date().timeIntervalSince1970) + 86400)) ?? [])
             liveExtraLoad = 0
-            refreshPulsoAge()
+            refreshPulseAge()
             let journal = try db.allJournal()
             insights = Insights.compute(journal: journal, days: days)
             trainingLoad = TrainingLoad.series(days, through: DayKey.string(Date()))
@@ -344,18 +344,18 @@ final class AppModel: ObservableObject {
         }
     }
 
-    func refreshPulsoAge() {
+    func refreshPulseAge() {
         let today = currentDayKey
         let workouts = (try? db.workouts(from: Int(Date().timeIntervalSince1970) - 400 * 86400, to: Int(Date().timeIntervalSince1970) + 86400)) ?? []
         // Edad Pulso moves once a week: it is calculated as of this week's Monday.
         let monday = Self.weekStart(today)
-        pulsoAge = PulsoAge.compute(days: days, profile: profile, today: monday, workouts: workouts)
+        pulseAge = PulseAge.compute(days: days, profile: profile, today: monday, workouts: workouts)
         ageTrend = (0..<26).reversed().compactMap { w -> (day: String, age: Double)? in
             let end = DayKey.shift(monday, days: -7 * w)
-            let r = PulsoAge.compute(days: days.filter { $0.day <= end }, profile: profile, today: end, workouts: workouts)
+            let r = PulseAge.compute(days: days.filter { $0.day <= end }, profile: profile, today: end, workouts: workouts)
             // A week only shows once most habits are measured: fewer would make the line jump as data comes and goes.
             guard r.measured >= 5 else { return nil }
-            return r.pulsoAge.map { (end, $0) }
+            return r.pulseAge.map { (end, $0) }
         }
     }
 
@@ -772,9 +772,9 @@ final class AppModel: ObservableObject {
             return
         }
         // The archives' month boundaries survive the erase (a new time zone would cut months differently).
-        let archiveZone = db.get(String.self, for: PulsoDatabase.archiveTimeZoneKey)
+        let archiveZone = db.get(String.self, for: PulseDatabase.archiveTimeZoneKey)
         try? db.eraseAll()
-        if let archiveZone { try? db.set(archiveZone, for: PulsoDatabase.archiveTimeZoneKey) }
+        if let archiveZone { try? db.set(archiveZone, for: PulseDatabase.archiveTimeZoneKey) }
         profile = db.profile
         lastSync = nil
         alarms = []

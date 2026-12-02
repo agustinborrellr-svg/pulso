@@ -1,6 +1,6 @@
 import Foundation
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 /// Silent sleep-onset test (`SleepOnsetWatch`): after «Respiración para dormir» or a test nap, keeps the live stream
 /// on for a while, notes when the beats say you fell asleep and lets the stream go. Nothing vibrates or notifies.

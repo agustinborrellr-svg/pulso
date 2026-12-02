@@ -1,7 +1,7 @@
 import Foundation
-import PulsoStore
-import PulsoAnalytics
-import PulsoECG
+import PulseStore
+import PulseAnalytics
+import PulseECG
 
 extension AppModel {
     var demoActive: Bool { DemoData.isActive(db) }

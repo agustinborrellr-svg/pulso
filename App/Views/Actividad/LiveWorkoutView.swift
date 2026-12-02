@@ -1,7 +1,7 @@
 import SwiftUI
-import PulsoStore
-import PulsoAnalytics
-import PulsoFeatures
+import PulseStore
+import PulseAnalytics
+import PulseFeatures
 
 /// What a live-workout capture opens on top of the screen (studio C 12 / 13).
 enum LivePanel: String, Hashable {

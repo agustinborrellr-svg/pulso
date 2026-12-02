@@ -1,9 +1,9 @@
 import SwiftUI
 import Charts
-import PulsoStore
-import PulsoAnalytics
-import PulsoFeatures
-import PulsoIntelligence
+import PulseStore
+import PulseAnalytics
+import PulseFeatures
+import PulseIntelligence
 
 /// Hoy: the fixed top (date and day pill, the three scores with the folded health monitor, «Ahora») and below it
 /// the blocks you choose and order yourself («Personalizar Hoy»).
@@ -107,7 +107,7 @@ struct HomeView: View {
             case .anoche: HoyAnocheBlock(day: day)
             case .estres: HoyStressBlock(day: day)
             case .tendencias: HoyTrendsBlock()
-            case .edadPulso: HoyAgeBlock()
+            case .pulseAge: HoyAgeBlock()
             case .estaNoche: HoyTonightBlock()
             case .tuSemana: HoyWeekBlock(day: day)
             case .cargaSemana: HoyLoadBlock()
@@ -187,7 +187,7 @@ struct HomeView: View {
             try? await Task.sleep(nanoseconds: 1_500_000_000)
             editing = true
         case "todayMin":
-            shotBlocks = [.actividades, .edadPulso]
+            shotBlocks = [.actividades, .pulseAge]
         default:
             // "today-<block>": Hoy scrolled to that block (e.g. today-estres).
             if screen.hasPrefix("today-") {

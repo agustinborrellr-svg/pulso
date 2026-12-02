@@ -1,6 +1,6 @@
 import SwiftUI
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 /// «Siestas» (studio B-sueno 10 and 11): the open question about a recent daytime sleep, the day's daytime sleeps with
 /// their menu (fue una siesta · era mi sueño · ajustar horas · no dormí), tonight's need and the week's naps.

@@ -1,10 +1,10 @@
 import SwiftUI
-import PulsoStore
-import PulsoFeatures
-import PulsoAnalytics
+import PulseStore
+import PulseFeatures
+import PulseAnalytics
 
 // B · Sueño (studio APP/B-sueno, mapa.md). Owned by the Sueño area: add cases here, map them in `SuenoDestination`,
-// list them in `shots` (`-PulsoScreen r.sueno.<name>`). Sleep metric details go in `SuenoMetricDestination`.
+// list them in `shots` (`-PulseScreen r.sueno.<name>`). Sleep metric details go in `SuenoMetricDestination`.
 
 enum SuenoRoute: AreaRoute {
     /// 02 Detalle de la noche (day key; nil = the selected day).

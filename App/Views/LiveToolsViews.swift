@@ -1,7 +1,7 @@
 import SwiftUI
 import Charts
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 // MARK: - Pieces
 
@@ -124,8 +124,8 @@ private extension View {
         self
             .padding(16)
             .frame(maxWidth: .infinity)
-            .background(PulsoBackground())
-            .pulsoTitle(title)
+            .background(PulseBackground())
+            .pulseTitle(title)
             .onAppear { model.setLive(true, client: client) }
             .onDisappear { model.setLive(false, client: client) }
     }
@@ -559,7 +559,7 @@ struct BreathingView: View {
             }
             .liveScreen("Respiración", client: "breathing", model: model)
         }
-        .background(PulsoBackground())
+        .background(PulseBackground())
     }
 
     /// Circle grows while inhaling (40 % of the cycle) and shrinks while exhaling; a pace change restarts on an inhale.

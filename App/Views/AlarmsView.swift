@@ -1,6 +1,6 @@
 import SwiftUI
-import PulsoStore
-import PulsoFeatures
+import PulseStore
+import PulseFeatures
 
 /// «Despertador» (studio B-sueno 14, 16, 17): the next alarm (or the one ringing), every alarm, the band's wake-up
 /// test and the guide. Only the UI: the alarm logic lives in `AppModel+Alarms`.

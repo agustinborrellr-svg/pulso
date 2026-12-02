@@ -1,6 +1,6 @@
 import SwiftUI
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 /// The 7 day keys ending on `day`, oldest first.
 private func lastWeek(_ day: String) -> [String] { (0..<7).map { DayKey.shift(day, days: $0 - 6) } }

@@ -1,5 +1,5 @@
 import SwiftUI
-import PulsoFeatures
+import PulseFeatures
 
 // Small pieces shared by the Tú screens (studio E-tu).
 

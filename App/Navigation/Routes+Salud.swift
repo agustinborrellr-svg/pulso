@@ -1,11 +1,11 @@
 import SwiftUI
-import PulsoStore
-import PulsoFeatures
-import PulsoAnalytics
-import PulsoIntelligence
+import PulseStore
+import PulseFeatures
+import PulseAnalytics
+import PulseIntelligence
 
 // D · Salud + Análisis (studio APP/D-salud, mapa.md). Owned by the Salud area: add cases here, map them in
-// `SaludDestination`, list them in `shots` (`-PulsoScreen r.salud.<name>`). Its metric details (ritmo, hábitos,
+// `SaludDestination`, list them in `shots` (`-PulseScreen r.salud.<name>`). Its metric details (ritmo, hábitos,
 // métricas de Análisis) go in `SaludMetricDestination`.
 
 enum SaludRoute: AreaRoute {

@@ -1,6 +1,6 @@
 import SwiftUI
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 /// 05–09 VFC, FC en reposo, Respiración, SpO₂ and Temperatura piel with the metric template, built from the same
 /// reading as the monitor (`AppModel.vitalReadings()`): your range of 30 nights («tu normal»), the amber and red

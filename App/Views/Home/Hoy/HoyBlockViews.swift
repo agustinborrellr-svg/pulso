@@ -1,8 +1,8 @@
 import SwiftUI
 import Charts
-import PulsoStore
-import PulsoAnalytics
-import PulsoFeatures
+import PulseStore
+import PulseAnalytics
+import PulseFeatures
 
 // MARK: - Anoche
 
@@ -602,10 +602,10 @@ struct HoyAgeBlock: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
-        if let r = model.pulsoAge, let age = r.pulsoAge {
+        if let r = model.pulseAge, let age = r.pulseAge {
             VStack(alignment: .leading, spacing: 10) {
-                RouteLink(.metric(.edadPulso)) { HoySectionTitle("The Pulse", chevron: true) }
-                RouteLink(.metric(.edadPulso)) {
+                RouteLink(.metric(.pulseAge)) { HoySectionTitle("The Pulse", chevron: true) }
+                RouteLink(.metric(.pulseAge)) {
                     HStack(alignment: .center, spacing: 14) {
                         VStack(alignment: .leading, spacing: 6) {
                             HoyValue(value: Fmt.dec(age), unit: "años", size: 28)

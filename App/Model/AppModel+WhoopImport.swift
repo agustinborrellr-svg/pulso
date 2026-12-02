@@ -1,6 +1,6 @@
 import Foundation
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 /// What one WHOOP import did, shown in the import screen.
 struct WhoopImportSummary {

@@ -1,9 +1,9 @@
 import Foundation
 import WidgetKit
-import PulsoStore
-import PulsoAnalytics
-import PulsoFeatures
-import PulsoIntegrations
+import PulseStore
+import PulseAnalytics
+import PulseFeatures
+import PulseIntegrations
 
 extension AppModel {
     // MARK: - Workout tracks & files
@@ -169,12 +169,12 @@ extension AppModel {
     // MARK: - Database backup / restore
 
     static var restorePath: String? {
-        (try? PulsoDatabase.defaultPath()).map { $0 + ".restore" }
+        (try? PulseDatabase.defaultPath()).map { $0 + ".restore" }
     }
 
     /// Copies a pending restore over the live database. Called before the database is opened.
     static func applyPendingRestore() {
-        guard let live = try? PulsoDatabase.defaultPath(), let pending = restorePath,
+        guard let live = try? PulseDatabase.defaultPath(), let pending = restorePath,
               FileManager.default.fileExists(atPath: pending) else { return }
         let fm = FileManager.default
         // The live database is set aside under its own name, never dropped here: its per-second data is merged
@@ -227,14 +227,14 @@ extension AppModel {
         defer { if access { url.stopAccessingSecurityScopedResource() } }
         let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("restore-check.sqlite")
         try? FileManager.default.removeItem(at: tmp)
-        guard (try? FileManager.default.copyItem(at: url, to: tmp)) != nil, PulsoDatabase.isValidBackup(path: tmp.path),
+        guard (try? FileManager.default.copyItem(at: url, to: tmp)) != nil, PulseDatabase.isValidBackup(path: tmp.path),
               let dest = Self.restorePath else {
             errorMessage = "Ese archivo no es una copia de Pulse válida."
             return false
         }
         // A month archive only holds per-second data: restoring it would leave every summary empty. It is merged
         // on its own into whatever copy is restored.
-        if PulsoDatabase.monthArchiveInfo(path: tmp.path) != nil {
+        if PulseDatabase.monthArchiveInfo(path: tmp.path) != nil {
             try? FileManager.default.removeItem(at: tmp)
             errorMessage = "Ese archivo solo guarda los datos por segundo de un mes y Pulse lo usa por su cuenta al restaurar. Elige una copia diaria, semanal o «antes de»."
             return false

@@ -1,10 +1,10 @@
 import SwiftUI
-import PulsoStore
-import PulsoFeatures
-import PulsoAnalytics
+import PulseStore
+import PulseFeatures
+import PulseAnalytics
 
 // C · Actividad (studio APP/C-actividad, mapa.md). Owned by the Actividad area: add cases here, map them in
-// `ActividadDestination`, list them in `shots` (`-PulsoScreen r.actividad.<name>`). Its metric details go in
+// `ActividadDestination`, list them in `shots` (`-PulseScreen r.actividad.<name>`). Its metric details go in
 // `ActividadMetricDestination`.
 
 enum ActividadRoute: AreaRoute {

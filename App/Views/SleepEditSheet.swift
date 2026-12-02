@@ -1,6 +1,6 @@
 import SwiftUI
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 /// «Ajustar sueño» / «Añadir sueño» (studio B-sueno 12): the night as a ruler with two handles, the exact date and
 /// time of falling asleep and waking up, and «Eliminar este sueño».

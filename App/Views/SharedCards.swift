@@ -1,9 +1,9 @@
 import SwiftUI
 import Charts
-import PulsoStore
-import PulsoAnalytics
-import PulsoFeatures
-import PulsoIntelligence
+import PulseStore
+import PulseAnalytics
+import PulseFeatures
+import PulseIntelligence
 
 /// Cards from the first home screen that other screens still use.
 

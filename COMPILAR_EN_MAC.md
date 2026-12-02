@@ -1,4 +1,4 @@
-# Instalar Pulso en el iPhone de Gus desde un Mac
+# Instalar Pulse en el iPhone de Gus desde un Mac
 
 Unos 15 minutos. No hace falta cuenta de desarrollador de pago: vale el Apple ID gratuito de Gus.
 
@@ -10,11 +10,11 @@ Unos 15 minutos. No hace falta cuenta de desarrollador de pago: vale el Apple ID
 
 ## Pasos
 
-1. Descomprime `Pulso-Xcode.zip` y haz doble clic en **`Pulso.xcodeproj`**.
-   La primera vez Xcode resuelve el paquete local `PulsoKit` (unos segundos, no descarga nada de internet).
+1. Descomprime `Pulse-Xcode.zip` y haz doble clic en **`Pulse.xcodeproj`**.
+   La primera vez Xcode resuelve el paquete local `PulseKit` (unos segundos, no descarga nada de internet).
 2. *Xcode → Settings → Accounts → +* → **Apple ID** → Gus inicia sesión con su Apple ID.
-3. En el navegador de la izquierda pulsa el proyecto **Pulso** (icono azul arriba del todo).
-   Para **cada uno de los dos targets**, `Pulso` y `PulsoWidgets`:
+3. En el navegador de la izquierda pulsa el proyecto **Pulse** (icono azul arriba del todo).
+   Para **cada uno de los dos targets**, `Pulse` y `PulseWidgets`:
    *Signing & Capabilities* → marca *Automatically manage signing* → **Team: el de Gus, el que pone «(Personal Team)»**.
 4. Si Xcode dice que el bundle identifier no está disponible, cámbialo en los dos targets
    (por ejemplo `es.gusborrell.pulso` → `es.gusborrell.pulso2` y `es.gusborrell.pulso.widgets` →

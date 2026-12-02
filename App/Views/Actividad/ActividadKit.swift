@@ -1,8 +1,8 @@
 import SwiftUI
 import Charts
-import PulsoStore
-import PulsoAnalytics
-import PulsoFeatures
+import PulseStore
+import PulseAnalytics
+import PulseFeatures
 
 // Pieces shared by the Actividad screens (studio C-actividad): heart-rate zones, the live pulse chart, big figures,
 // history lists, and the demo setup the screenshot run needs for live screens.

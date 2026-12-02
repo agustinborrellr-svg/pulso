@@ -1,7 +1,7 @@
 import SwiftUI
 import Charts
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 /// Everything the band gives right now or gave last night, each value with when and how it was measured.
 struct MonitorView: View {
@@ -26,8 +26,8 @@ struct MonitorView: View {
             }
             .padding(16)
         }
-        .background(PulsoBackground())
-        .pulsoTitle("Monitor")
+        .background(PulseBackground())
+        .pulseTitle("Monitor")
         .onAppear { model.setLive(true, client: "monitor") }
         .onDisappear { model.setLive(false, client: "monitor") }
         .task(id: period) {

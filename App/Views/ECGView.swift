@@ -1,6 +1,6 @@
 import SwiftUI
-import PulsoStore
-import PulsoECG
+import PulseStore
+import PulseECG
 
 // MARK: - 14 Electrocardiograma
 

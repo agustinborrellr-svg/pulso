@@ -1,5 +1,5 @@
 import SwiftUI
-import PulsoStore
+import PulseStore
 
 /// «Personalizar Hoy»: the fixed top shown locked, then your blocks to remove or drag into order, and «Añadir bloque».
 struct HoyEditor: View {
@@ -271,7 +271,7 @@ struct BlockThumb: View {
             case .tendencias:
                 ctx.fill(Path(CGRect(x: 6, y: 13, width: 36, height: 10)), with: .color(Hoy.cor.opacity(0.18)))
                 ctx.stroke(wave(size, amp: 4, freq: 2.5, mid: 18), with: .color(Hoy.cor), style: stroke)
-            case .edadPulso:
+            case .pulseAge:
                 var real = Path(); real.move(to: CGPoint(x: 7, y: 14)); real.addLine(to: CGPoint(x: 41, y: 11))
                 ctx.stroke(real, with: .color(Hoy.t3), style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
                 var p = Path(); p.move(to: CGPoint(x: 7, y: 15)); p.addLine(to: CGPoint(x: 41, y: 25))

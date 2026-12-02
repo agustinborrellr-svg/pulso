@@ -1,9 +1,9 @@
 import Foundation
 import UserNotifications
 import UIKit
-import PulsoStore
-import PulsoAnalytics
-import PulsoFeatures
+import PulseStore
+import PulseAnalytics
+import PulseFeatures
 
 extension AppModel {
     /// The single alarm of older versions (UserDefaults) becomes a daily fixed AlarmConfig.

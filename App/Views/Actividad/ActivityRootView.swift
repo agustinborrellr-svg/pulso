@@ -1,8 +1,8 @@
 import SwiftUI
-import PulsoStore
-import PulsoAnalytics
-import PulsoFeatures
-import PulsoIntelligence
+import PulseStore
+import PulseAnalytics
+import PulseFeatures
+import PulseIntelligence
 
 /// 01 · Actividad (02 without the band): the day's effort with steps, calories and zones, the day's activities with
 /// Agregar / Iniciar, the week, your form (load | VO₂), the weekly plan, Respira, Recupera and Mídete.

@@ -1,12 +1,15 @@
 import Foundation
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 /// One card on Inicio. The night-pending, nap question, alarm and bedtime cards are not here: they appear on
 /// their own when relevant and can't be removed.
 struct HomeWidget: Codable, Equatable, Identifiable {
     enum Kind: String, Codable, CaseIterable {
-        case hero, sleep, strainRecovery, plan, stress, vitals, activity, pulsoAge, hrv, respiration, skinTemp, spo2, journal, metric
+        case hero, sleep, strainRecovery, plan, stress, vitals, activity
+        /// Raw value kept: it is what the saved layout of Inicio holds.
+        case pulseAge = "pulsoAge"
+        case hrv, respiration, skinTemp, spo2, journal, metric
     }
 
     enum Size: String, Codable { case small, large }
@@ -40,7 +43,7 @@ struct HomeWidget: Codable, Equatable, Identifiable {
         case .stress: return "Monitor de estrés"
         case .vitals: return "Constantes"
         case .activity: return "Pasos y calorías"
-        case .pulsoAge: return "The Pulse"
+        case .pulseAge: return "The Pulse"
         case .hrv: return "VFC (gráfica)"
         case .respiration: return "Respiración (gráfica)"
         case .skinTemp: return "Temperatura (gráfica)"
@@ -59,7 +62,7 @@ struct HomeWidget: Codable, Equatable, Identifiable {
         case .stress: return "gauge.with.dots.needle.33percent"
         case .vitals: return "square.grid.2x2"
         case .activity: return "shoeprints.fill"
-        case .pulsoAge: return "hourglass"
+        case .pulseAge: return "hourglass"
         case .journal: return "book"
         default: return trendMetric?.icon ?? "square"
         }
@@ -67,7 +70,7 @@ struct HomeWidget: Codable, Equatable, Identifiable {
 
     var allowsSmall: Bool {
         switch kind {
-        case .metric, .hrv, .respiration, .skinTemp, .spo2, .pulsoAge, .activity: return true
+        case .metric, .hrv, .respiration, .skinTemp, .spo2, .pulseAge, .activity: return true
         default: return false
         }
     }

@@ -1,6 +1,6 @@
 import SwiftUI
 import Charts
-import PulsoFeatures
+import PulseFeatures
 
 /// Batería de la pulsera (studio E-tu 05, metric template): level now, how long a charge lasts, the level over
 /// 24 h / 7 d / 30 d (the battery log keeps 30 days) and what spends it. All from `BatteryLog`; nothing when empty.

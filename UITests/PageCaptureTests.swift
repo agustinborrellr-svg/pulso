@@ -3,7 +3,7 @@ import XCTest
 /// Captures every screen of the app from top to bottom, one screenshot per scroll step, into SHOTS_DIR
 /// (passed by CI as TEST_RUNNER_SHOTS_DIR). The frames of each screen are stitched into one long page afterwards.
 final class PageCaptureTests: XCTestCase {
-    /// Screens captured by default (`-PulsoScreen`), tabs first. Any other name works through SHOTS_ONLY, including
+    /// Screens captured by default (`-PulseScreen`), tabs first. Any other name works through SHOTS_ONLY, including
     /// the routes of the redesign (`r.<area>.<name>`, e.g. `r.hoy.monitor`, `r.metric.hrv`: see `Route.named`).
     static let screens = [
         "tab.hoy", "tab.sueno", "tab.actividad", "tab.salud", "tab.tu",
@@ -25,7 +25,7 @@ final class PageCaptureTests: XCTestCase {
 
     func launch(_ screen: String, readyFlag: URL) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-PulsoScreenshots", "YES", "-PulsoScreen", screen, "-AppleLanguages", "(es)", "-AppleLocale", "es_ES"]
+        app.launchArguments = ["-PulseScreenshots", "YES", "-PulseScreen", screen, "-AppleLanguages", "(es)", "-AppleLocale", "es_ES"]
         app.launchEnvironment["PULSO_READY_PATH"] = readyFlag.path
         app.launch()
         return app

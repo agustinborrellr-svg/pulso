@@ -1,7 +1,7 @@
 import SwiftUI
-import PulsoStore
-import PulsoAnalytics
-import PulsoFeatures
+import PulseStore
+import PulseAnalytics
+import PulseFeatures
 
 /// Tab «Sueño» (studio B-sueno 01, and 20 without a night): the night's score and factors, phases, timing, need,
 /// night vitals, naps, tonight and the last 7 nights. Every row opens its route (`Routes+Sueno.swift`).

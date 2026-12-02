@@ -1,9 +1,9 @@
 import SwiftUI
 import Charts
-import PulsoStore
-import PulsoAnalytics
-import PulsoFeatures
-import PulsoIntegrations
+import PulseStore
+import PulseAnalytics
+import PulseFeatures
+import PulseIntegrations
 
 /// The old «Live» tab is now the Actividad root (`ActivityRootView`); the name stays for its helpers.
 struct LiveView: View {
@@ -28,8 +28,8 @@ struct StartActivitySheet: View {
     var body: some View {
         NavigationStack {
             ScrollView { card.padding(16) }
-                .background(PulsoBackground())
-                .pulsoTitle("Registrar actividad")
+                .background(PulseBackground())
+                .pulseTitle("Registrar actividad")
                 .onChange(of: model.liveWorkout != nil) { _, started in if started { isPresented = false } }
         }
     }
@@ -193,8 +193,8 @@ struct WorkoutDetailView: View {
             }
             .padding(16)
         }
-        .background(PulsoBackground())
-        .pulsoTitle("Entreno")
+        .background(PulseBackground())
+        .pulseTitle("Entreno")
         .onAppear {
             let s = model.samples(from: Date(timeIntervalSince1970: TimeInterval(workout.start)),
                                   to: Date(timeIntervalSince1970: TimeInterval(workout.end)))

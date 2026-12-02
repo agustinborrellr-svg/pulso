@@ -1,7 +1,7 @@
 import SwiftUI
 import Charts
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 /// 50 · VO₂ máx: your estimate against people of your age and sex (five bands, percentile, the age median), its trend
 /// (7 d · 30 d · 6 m with the "en la media" band), the age curves, what the estimate is made of, and what it is.

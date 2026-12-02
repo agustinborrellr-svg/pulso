@@ -1,7 +1,7 @@
 import Foundation
 import HealthKit
-import PulsoStore
-import PulsoIntegrations
+import PulseStore
+import PulseIntegrations
 
 /// Apple Health bridge.
 /// - Writes Pulso's measurements (HR, resting HR, HRV, breathing, SpO₂, sleep stages) with stable

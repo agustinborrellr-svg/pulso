@@ -1,9 +1,9 @@
 import SwiftUI
 import UniformTypeIdentifiers
-import PulsoStore
-import PulsoAnalytics
-import PulsoFeatures
-import PulsoIntegrations
+import PulseStore
+import PulseAnalytics
+import PulseFeatures
+import PulseIntegrations
 
 /// The old «Más» screen is now the Tú tab (`YouTab`). Kept as a name for older call sites and its helpers.
 struct MoreView: View {
@@ -439,7 +439,7 @@ struct OnboardingView: View {
                 .padding(.horizontal)
                 .padding(.bottom)
             }
-            .background(PulsoBackground())
+            .background(PulseBackground())
         }
         .preferredColorScheme(.dark)
         .onAppear { profile = model.profile }
@@ -483,7 +483,7 @@ struct OnboardingView: View {
                     }
             .listRowBackground(Theme.card)
         }
-        .pulsoList()
+        .pulseList()
         .scrollContentBackground(.hidden)
     }
 
@@ -653,12 +653,12 @@ enum TuStorage {
 
     static func usage(folder: URL?) -> Usage {
         var u = Usage()
-        u.db = (try? PulsoDatabase.defaultPath()).map { PulsoDatabase.diskSize(path: $0) } ?? 0
+        u.db = (try? PulseDatabase.defaultPath()).map { PulseDatabase.diskSize(path: $0) } ?? 0
         var months: [String] = []
         if let dir = folder, let names = try? FileManager.default.contentsOfDirectory(atPath: dir.path) {
             for name in names {
                 guard let c = BackupPolicy.parse(name) else { continue }
-                let bytes = PulsoDatabase.diskSize(path: dir.appendingPathComponent(name).path)
+                let bytes = PulseDatabase.diskSize(path: dir.appendingPathComponent(name).path)
                 if c.kind == .archive {
                     u.archives += bytes
                     if let m = c.month { months.append(m) }

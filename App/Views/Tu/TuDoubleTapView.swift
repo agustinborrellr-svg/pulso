@@ -1,6 +1,6 @@
 import SwiftUI
-import PulsoFeatures
-import PulsoIntegrations
+import PulseFeatures
+import PulseIntegrations
 
 /// Doble toque (studio E-tu 17): what a double tap on the strap does. Same settings and actions as the old
 /// `DoubleTapView` (Salud keeps that one); only the look is the redesign's.

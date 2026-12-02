@@ -1,6 +1,6 @@
 import SwiftUI
-import PulsoStore
-import PulsoFeatures
+import PulseStore
+import PulseFeatures
 
 /// Tab «Tú» (studio E-tu 01): profile, the strap card, functions, your data and help. Every value is real; a row
 /// whose data doesn't exist shows no value.

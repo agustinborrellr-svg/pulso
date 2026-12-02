@@ -1,9 +1,9 @@
 import Foundation
 import UIKit
-import PulsoStore
-import PulsoAnalytics
-import PulsoFeatures
-import PulsoIntelligence
+import PulseStore
+import PulseAnalytics
+import PulseFeatures
+import PulseIntelligence
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif

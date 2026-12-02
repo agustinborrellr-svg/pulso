@@ -1,7 +1,7 @@
 import SwiftUI
-import PulsoStore
-import PulsoAnalytics
-import PulsoIntegrations
+import PulseStore
+import PulseAnalytics
+import PulseIntegrations
 
 /// 02 Esfuerzo: the day's strain against the coach's target, energy and heart rate, zones, the day's activities, the
 /// week in bars (light / moderate / strenuous days) and «Qué es».

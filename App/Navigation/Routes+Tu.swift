@@ -1,10 +1,10 @@
 import SwiftUI
-import PulsoStore
-import PulsoFeatures
-import PulsoAnalytics
+import PulseStore
+import PulseFeatures
+import PulseAnalytics
 
 // E · Tú (studio APP/E-tu, mapa.md). Owned by the Tú area: add cases here, map them in `TuDestination`, list them
-// in `shots` (`-PulsoScreen r.tu.<name>`). The battery metric goes in `TuMetricDestination`.
+// in `shots` (`-PulseScreen r.tu.<name>`). The battery metric goes in `TuMetricDestination`.
 
 enum TuRoute: AreaRoute {
     /// 02 Perfil.

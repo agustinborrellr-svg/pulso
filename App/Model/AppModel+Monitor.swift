@@ -1,6 +1,6 @@
 import Foundation
-import PulsoStore
-import PulsoAnalytics
+import PulseStore
+import PulseAnalytics
 
 enum HRPeriod: String, CaseIterable, Identifiable {
     case hour, twoHours, day, week, month

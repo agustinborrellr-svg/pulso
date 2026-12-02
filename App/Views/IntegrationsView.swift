@@ -1,7 +1,7 @@
 import SwiftUI
 import AuthenticationServices
-import PulsoFeatures
-import PulsoIntegrations
+import PulseFeatures
+import PulseIntegrations
 
 /// Apple Health, Strava, heart-rate broadcast and file exports.
 struct IntegrationsView: View {
@@ -142,7 +142,7 @@ struct IntegrationsView: View {
     private func connect() {
         connecting = true
         // With the Strava app installed, authorise there (already logged in). It comes back through
-        // pulso://localhost/strava, handled in PulsoApp.onOpenURL.
+        // pulso://localhost/strava, handled in PulseApp.onOpenURL.
         if UIApplication.shared.canOpenURL(URL(string: "strava://")!) {
             UIApplication.shared.open(strava.appAuthorizeURL) { opened in
                 if !opened { webConnect() }
