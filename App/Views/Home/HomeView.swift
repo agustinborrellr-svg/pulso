@@ -24,6 +24,7 @@ struct HomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     HoyHeader()
+                    if HoyConnectionNotice.shows(model) { HoyConnectionNotice() }
                     if model.days.isEmpty {
                         firstRun
                     } else {
@@ -188,6 +189,9 @@ struct HomeView: View {
             editing = true
         case "todayMin":
             shotBlocks = [.actividades, .pulseAge]
+        case "todayOffline":
+            model.strapState = .connecting
+            model.connectStuck = true
         default:
             // "today-<block>": Hoy scrolled to that block (e.g. today-estres).
             if screen.hasPrefix("today-") {

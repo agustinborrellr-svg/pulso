@@ -174,6 +174,11 @@ final class StrapManager: NSObject {
     private var discovered: [UUID: (peripheral: CBPeripheral, strap: DiscoveredStrap)] = [:]
     /// Stops the current scan after a while; replaced on every new scan so an old timer never cuts a new one.
     private var scanTimeout: DispatchWorkItem?
+    /// Failed connection attempts in a row: each retry waits longer (1 s, 2 s, 5 s, 15 s, 30 s, then every minute)
+    /// instead of hammering the radio in a loop. Reset on a successful connection or a manual retry.
+    private var connectFailures = 0
+    private var connectRetry: DispatchWorkItem?
+    static let connectRetryDelays: [TimeInterval] = [1, 2, 5, 15, 30, 60]
 
     /// Raw capture for the Laboratorio screen (accessed on the BLE queue).
     let recorder = FrameRecorder()
@@ -209,6 +214,27 @@ final class StrapManager: NSObject {
     func connect() {
         guard active else { return }
         queue.async { self.connectLocked() }
+    }
+
+    /// Manual retry (pull to refresh, «Reintentar»): drops the pending attempt and the back-off and asks again at once.
+    /// Only ever the paired strap, like `connect`.
+    func retryConnection() {
+        guard active else { return }
+        queue.async {
+            self.connectRetry?.cancel()
+            self.connectRetry = nil
+            self.connectFailures = 0
+            guard !self.state.isConnected, self.state != .scanning else { return }
+            if let p = self.peripheral, p.state == .connecting {
+                // A pending connect can go stale: cancel it and arm a fresh one.
+                self.central.cancelPeripheralConnection(p)
+                self.state = .connecting
+                self.central.connect(p, options: nil)
+                self.log("Reintentando la conexión")
+                return
+            }
+            self.connectLocked()
+        }
     }
 
     /// Looks for nearby straps and lists them. It does NOT connect: the user picks one with `choose`.
@@ -891,6 +917,9 @@ extension StrapManager: CBCentralManagerDelegate {
     }
 
     func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
+        connectFailures = 0
+        connectRetry?.cancel()
+        connectRetry = nil
         resetSession()
         UserDefaults.standard.set(peripheral.identifier.uuidString, forKey: Self.savedPeripheralKey)
         state = .pairing
@@ -899,10 +928,19 @@ extension StrapManager: CBCentralManagerDelegate {
     }
 
     func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: Error?) {
-        log("Fallo al conectar: \(error?.localizedDescription ?? "desconocido")")
         resetSession()
         state = .connecting
-        central.connect(peripheral, options: nil)
+        let delay = Self.connectRetryDelays[min(connectFailures, Self.connectRetryDelays.count - 1)]
+        connectFailures += 1
+        log("Fallo al conectar: \(error?.localizedDescription ?? "desconocido"). Reintento en \(Int(delay)) s")
+        connectRetry?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            guard let self, self.state == .connecting, self.peripheral?.identifier == peripheral.identifier,
+                  peripheral.state == .disconnected else { return }
+            central.connect(peripheral, options: nil)
+        }
+        connectRetry = work
+        queue.asyncAfter(deadline: .now() + delay, execute: work)
     }
 
     func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {

@@ -42,6 +42,11 @@ final class AppModel: ObservableObject {
 
     // Strap
     @Published var strapState: StrapState = .noStrap
+    /// Since when the app has been trying to reach the paired strap without success (nil = connected or not trying).
+    var connectingSince: Date?
+    /// The paired strap has not connected after `connectGrace` of trying: Hoy says so with a retry.
+    @Published var connectStuck = false
+    static let connectGrace: TimeInterval = 20
     @Published var identity = StrapIdentity()
     @Published var battery: Double?
     @Published var charging: Bool?
@@ -512,7 +517,27 @@ final class AppModel: ObservableObject {
         discoveredStraps = []
     }
     func forgetStrap() { strap.forget() }
-    func syncNow() { strap.sync(force: true) }
+    /// Pull to refresh: retries the connection if the strap isn't connected, then downloads.
+    func syncNow() {
+        if !strapState.isConnected { retryConnection() }
+        strap.sync(force: true)
+    }
+
+    func retryConnection() {
+        if strapState == .connecting { watchConnecting() }
+        strap.retryConnection()
+    }
+
+    /// Starts (or restarts) the grace period of a connection attempt; after it, if still not connected, `connectStuck`.
+    private func watchConnecting() {
+        let since = Date()
+        connectingSince = since
+        connectStuck = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.connectGrace) { [weak self] in
+            guard let self, self.connectingSince == since, self.strapState == .connecting else { return }
+            self.connectStuck = true
+        }
+    }
     func buzz() { strap.buzz() }
 
     /// Screens that want the live stream (live view, workout, alarm window, breathing, broadcast).
@@ -840,6 +865,12 @@ extension AppModel: StrapManagerDelegate {
         MainActor.assumeIsolated {
             let wasReady = self.strapState.isConnected
             self.strapState = state
+            if state == .connecting {
+                if self.connectingSince == nil { self.watchConnecting() }
+            } else if state != .pairing {
+                self.connectingSince = nil
+                self.connectStuck = false
+            }
             if !state.isConnected && state != .pairing && state != .pairingRefused {
                 // No link: the last beat must not keep "beating" on screen.
                 self.liveHR = nil

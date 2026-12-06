@@ -361,3 +361,35 @@ struct HoyNotice: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+/// The paired strap isn't connecting (or Bluetooth is off): says so at the top of Hoy with a retry (pull to refresh
+/// does the same). The model raises `connectStuck` after 20 s of trying, so a normal reconnect doesn't flash it.
+struct HoyConnectionNotice: View {
+    @EnvironmentObject var model: AppModel
+
+    static func shows(_ model: AppModel) -> Bool { model.strapState == .bluetoothOff || model.connectStuck }
+
+    var body: some View {
+        let off = model.strapState == .bluetoothOff
+        HStack(spacing: 12) {
+            Image(systemName: off ? "antenna.radiowaves.left.and.right.slash" : "sensor.tag.radiowaves.forward")
+                .font(.system(size: 17)).foregroundStyle(Hoy.t2).frame(width: 24)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(off ? "Bluetooth apagado" : "Pulsera sin conectar").hoyFont(17, .semibold).foregroundStyle(Hoy.t1)
+                Text(off ? "Actívalo para que Pulse se conecte a tu pulsera." : "Acércala al iPhone y toca Reintentar, o desliza Hoy hacia abajo.")
+                    .hoyFont(14).foregroundStyle(Hoy.t2).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+            if !off {
+                Button { model.retryConnection() } label: {
+                    Text("Reintentar").hoyFont(15, .semibold).foregroundStyle(Hoy.t1)
+                        .padding(.horizontal, 14).frame(height: 34)
+                        .background(Hoy.fill, in: Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .hoyCard(padding: 14)
+        .accessibilityElement(children: .contain)
+    }
+}
