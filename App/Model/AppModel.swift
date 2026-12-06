@@ -79,6 +79,11 @@ final class AppModel: ObservableObject {
     @Published var showDayPicker = false
     @Published var profile: Profile
     @Published var analyzing = false
+    /// Oldest and newest second stored by the download in progress (nil = not downloading).
+    @Published var syncSpan: (first: Int, last: Int)?
+    /// A download with a real backlog (more than `catchUpBacklog`) and the analysis after it: Hoy shows the loading ring.
+    @Published var catchingUp = false
+    static let catchUpBacklog = 2 * 3600
     @Published var analysisProgress: Double = 0
     @Published var insights: [Insight] = []
     @Published var errorMessage: String?
@@ -480,6 +485,7 @@ final class AppModel: ObservableObject {
             let message = failure
             Task { @MainActor in
                 self.analyzing = false
+                if self.pendingRecompute == nil, self.syncSpan == nil { self.catchingUp = false }
                 if let message { self.errorMessage = "Error analizando: \(message)" }
                 // Only a complete, successful pass over every day means all stored numbers come from the
                 // current algorithms. A queued full run stamps it itself when it finishes.
@@ -929,8 +935,17 @@ extension AppModel: StrapManagerDelegate {
         }
     }
 
+    nonisolated func strapSyncProgress(firstTs: Int, lastTs: Int) {
+        MainActor.assumeIsolated {
+            self.syncSpan = (firstTs, lastTs)
+            if Int(Date().timeIntervalSince1970) - firstTs > Self.catchUpBacklog { self.catchingUp = true }
+        }
+    }
+
     nonisolated func strapSyncFinished(newRecords: Int, firstTs: Int?, lastTs: Int?, completed: Bool) {
         MainActor.assumeIsolated {
+            self.syncSpan = nil
+            if newRecords == 0 && !self.analyzing { self.catchingUp = false }
             if completed {
                 self.lastSync = Date()
                 try? self.db.set(Date(), for: "lastSync")
@@ -1005,5 +1020,20 @@ extension AppModel: StrapManagerDelegate {
         checkStressAlert(at: date)
         // Live notifications arrive ~1 Hz and keep the app running in the background: drive timers from them.
         tick()
+    }
+}
+
+extension AppModel {
+    /// Loading ring of a big download: the download fills 80 % (how far the stored seconds have reached between the
+    /// oldest one and now; assumes the history comes oldest first, as acked records free the strap from its oldest
+    /// end), the analysis after it the last 20 % (its real
+    /// progress).
+    var catchUpProgress: Double {
+        if let s = syncSpan {
+            let now = Int(Date().timeIntervalSince1970)
+            let covered = Double(s.last - s.first) / Double(max(now - s.first, 1))
+            return 0.8 * min(max(covered, 0), 1)
+        }
+        return analyzing ? 0.8 + 0.2 * analysisProgress : 1
     }
 }

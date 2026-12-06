@@ -19,6 +19,8 @@ enum DS {
     static let segOn = Color(hex: 0x4A4A50)
     static let sep = Color.white.opacity(0.08)
     static let t1 = Color(hex: 0xF3F2EF)
+    /// Red of the icon’s full stop («pulse.»): the brand colour, for the loading ring.
+    static let brand = Color(hex: 0xFF3B4E)
     static let t2 = Color(hex: 0xA3A19C)
     static let t3 = Color(hex: 0x82807B)
 

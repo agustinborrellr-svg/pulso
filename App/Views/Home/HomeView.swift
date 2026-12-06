@@ -16,6 +16,8 @@ struct HomeView: View {
     /// Screenshot runs only: blocks shown without saving them.
     @State private var shotBlocks: [HoyBlock]?
     @State private var bedtimeOpen = false
+    /// Screenshot runs only: draws every block as if it had no data yet.
+    @State private var shotEmpty = false
 
     private var blocks: [HoyBlock] { shotBlocks ?? HoyLayout.decode(blocksRaw) }
 
@@ -25,6 +27,7 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     HoyHeader()
                     if HoyConnectionNotice.shows(model) { HoyConnectionNotice() }
+                    if model.catchingUp { HoyCatchUp() }
                     if model.days.isEmpty {
                         firstRun
                     } else {
@@ -102,7 +105,7 @@ struct HomeView: View {
 
     @ViewBuilder
     private func block(_ b: HoyBlock, day: DaySummary) -> some View {
-        if model.hoyHasData(b, day: day) {
+        if model.hoyHasData(b, day: day) && !shotEmpty {
             switch b {
             case .actividades: HoyActivitiesBlock(day: day)
             case .anoche: HoyAnocheBlock(day: day)
@@ -117,6 +120,9 @@ struct HomeView: View {
             case .meVoyADormir: HoyBedtimeBlock(day: day)
             case .constantes: HoyVitalsBlock()
             }
+        } else {
+            // A block you chose that has nothing to show yet: say what it waits for instead of hiding it.
+            HoyEmptyBlock(block: b)
         }
     }
 
@@ -192,6 +198,15 @@ struct HomeView: View {
         case "todayOffline":
             model.strapState = .connecting
             model.connectStuck = true
+        case "todayEmpty":
+            shotBlocks = [.anoche, .estres, .pulseAge, .cargaSemana]
+            shotEmpty = true
+        case "todayCatchUp":
+            // A download that has reached 03:12 of last night out of a backlog since the day before yesterday.
+            let now = Int(Date().timeIntervalSince1970)
+            let lastNight = Int(Calendar.current.startOfDay(for: Date()).timeIntervalSince1970) + 3 * 3600 + 12 * 60
+            model.syncSpan = (now - 2 * 86_400, min(lastNight, now - 3600))
+            model.catchingUp = true
         default:
             // "today-<block>": Hoy scrolled to that block (e.g. today-estres).
             if screen.hasPrefix("today-") {

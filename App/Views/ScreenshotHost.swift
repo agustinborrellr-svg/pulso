@@ -17,14 +17,14 @@ enum ShotScreen: String, Identifiable {
     case behaviors, cycle, pressure, doubleTap, trendHRV6M, trendsList
     case liveIdle, vitals, vitalDetail, startActivity, intelToday, intelLoad, intelSleep, intelHabits, intelMore
     case breathDetail, breathPrep, breathSession, breathResult
-    case ageBars, todayScrolled, todayEdit, todayAdd, todayMin, todayOffline, dayPicker, healthMonitor, panelHRV, panelTemp, panelSpO2, activityPicker, dayActivities, report1, report2, report3, report4
+    case ageBars, todayScrolled, todayEdit, todayAdd, todayMin, todayOffline, todayCatchUp, todayEmpty, dayPicker, healthMonitor, panelHRV, panelTemp, panelSpO2, activityPicker, dayActivities, report1, report2, report3, report4
 
     var id: String { rawValue }
 
     /// Older names that open a tab root (Salud shows Análisis for `trends`).
     var tab: AppTab? {
         switch self {
-        case .today, .todayScrolled, .todayEdit, .todayMin, .todayOffline, .dayPicker: return .hoy
+        case .today, .todayScrolled, .todayEdit, .todayMin, .todayOffline, .todayCatchUp, .todayEmpty, .dayPicker: return .hoy
         case .health, .trends: return .salud
         case .live, .liveIdle: return .actividad
         case .more: return .tu

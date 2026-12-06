@@ -37,6 +37,22 @@ enum HoyBlock: String, Codable, CaseIterable, Identifiable {
         }
     }
 
+    /// What the block is waiting for, shown in its place on Hoy while it has no data (matches `hoyHasData`).
+    var emptyHint: String {
+        switch self {
+        case .actividades: return "Aparecerá cuando haya datos de este día."
+        case .anoche: return "Aparecerá cuando la pulsera registre una noche con fases de sueño."
+        case .estres: return "Aparecerá cuando la pulsera registre tu estrés de este día."
+        case .tendencias, .constantes: return "Aparecerá tras tu primera noche con la pulsera puesta."
+        case .pulseAge: return "Necesita más días de datos para calcularse."
+        case .estaNoche: return "Aparecerá cuando tengas una alarma o Pulse conozca tu hora de despertar."
+        case .tuSemana: return "Aparecerá cuando tengas recarga, sueño o esfuerzo en los últimos 7 días."
+        case .cargaSemana: return "Necesita unas semanas de esfuerzo para comparar tu carga."
+        case .pasos: return "Aparecerá cuando la pulsera cuente pasos en los últimos 7 días."
+        case .racha, .meVoyADormir: return "Aparecerá cuando haya noches registradas en las últimas 2 semanas."
+        }
+    }
+
     var subtitle: String {
         switch self {
         case .actividades: return "Registro del día y franja de 24 h"

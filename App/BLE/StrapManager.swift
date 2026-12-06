@@ -79,6 +79,8 @@ protocol StrapManagerDelegate: AnyObject {
     func strapLive(heartRate: Int, rr: [Int], at date: Date)
     func strapEvent(_ event: StrapEvent)
     func strapSyncFinished(newRecords: Int, firstTs: Int?, lastTs: Int?, completed: Bool)
+    /// Oldest and newest second stored so far in the running download (about once a second).
+    func strapSyncProgress(firstTs: Int, lastTs: Int)
     func strapLog(_ line: String)
     /// Raw frame the app didn't route (ECG decoders / Laboratorio). Called on the BLE queue.
     func strapUnhandledFrame(_ frame: Frame)
@@ -752,6 +754,9 @@ final class StrapManager: NSObject {
                 if Date().timeIntervalSince(lastSyncProgress) >= 1 {
                     lastSyncProgress = Date()
                     state = .syncing(records: offloadRecords)
+                    if let a = offloadFirst, let b = offloadLast {
+                        DispatchQueue.main.async { self.delegate?.strapSyncProgress(firstTs: a, lastTs: b) }
+                    }
                 }
             } else {
                 send(commands.abortHistorical())
