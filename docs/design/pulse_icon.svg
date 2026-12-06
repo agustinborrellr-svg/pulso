@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Pulse app icon: "pulse." wordmark, off-white on a dark vignette, red full stop. -->
+  <!-- Rendered by make_icon.py with Chromium; on Windows the font resolves to Arial Bold. -->
+  <defs>
+    <radialGradient id="vig" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#1D1D21"/><stop offset="1" stop-color="#08080A"/></radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#vig)"/>
+  <text x="512" y="600" text-anchor="middle" font-family="Helvetica Neue, Arial" font-weight="700" font-size="300" letter-spacing="-12" fill="#F3F2EF">pulse</text>
+  <circle cx="870" cy="582" r="28" fill="#FF3B4E"/>
+</svg>

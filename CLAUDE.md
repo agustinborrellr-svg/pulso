@@ -54,7 +54,7 @@ docs/PROTOCOLO.md       referencia del protocolo BLE de la WHOOP 5.0
   esperar a que Impactor/Sideloadly lo arreglen, un Mac con Xcode, o cuenta de desarrollador + TestFlight.
 - Nuevo: modo demo (35 días), capturas automáticas en CI (commit con `[capturas]` → rama `ci-shots`),
   plan B de emparejamiento (modo secuencial OpenStrap + cambio automático), diagnóstico, «Me voy a dormir»,
-  intents de hábitos, icono rojo (`docs/design/make_icon.py`).
+  intents de hábitos, icono «pulse.» (`docs/design/pulse_icon.svg` + `make_icon.py`).
 - **PulseIntelligence** (`docs/INTELIGENCIA.md`): desviación (Mahalanobis, coherencia, deuda), respuesta a
   la carga, análisis por entreno (FCR, deriva, reserva), ritmo (SRI), hábitos con IC y modelo predictivo
   con validación cronológica y simulador. Pestaña «Análisis».
