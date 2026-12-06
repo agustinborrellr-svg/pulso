@@ -101,12 +101,12 @@ extension AppModel {
 
     // MARK: History
 
-    var liveTests: [LiveTestRecord] { db.get([LiveTestRecord].self, for: "live.tests") ?? [] }
+    var liveTests: [LiveTestRecord] { db.getList(LiveTestRecord.self, for: "live.tests") }
 
     func saveLiveTest(_ r: LiveTestRecord) {
         var all = liveTests
         all.append(r)
-        try? db.set(Array(all.suffix(500)), for: "live.tests")
+        try? db.setList(all, for: "live.tests")
         objectWillChange.send()
     }
 

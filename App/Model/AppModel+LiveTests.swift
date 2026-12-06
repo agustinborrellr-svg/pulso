@@ -181,7 +181,7 @@ extension AppModel {
         liveLab.run = r
     }
 
-    var breathingSessions: [BreathingRecord] { db.get([BreathingRecord].self, for: "live.breathing") ?? [] }
+    var breathingSessions: [BreathingRecord] { db.getList(BreathingRecord.self, for: "live.breathing") }
 
     // MARK: Engine
 
@@ -300,7 +300,7 @@ extension AppModel {
                                       coherenceStart: b.coherenceStart, coherenceEnd: b.coherenceEnd,
                                       coherenceMean: b.coherenceMean, beats: b.beats, scores: r.scores.map(\.hr))
             if end - start >= 30 {
-                try? db.set(Array((breathingSessions + [rec]).suffix(300)), for: "live.breathing")
+                try? db.setList(breathingSessions + [rec], for: "live.breathing")
             }
             return .breathing(rec)
         }

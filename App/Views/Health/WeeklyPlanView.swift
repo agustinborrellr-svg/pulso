@@ -5,10 +5,10 @@ import PulseAnalytics
 extension AppModel {
     static let planKey = "weeklyPlan.goals"
 
-    var planGoals: [PlanGoal] { db.get([PlanGoal].self, for: Self.planKey) ?? [] }
+    var planGoals: [PlanGoal] { db.getList(PlanGoal.self, for: Self.planKey) }
 
     func savePlan(_ goals: [PlanGoal]) {
-        try? db.set(goals, for: Self.planKey)
+        try? db.setList(goals, for: Self.planKey)
         objectWillChange.send()
     }
 

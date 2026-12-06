@@ -229,8 +229,13 @@ extension AppModel {
     }
 
     func hoyStressPoints(for day: DaySummary) -> [(ts: Int, v: Double)] {
+        // Asked twice per redraw (does the block have data, then the curve): cached until `days` changes.
+        if stressPointsCache.version != daysVersion { stressPointsCache = (daysVersion, [:]) }
+        if let hit = stressPointsCache.byDay[day.day] { return hit }
         let w = hoyStressWindow(for: day)
-        return stressReadings(from: w.start, to: w.end)
+        let points = stressReadings(from: w.start, to: w.end)
+        stressPointsCache.byDay[day.day] = points
+        return points
     }
 }
 

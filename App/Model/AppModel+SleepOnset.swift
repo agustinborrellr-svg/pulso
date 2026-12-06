@@ -10,7 +10,7 @@ extension AppModel {
     static let onsetAfterBreathingKey = "sleepOnset.afterBreathing"
     private static let onsetClient = "onsetWatch"
 
-    var onsetTrials: [SleepOnsetWatch.Trial] { db.get([SleepOnsetWatch.Trial].self, for: Self.onsetTrialsKey) ?? [] }
+    var onsetTrials: [SleepOnsetWatch.Trial] { db.getList(SleepOnsetWatch.Trial.self, for: Self.onsetTrialsKey) }
 
     /// On by default: it only costs the strap the live stream for up to 45 min after a 4-7-8 session.
     var onsetAfterBreathing: Bool {
@@ -68,7 +68,7 @@ extension AppModel {
         guard trial.end - trial.start >= 4 * 60 else { return }
         var all = onsetTrials
         all.append(trial)
-        try? db.set(Array(all.suffix(200)), for: Self.onsetTrialsKey)
+        try? db.setList(all, for: Self.onsetTrialsKey)
         objectWillChange.send()
     }
 

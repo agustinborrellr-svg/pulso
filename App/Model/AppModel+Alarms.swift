@@ -13,7 +13,7 @@ extension AppModel {
         let c = Calendar.current.dateComponents([.hour, .minute], from: time)
         alarms = [AlarmConfig(enabled: d.bool(forKey: "pulso.alarm.enabled"), hour: c.hour ?? 7, minute: c.minute ?? 0,
                               weekdays: [1, 2, 3, 4, 5, 6, 7], mode: .fixed)]
-        try? db.set(alarms, for: "alarms")
+        try? db.setList(alarms, for: "alarms")
         d.removeObject(forKey: "pulso.alarm.time")
         d.removeObject(forKey: "pulso.alarm.enabled")
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["pulso.alarm"])
@@ -60,7 +60,7 @@ extension AppModel {
     }
 
     private func persistAlarms() {
-        try? db.set(alarms, for: "alarms")
+        try? db.setList(alarms, for: "alarms")
         if alarms.contains(where: { $0.enabled }) {
             alarmBackup.requestAuthorization()
             NotificationService.shared.requestAuthorization()
@@ -212,7 +212,7 @@ extension AppModel {
     private func completeAlarm(_ s: WakeSession, answered: Bool) {
         if let i = alarms.firstIndex(where: { $0.id == s.planned.alarm.id }) {
             alarms[i] = AlarmPlanner.afterFiring(alarms[i], dayKey: s.planned.dayKey)
-            try? db.set(alarms, for: "alarms")
+            try? db.setList(alarms, for: "alarms")
         }
         if !s.planned.alarm.morningReport {
             markAlertSent("morning.\(s.planned.dayKey)")

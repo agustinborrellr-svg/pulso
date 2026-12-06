@@ -35,15 +35,15 @@ extension AppModel {
 
     // MARK: Blood pressure
 
-    var bloodPressure: [BloodPressureReading] { db.get([BloodPressureReading].self, for: "bp.readings") ?? [] }
+    var bloodPressure: [BloodPressureReading] { db.getList(BloodPressureReading.self, for: "bp.readings") }
 
     func addBloodPressure(_ r: BloodPressureReading) {
-        try? db.set(bloodPressure + [r], for: "bp.readings")
+        try? db.setList(bloodPressure + [r], for: "bp.readings")
         objectWillChange.send()
     }
 
     func removeBloodPressure(_ r: BloodPressureReading) {
-        try? db.set(bloodPressure.filter { $0 != r }, for: "bp.readings")
+        try? db.setList(bloodPressure.filter { $0 != r }, for: "bp.readings")
         objectWillChange.send()
     }
 

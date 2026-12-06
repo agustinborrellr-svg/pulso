@@ -281,14 +281,14 @@ public final class PulseDatabase {
     static let sleepDecisionsKey = "sleep.decisions"
 
     public func sleepDecisions() -> [SleepDecision] {
-        get([SleepDecision].self, for: Self.sleepDecisionsKey) ?? []
+        getList(SleepDecision.self, for: Self.sleepDecisionsKey)
     }
 
-    /// Saves the answer for a daytime sleep, replacing an earlier answer for the same sleep.
+    /// Saves the answer for a daytime sleep, replacing an earlier answer for the same sleep. Answers are never capped.
     public func saveSleepDecision(_ d: SleepDecision) throws {
         var all = sleepDecisions().filter { SleepDecision.overlapFraction($0.start, $0.end, d.start, d.end) < 0.5 }
         all.append(d)
-        try set(all.suffix(400), for: Self.sleepDecisionsKey)
+        try setList(all, for: Self.sleepDecisionsKey)
     }
 
     /// The answer given for a sleep that overlaps this one by at least half (detection moves edges a little).
@@ -302,11 +302,11 @@ public final class PulseDatabase {
 
     /// Automatic workouts the user deleted: detection must not bring them back on the next recompute.
     public func rejectedWorkouts() -> [SleepDecision] {
-        get([SleepDecision].self, for: Self.rejectedWorkoutsKey) ?? []
+        getList(SleepDecision.self, for: Self.rejectedWorkoutsKey)
     }
 
     public func rejectWorkout(start: Int, end: Int) throws {
-        try set((rejectedWorkouts() + [SleepDecision(start: start, end: end, kind: .notSleep)]).suffix(400), for: Self.rejectedWorkoutsKey)
+        try setList(rejectedWorkouts() + [SleepDecision(start: start, end: end, kind: .notSleep)], for: Self.rejectedWorkoutsKey)
     }
 
     public func isRejectedWorkout(start: Int, end: Int) -> Bool {
@@ -570,6 +570,68 @@ public final class PulseDatabase {
         let rows = (try? sql.query("SELECT value FROM kv WHERE key = ?", [.text(key)]) { $0.text(0) }) ?? []
         guard let json = rows.first ?? nil else { return nil }
         return try? decoder.decode(T.self, from: Data(json.utf8))
+    }
+
+    // MARK: - Lists that never lose elements
+
+    /// Elements of a kv list that this version of the app could not decode (written by a newer or older version).
+    /// They are kept here, never deleted, and come back as soon as a version that understands them reads the list.
+    static func unreadableKey(_ key: String) -> String { key + ".unreadable" }
+
+    /// Reads a kv list element by element: one element that does not decode is set aside instead of making the
+    /// whole list read as empty (and the next save overwriting it).
+    public func getList<T: Decodable>(_ type: T.Type, for key: String) -> [T] {
+        let raw = rawList(for: key)
+        let aside = get([String].self, for: Self.unreadableKey(key)) ?? []
+        if aside.isEmpty, let all = raw.whole, let list = try? decoder.decode([T].self, from: all) { return list }
+        let (main, mainBad) = decodeEach(T.self, raw.elements)
+        let (back, _) = decodeEach(T.self, aside)
+        if !mainBad.isEmpty { try? keepUnreadable(mainBad, for: key) }
+        return main + back
+    }
+
+    /// Saves a kv list. Elements set aside as unreadable stay set aside unless they decode now (then the caller got
+    /// them from `getList` and they are part of `list`).
+    public func setList<T: Codable>(_ list: [T], for key: String) throws {
+        let raw = rawList(for: key)
+        if let whole = raw.whole, (try? decoder.decode([T].self, from: whole)) == nil {
+            try keepUnreadable(decodeEach(T.self, raw.elements).bad, for: key)
+        }
+        try set(list, for: key)
+        let aside = get([String].self, for: Self.unreadableKey(key)) ?? []
+        if !aside.isEmpty {
+            let still = decodeEach(T.self, aside).bad
+            if still.count != aside.count { try set(still, for: Self.unreadableKey(key)) }
+        }
+    }
+
+    private func rawList(for key: String) -> (whole: Data?, elements: [String]) {
+        let rows = (try? sql.query("SELECT value FROM kv WHERE key = ?", [.text(key)]) { $0.text(0) }) ?? []
+        guard let json = rows.first ?? nil else { return (nil, []) }
+        let data = Data(json.utf8)
+        guard let array = (try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed])) as? [Any] else {
+            // Not a list at all: keep the whole value aside as one element so it is not lost.
+            return (data, [json])
+        }
+        let elements = array.compactMap { e -> String? in
+            (try? JSONSerialization.data(withJSONObject: e, options: [.fragmentsAllowed])).map { String(decoding: $0, as: UTF8.self) }
+        }
+        return (data, elements)
+    }
+
+    private func decodeEach<T: Decodable>(_ type: T.Type, _ elements: [String]) -> (good: [T], bad: [String]) {
+        var good: [T] = [], bad: [String] = []
+        for e in elements {
+            if let v = try? decoder.decode(T.self, from: Data(e.utf8)) { good.append(v) } else { bad.append(e) }
+        }
+        return (good, bad)
+    }
+
+    private func keepUnreadable(_ bad: [String], for key: String) throws {
+        guard !bad.isEmpty else { return }
+        var aside = get([String].self, for: Self.unreadableKey(key)) ?? []
+        for b in bad where !aside.contains(b) { aside.append(b) }
+        try set(aside, for: Self.unreadableKey(key))
     }
 
     public var profile: Profile {

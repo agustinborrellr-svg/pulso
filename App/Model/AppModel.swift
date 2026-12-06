@@ -59,6 +59,9 @@ final class AppModel: ObservableObject {
     private(set) var daysVersion = 0
     var vitalsCache: (key: String, value: [VitalReading])?
     var tonightPlanCache: (key: String, alarms: [AlarmConfig], profile: Profile, value: SleepPlanner.Plan?)?
+    /// Coach advice and the day's stress curve per day, against `daysVersion` (+ `trainingLoadVersion` for the coach).
+    var coachCache: (version: String, byDay: [String: DailyCoach.Advice]) = ("", [:])
+    var stressPointsCache: (version: Int, byDay: [String: [(ts: Int, v: Double)]]) = (-1, [:])
     /// Edad Pulso and its 26-week trend, computed once per reload instead of on every redraw.
     var sleepCache: [Int64: SleepSession?] = [:]
     var daytimeSleepCache: [String: [SleepSession]] = [:]
@@ -78,7 +81,8 @@ final class AppModel: ObservableObject {
     /// automatic copy is made (it would rotate the good ones out).
     private(set) var dbIsTemporary = false
     @Published var rawSampleCount = 0
-    @Published var trainingLoad: [TrainingLoad.Point] = []
+    @Published var trainingLoad: [TrainingLoad.Point] = [] { didSet { trainingLoadVersion &+= 1 } }
+    private(set) var trainingLoadVersion = 0
 
     // Live
     let stressAlertState = StressAlertState()
@@ -156,7 +160,7 @@ final class AppModel: ObservableObject {
         }
         profile = db.profile
         settings = db.get(FeatureSettings.self, for: "settings") ?? FeatureSettings()
-        alarms = db.get([AlarmConfig].self, for: "alarms") ?? []
+        alarms = db.getList(AlarmConfig.self, for: "alarms")
         alertPrefs = db.get(AlertPreferences.self, for: "alertPrefs") ?? AlertPreferences()
         lastSync = db.get(Date.self, for: "lastSync")
         strap.delegate = self
@@ -275,9 +279,17 @@ final class AppModel: ObservableObject {
 
     /// Strain target and advice for the selected day.
     func coachAdvice(for day: DaySummary) -> DailyCoach.Advice {
+        // Scans every day (health check + load): cached, since Hoy and Actividad ask for it on every redraw.
+        let version = "\(daysVersion)|\(trainingLoadVersion)"
+        if coachCache.version != version { coachCache = (version, [:]) }
+        // The day passed in may be newer than `days` (an edit not yet reloaded): only cache what matches.
+        let cacheable = self.day(day.day) == day
+        if cacheable, let hit = coachCache.byDay[day.day] { return hit }
         let load = trainingLoad.filter { $0.day <= day.day }
-        return DailyCoach.advice(recovery: day.recovery, load: load, health: healthAssessment(for: day),
-                                 sleepDebtMinutes: day.sleepDebtMinutes)
+        let advice = DailyCoach.advice(recovery: day.recovery, load: load, health: healthAssessment(for: day),
+                                       sleepDebtMinutes: day.sleepDebtMinutes)
+        if cacheable { coachCache.byDay[day.day] = advice }
+        return advice
     }
 
     /// Tonight's bedtime plan for the next wake time (alarm, else the usual wake time).

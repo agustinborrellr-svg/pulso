@@ -27,7 +27,7 @@ extension AppModel {
     static let stressAlertLastKey = "pulso.stressAlert.last"
     static let stressAlertRunKey = "pulso.stressAlert.run"
 
-    var breathworkRecords: [BreathworkRecord] { db.get([BreathworkRecord].self, for: Self.breathworkKey) ?? [] }
+    var breathworkRecords: [BreathworkRecord] { db.getList(BreathworkRecord.self, for: Self.breathworkKey) }
 
     func breathworkSettings(_ kind: Breathwork.Kind) -> Breathwork.Settings {
         let all = db.get([String: Breathwork.Settings].self, for: Self.breathworkSettingsKey) ?? [:]
@@ -44,7 +44,7 @@ extension AppModel {
     func saveBreathwork(_ summary: Breathwork.Summary) {
         var all = breathworkRecords
         all.append(BreathworkRecord(summary: summary))
-        try? db.set(Array(all.suffix(500)), for: Self.breathworkKey)
+        try? db.setList(all, for: Self.breathworkKey)
         saveWorkout(Workout(start: summary.start, end: max(summary.end, summary.start + 60), sport: Breathwork.activityName(summary.kind),
                             source: .manual))
         objectWillChange.send()
