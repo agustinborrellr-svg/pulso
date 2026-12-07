@@ -15,11 +15,6 @@ struct CatchUpOverlay: View {
             VStack(spacing: 0) {
                 Spacer()
                 ZStack {
-                    // A soft halo that breathes with the logo.
-                    Circle()
-                        .fill(RadialGradient(colors: [Color.white.opacity(0.10), .clear], center: .center, startRadius: 40, endRadius: 150))
-                        .frame(width: 300, height: 300)
-                        .scaleEffect(breathe ? 1.06 : 0.94)
                     Circle().stroke(Color.white.opacity(0.10), lineWidth: 3)
                     Circle()
                         .trim(from: 0, to: max(p, 0.015))
@@ -34,6 +29,14 @@ struct CatchUpOverlay: View {
                         .scaleEffect(breathe ? 1.03 : 0.98)
                 }
                 .frame(width: 168, height: 168)
+                // A soft halo that breathes with the logo, behind the ring without changing its size.
+                .background {
+                    Circle()
+                        .fill(RadialGradient(colors: [Color.white.opacity(0.10), .clear], center: .center, startRadius: 40, endRadius: 150))
+                        .frame(width: 300, height: 300)
+                        .scaleEffect(breathe ? 1.06 : 0.94)
+                        .allowsHitTesting(false)
+                }
                 VStack(spacing: 6) {
                     Text(title).dsFont(19, .semibold).foregroundStyle(DS.t1)
                     Text(subtitle).dsFont(15).foregroundStyle(DS.t2).multilineTextAlignment(.center)
