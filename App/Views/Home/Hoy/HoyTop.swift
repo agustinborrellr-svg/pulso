@@ -394,60 +394,6 @@ struct HoyConnectionNotice: View {
     }
 }
 
-/// A big download (hours of history) and the analysis after it: the logo in a ring that fills as it goes.
-struct HoyCatchUp: View {
-    @EnvironmentObject var model: AppModel
-
-    var body: some View {
-        let p = model.catchUpProgress
-        VStack(spacing: 14) {
-            ZStack {
-                Circle().stroke(Hoy.fill, lineWidth: 8)
-                Circle()
-                    .trim(from: 0, to: max(p, 0.02))
-                    .stroke(Hoy.brand, style: StrokeStyle(lineWidth: 8, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                    .animation(.easeOut(duration: 0.8), value: p)
-                Image("Logo")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 96, height: 96)
-                    .clipShape(Circle())
-            }
-            .frame(width: 124, height: 124)
-            VStack(spacing: 3) {
-                Text(title).hoyFont(17, .semibold).foregroundStyle(Hoy.t1)
-                Text(subtitle).hoyFont(14).foregroundStyle(Hoy.t2).multilineTextAlignment(.center)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .hoyCard(padding: 20)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(title). \(subtitle)")
-        .accessibilityValue("\(Int(p * 100)) %")
-    }
-
-    private var title: String { model.syncSpan != nil ? "Descargando tus datos" : "Calculando tus métricas" }
-
-    private var subtitle: String {
-        guard let s = model.syncSpan else { return "Sueño, recarga, esfuerzo y estrés con lo nuevo." }
-        return "Ya tienes hasta " + Self.when(s.last) + ". Mantén la pulsera cerca."
-    }
-
-    /// "las 03:12", "las 03:12 de ayer", "el 2 dic a las 03:12".
-    static func when(_ ts: Int) -> String {
-        let d = Date(timeIntervalSince1970: TimeInterval(ts))
-        let cal = Calendar.current
-        let clock = Fmt.clock(d)
-        if cal.isDateInToday(d) { return "las \(clock)" }
-        if cal.isDateInYesterday(d) { return "las \(clock) de ayer" }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "es_ES")
-        f.setLocalizedDateFormatFromTemplate("d MMM")
-        return "el \(f.string(from: d)) a las \(clock)"
-    }
-}
-
 /// A chosen block with no data yet: its name and what it waits for, in a quiet row.
 struct HoyEmptyBlock: View {
     let block: HoyBlock

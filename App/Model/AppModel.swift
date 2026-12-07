@@ -82,7 +82,9 @@ final class AppModel: ObservableObject {
     /// Oldest and newest second stored by the download in progress (nil = not downloading).
     @Published var syncSpan: (first: Int, last: Int)?
     /// A download with a real backlog (more than `catchUpBacklog`) and the analysis after it: Hoy shows the loading ring.
-    @Published var catchingUp = false
+    @Published var catchingUp = false { didSet { if catchingUp != oldValue { catchUpHidden = false } } }
+    /// The user tapped «Seguir usando Pulse» on the loading screen: hidden until the next big download.
+    @Published var catchUpHidden = false
     static let catchUpBacklog = 2 * 3600
     @Published var analysisProgress: Double = 0
     @Published var insights: [Insight] = []

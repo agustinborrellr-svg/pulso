@@ -27,7 +27,6 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     HoyHeader()
                     if HoyConnectionNotice.shows(model) { HoyConnectionNotice() }
-                    if model.catchingUp { HoyCatchUp() }
                     if model.days.isEmpty {
                         firstRun
                     } else {

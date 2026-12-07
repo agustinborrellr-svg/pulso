@@ -16,6 +16,12 @@ struct AppTabs: View {
             }
         }
         .overlay(alignment: .bottom) { bar }
+        .overlay {
+            if model.catchingUp && !model.catchUpHidden {
+                CatchUpOverlay().transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.4), value: model.catchingUp && !model.catchUpHidden)
         .sheet(item: $router.sheet) { r in
             PresentedRoute(route: r).environmentObject(model).environmentObject(router)
         }
