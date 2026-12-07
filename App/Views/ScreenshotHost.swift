@@ -10,7 +10,7 @@ import PulseIntelligence
 enum ShotScreen: String, Identifiable {
     case today, health, sleep, trends, live, more
     case alarms, alarmEditor, notifications, integrations, ecg, ecgDetail, bedtime, lab, workout, onboarding, whatif, intelDetail
-    case guide, guideData, guideRecovery, guideAlarm, whoopImport
+    case guide, guideData, guideRecovery, guideAlarm, whoopImport, onboardingHistory
     case recovery, strain, stress, trendRecovery, trendStrain, trendHRV, device, pairing, deviceAdvanced
     case sleepQuestion, vo2, plan, addActivity
     case scan, coherence, poincare, orthostatic, explorer, calendar, monthly, storage, monitor
@@ -201,6 +201,7 @@ struct ShotDestination: View {
                         Text("Sin entrenos")
                     }
                 case .onboarding: OnboardingView {}
+                case .onboardingHistory: OnboardingView(startPage: 2) {}
                 case .guide: GuideView()
                 case .guideData: GuideView(startPage: 1)
                 case .guideRecovery: GuideView(startPage: 3)

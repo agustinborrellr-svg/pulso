@@ -408,8 +408,14 @@ struct MethodologyView: View {
 struct OnboardingView: View {
     @EnvironmentObject var model: AppModel
     let onDone: () -> Void
-    @State private var page = 0
+    @State private var page: Int
+
+    init(startPage: Int = 0, onDone: @escaping () -> Void) {
+        self.onDone = onDone
+        _page = State(initialValue: startPage)
+    }
     @State private var profile = Profile()
+    @State private var importing = false
 
     var body: some View {
         NavigationStack {
@@ -417,11 +423,12 @@ struct OnboardingView: View {
                 TabView(selection: $page) {
                     welcome.tag(0)
                     profileForm.tag(1)
-                    pairing.tag(2)
+                    history.tag(2)
+                    pairing.tag(3)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .always))
                 Button {
-                    if page < 2 {
+                    if page < 3 {
                         withAnimation { page += 1 }
                     } else {
                         model.saveProfile(profile)
@@ -430,7 +437,7 @@ struct OnboardingView: View {
                         onDone()
                     }
                 } label: {
-                    Text(page < 2 ? "Siguiente" : "Empezar")
+                    Text(page < 3 ? "Siguiente" : "Empezar")
                         .font(.headline)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
@@ -443,6 +450,10 @@ struct OnboardingView: View {
         }
         .preferredColorScheme(.dark)
         .onAppear { profile = model.profile }
+        .sheet(isPresented: $importing) {
+            NavigationStack { WhoopImportView(back: "Bienvenida") }
+                .preferredColorScheme(.dark)
+        }
     }
 
     private var welcome: some View {
@@ -485,6 +496,33 @@ struct OnboardingView: View {
         }
         .pulseList()
         .scrollContentBackground(.hidden)
+    }
+
+    /// Optional: bring the history of the previous app (never named) so Pulse knows your normal values from day one.
+    private var history: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Spacer()
+            Image(systemName: "square.and.arrow.down")
+                .font(.system(size: 34, weight: .medium))
+                .foregroundStyle(.white)
+            Text("¿Vienes de otra app?").font(.title2.bold())
+            Text("Trae tu historial: exporta tus datos en tu app anterior y sube aquí el archivo que te dé. Pulse reconoce el formato solo y conoce tus valores normales desde el primer día.")
+                .foregroundStyle(Theme.secondary)
+            Button { importing = true } label: {
+                Label("Importar mi historial", systemImage: "square.and.arrow.down")
+                    .font(.headline)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 10)
+                    .background(Theme.card, in: Capsule())
+            }
+            .buttonStyle(.plain)
+            Text("Opcional. Puedes hacerlo luego en Tú → Importar historial.")
+                .font(.footnote)
+                .foregroundStyle(Theme.secondary)
+            Spacer()
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var pairing: some View {

@@ -6,6 +6,8 @@ import PulseAnalytics
 /// each one is, then import.
 struct WhoopImportView: View {
     @EnvironmentObject var model: AppModel
+    /// Name of the screen the back pill returns to.
+    var back = "Tú"
     @State private var files: [WhoopExport.File] = []
     @State private var unreadable: [String] = []
     @State private var picking = false
@@ -31,19 +33,19 @@ struct WhoopImportView: View {
     // MARK: 12 Importar
 
     private var pickScreen: some View {
-        DSScreen("Importar", subtitle: "tu historial", back: "Tú") {
+        DSScreen("Importar", subtitle: "tu historial", back: back) {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: "square.and.arrow.down").font(.system(size: 18, weight: .medium)).foregroundStyle(DS.t1).frame(width: 22)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Desde otra app o archivo").dsFont(16, .semibold).foregroundStyle(DS.t1)
-                    Text("En la app de tu pulsera anterior, exporta tus datos. Te llega un .zip: ábrelo en Archivos (se descomprime solo) y elige aquí los CSV.")
+                    Text("Sube aquí los archivos de tu app anterior").dsFont(16, .semibold).foregroundStyle(DS.t1)
+                    Text("En tu app anterior, pide la exportación de tus datos. Elige aquí el .zip tal como te llega, la carpeta o los archivos sueltos: Pulse reconoce cada uno por su contenido.")
                         .dsFont(13.5).foregroundStyle(DS.t2).fixedSize(horizontal: false, vertical: true)
                 }
             }
             .dsCard(padding: 14)
 
             DSGroupLabel("Archivos", note: files.isEmpty ? nil : "\(recognised.count) de \(WhoopExport.Kind.allCases.count)")
-            DSGroup(footer: "Todos opcionales. Puedes elegir varios a la vez; se reconocen por su contenido, en español o en inglés.") {
+            DSGroup(footer: "Todos opcionales. Puedes elegir varios a la vez, en español o en inglés.") {
                 ForEach(WhoopExport.Kind.allCases, id: \.self) { kind in
                     slot(kind)
                 }
@@ -82,9 +84,9 @@ struct WhoopImportView: View {
             .disabled(recognised.isEmpty || working)
             .opacity(recognised.isEmpty ? 0.45 : 1)
             .padding(.top, 8)
-            TuFootnote("Puedes repetirlo: no duplica entrenos ni pisa tu diario. Los días que mida la pulsera mandan sobre los importados.")
+            TuFootnote("Puedes repetirlo: no duplica nada ni pisa tu diario. Con tu historial, Pulse conoce tus valores normales desde el primer día. Los días que mida tu pulsera mandan sobre los importados.")
         }
-        .fileImporter(isPresented: $picking, allowedContentTypes: [.commaSeparatedText, .plainText, .text],
+        .fileImporter(isPresented: $picking, allowedContentTypes: [.zip, .folder, .commaSeparatedText, .plainText, .text],
                       allowsMultipleSelection: true) { r in
             if case .success(let urls) = r { add(urls) }
         }
@@ -103,7 +105,7 @@ struct WhoopImportView: View {
     // MARK: 13 Resultado
 
     private func resultScreen(_ r: WhoopImportSummary) -> some View {
-        DSScreen("Importar", subtitle: "tu historial", back: "Tú") {
+        DSScreen("Importar", subtitle: "tu historial", back: back) {
             Button("Hecho") { result = nil }
                 .buttonStyle(DSButtonStyle(size: .small, gray: true))
         } content: {
@@ -189,24 +191,54 @@ struct WhoopImportView: View {
         max(0, f.text.split(whereSeparator: \.isNewline).count - 1)
     }
 
+    /// Takes a .zip as it arrives, a folder (searched inside) or loose CSV files.
     private func add(_ urls: [URL]) {
         for url in urls {
             let access = url.startAccessingSecurityScopedResource()
             defer { if access { url.stopAccessingSecurityScopedResource() } }
-            let name = url.lastPathComponent
-            guard let data = try? Data(contentsOf: url),
-                  let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .windowsCP1252) else {
-                if !unreadable.contains(name) { unreadable.append(name) }
-                continue
+            if (try? url.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true {
+                let found = FileManager.default.enumerator(at: url, includingPropertiesForKeys: nil,
+                                                           options: [.skipsHiddenFiles])?
+                    .compactMap { $0 as? URL }
+                    .filter { ["csv", "zip"].contains($0.pathExtension.lowercased()) } ?? []
+                if found.isEmpty, !unreadable.contains(url.lastPathComponent) { unreadable.append(url.lastPathComponent) }
+                for f in found { addFile(f) }
+            } else {
+                addFile(url)
             }
-            unreadable.removeAll { $0 == name }
-            let file = WhoopExport.File(name: name, text: text)
-            // One file per kind: a newer pick of the same kind (or the same name) replaces the old one.
-            let kind = WhoopExport.kind(of: text)
-            files.removeAll { $0.name == name || (kind != nil && WhoopExport.kind(of: $0.text) == kind) }
-            files.append(file)
         }
         result = nil
+    }
+
+    private func addFile(_ url: URL) {
+        let name = url.lastPathComponent
+        guard let data = try? Data(contentsOf: url) else { return markUnreadable(name) }
+        if ZipReader.isZip(data) {
+            guard let entries = try? ZipReader.entries(data, keep: { $0.lowercased().hasSuffix(".csv") }) else {
+                return markUnreadable(name)
+            }
+            if entries.isEmpty { return markUnreadable(name) }
+            unreadable.removeAll { $0 == name }
+            for e in entries { addText(e.data, name: (e.name as NSString).lastPathComponent) }
+        } else {
+            addText(data, name: name)
+        }
+    }
+
+    private func addText(_ data: Data, name: String) {
+        guard let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .windowsCP1252) else {
+            return markUnreadable(name)
+        }
+        unreadable.removeAll { $0 == name }
+        let file = WhoopExport.File(name: name, text: text)
+        // One file per kind: a newer pick of the same kind (or the same name) replaces the old one.
+        let kind = WhoopExport.kind(of: text)
+        files.removeAll { $0.name == name || (kind != nil && WhoopExport.kind(of: $0.text) == kind) }
+        files.append(file)
+    }
+
+    private func markUnreadable(_ name: String) {
+        if !unreadable.contains(name) { unreadable.append(name) }
     }
 
     private func workoutLine(_ r: WhoopExport.Stored) -> String {
