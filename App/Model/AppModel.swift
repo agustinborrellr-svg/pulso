@@ -174,6 +174,12 @@ final class AppModel: ObservableObject {
         settings = db.get(FeatureSettings.self, for: "settings") ?? FeatureSettings()
         alarms = db.getList(AlarmConfig.self, for: "alarms")
         alertPrefs = db.get(AlertPreferences.self, for: "alertPrefs") ?? AlertPreferences()
+        // Dec 2026: stress notices during the day were too many (six a day); only the 21:00 summary stays on.
+        if !UserDefaults.standard.bool(forKey: "migration.stressQuiet") {
+            UserDefaults.standard.set(true, forKey: "migration.stressQuiet")
+            alertPrefs.enabled[.stress] = false
+            try? db.set(alertPrefs, for: "alertPrefs")
+        }
         lastSync = db.get(Date.self, for: "lastSync")
         strap.delegate = self
         let database = db

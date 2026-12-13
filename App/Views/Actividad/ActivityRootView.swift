@@ -12,7 +12,7 @@ struct ActivityRootView: View {
     @EnvironmentObject var router: Router
     /// The "sin pulsera" capture draws the disconnected state.
     var forceDisconnected = false
-    @AppStorage(AppModel.stressAlertKey) private var stressAlertOn = true
+    @AppStorage(AppModel.stressMomentKey) private var stressAlertOn = false
     @State private var stress: Double?
     @State private var lastSlow = Date.distantPast
 
@@ -396,7 +396,7 @@ struct ActivityRootView: View {
             .padding(.bottom, 4)
             .background(DS.card, in: RoundedRectangle(cornerRadius: DS.radius, style: .continuous))
             DSGroup {
-                DSToggleRow(label: "Alerta de estrés", subtitle: "Vibra si llevas 5 min quieto con estrés alto", isOn: $stressAlertOn)
+                DSToggleRow(label: "Avisarme en el momento", subtitle: "Vibra si llevas 5 min quieto con estrés alto. Si no, solo el resumen de las 21:00", isOn: $stressAlertOn)
             }
         }
     }

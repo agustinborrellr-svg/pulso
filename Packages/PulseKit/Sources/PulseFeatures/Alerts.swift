@@ -67,7 +67,7 @@ public struct AlertPreferences: Codable, Equatable, Sendable {
     public static let defaultEnabled: [AlertKind: Bool] = [
         .morningReport: true, .bedtime: true, .caffeine: false, .illness: true, .trend: true, .batteryLow: true,
         .offWrist: true, .syncStale: true, .strainReached: true, .overreaching: true, .inactivity: false,
-        .stress: true, .weekly: true,
+        .stress: false, .weekly: true,
     ]
     public static let defaultBuzz: [AlertKind: Bool] = [.inactivity: true, .stress: true, .bedtime: true]
 

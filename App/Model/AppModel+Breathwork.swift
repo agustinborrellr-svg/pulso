@@ -23,7 +23,11 @@ final class StressAlertState {
 extension AppModel {
     static let breathworkKey = "breathwork.sessions"
     static let breathworkSettingsKey = "breathwork.settings"
+    /// The 21:00 stress summary (on by default).
     static let stressAlertKey = "pulso.stressAlert"
+    /// Alerts in the moment (strap tap + notification when stress stays high). Off by default: with them on, a
+    /// normal day brought six; the evening summary says the same once.
+    static let stressMomentKey = "pulse.stressAlert.moments"
     static let stressAlertLastKey = "pulso.stressAlert.last"
     static let stressAlertRunKey = "pulso.stressAlert.run"
 
@@ -60,11 +64,12 @@ extension AppModel {
     }
 
     var stressAlertEnabled: Bool { UserDefaults.standard.object(forKey: Self.stressAlertKey) as? Bool ?? true }
+    var stressMomentAlerts: Bool { UserDefaults.standard.bool(forKey: Self.stressMomentKey) }
 
     /// Called with every live beat: every 30 s, reads your stress from the last minute of beats; still and high for
     /// five minutes, the strap taps you and a notification offers a short breathing session.
     func checkStressAlert(at date: Date) {
-        guard stressAlertEnabled, liveWorkout == nil, !likelyAsleep(date) else { return }
+        guard stressMomentAlerts, liveWorkout == nil, !likelyAsleep(date) else { return }
         let s = stressAlertState
         let now = date.timeIntervalSince1970
         startMotionIfNeeded()
@@ -81,7 +86,7 @@ extension AppModel {
     /// After each download, the same alert from the downloaded minutes, so it also works with the live stream off
     /// (phone locked, app in the background).
     func checkStressFromDownload() {
-        guard stressAlertEnabled, liveWorkout == nil, let today = day(currentDayKey), let cs = today.cycleStart,
+        guard stressMomentAlerts, liveWorkout == nil, let today = day(currentDayKey), let cs = today.cycleStart,
               let newestIndex = today.stressMinutes.lastIndex(where: { $0 != nil }) else { return }
         let origin = today.stressOrigin ?? cs - cs % 60
         let now = Date().timeIntervalSince1970
@@ -164,7 +169,10 @@ extension AppModel {
 
     /// The evening summary at 21:00, refreshed with every analysis so it carries the day's latest numbers.
     func scheduleStressSummary() {
-        guard stressAlertEnabled, let today = day(currentDayKey), let s = stressSplit(for: today) else { return }
+        // Only the calendar day's own summary: before waking, Pulse's day is still yesterday's, and scheduling it
+        // then sent a second 21:00 notice with yesterday's numbers.
+        let calendarDay = DayKey.string(Date())
+        guard stressAlertEnabled, currentDayKey == calendarDay, let today = day(calendarDay), let s = stressSplit(for: today) else { return }
         var at = Calendar.current.dateComponents([.year, .month, .day], from: Date())
         at.hour = 21
         guard let fire = Calendar.current.date(from: at), fire > Date() else { return }
@@ -172,7 +180,14 @@ extension AppModel {
         content.title = "Tu estrés de hoy"
         content.body = Self.stressSummaryText(s)
         let trigger = UNCalendarNotificationTrigger(dateMatching: at, repeats: false)
-        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "stress-summary-\(currentDayKey)", content: content, trigger: trigger))
+        let id = "stress-summary-\(calendarDay)"
+        let center = UNUserNotificationCenter.current()
+        // Any other summary still pending (an older day's, or one scheduled by an earlier version) goes.
+        center.getPendingNotificationRequests { pending in
+            let stale = pending.map(\.identifier).filter { $0.hasPrefix("stress-summary-") && $0 != id }
+            center.removePendingNotificationRequests(withIdentifiers: stale)
+        }
+        center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
     }
 
     private func startMotionIfNeeded() {
