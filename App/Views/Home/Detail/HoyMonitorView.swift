@@ -31,11 +31,11 @@ struct HoyMonitorView: View {
             if let v = stress {
                 RouteLink(.metric(.estres)) {
                     HStack(spacing: 14) {
-                        Image(systemName: "wind").font(.system(size: 17)).foregroundStyle(DS.bien).frame(width: 24)
+                        Image(systemName: "wind").font(.system(size: 17)).foregroundStyle(DS.t3).frame(width: 24)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Estrés").dsFont(17, .semibold).foregroundStyle(DS.t1)
                             Text("\(HoyStress.word(v))\(model.selectedDay >= model.currentDayKey ? " · ahora" : "")")
-                                .dsFont(14, .semibold).foregroundStyle(HoyStress.color(v))
+                                .dsFont(14, v >= 2 ? .semibold : .regular).foregroundStyle(v >= 2 ? DSCalm.off : DS.t2)
                         }
                         Spacer(minLength: 6)
                         Text(Fmt.dec(v)).dsFont(20, .semibold).foregroundStyle(DS.t1)
@@ -70,10 +70,10 @@ struct HoyVitalRow: View {
     var body: some View {
         let r = reading
         let off = r.level == .orange || r.level == .red
-        let ink = DSLevel(r.level)?.ink ?? DS.t2
+        let ink = DSCalm.off
         HStack(spacing: 12) {
             Image(systemName: HoyMonitor.icons[r.id] ?? r.icon).font(.system(size: 16))
-                .foregroundStyle(HoyVital.color(r.id)).frame(width: 26)
+                .foregroundStyle(DS.t3).frame(width: 26)
             VStack(alignment: .leading, spacing: 2) {
                 Text(HoyVital.shortTitle(r.id)).dsFont(17, .medium).foregroundStyle(DS.t1).lineLimit(1).minimumScaleFactor(0.8)
                 Text(off ? HoyVital.capitalized(r.chip) : HoyVital.rangeText(r)).dsFont(14, off ? .semibold : .regular)
@@ -96,7 +96,7 @@ struct HoyVitalRow: View {
     }
 }
 
-/// Track with your range as a faint band and the night as a dot (green inside, the level's colour outside).
+/// Track with your range as a faint band and the night as a dot (white inside, amber outside).
 struct HoyMiniRange: View {
     let reading: VitalReading
 
@@ -107,14 +107,14 @@ struct HoyMiniRange: View {
                 let span = max(o.upperBound - o.lowerBound, 0.0001)
                 let lo = min(o.lowerBound - span * 0.15, reading.raw), hi = max(o.upperBound + span * 0.15, reading.raw)
                 let x = { (v: Double) in w * CGFloat((v - lo) / max(hi - lo, 0.0001)) }
-                let lv = DSLevel(reading.level) ?? .buena
+                let off = reading.level == .orange || reading.level == .red
                 ZStack(alignment: .leading) {
                     Capsule().fill(DS.fill).frame(height: 4)
-                    Rectangle().fill(DS.buena.opacity(0.22))
-                        .overlay(Rectangle().strokeBorder(DS.buena.opacity(0.35), lineWidth: 0.5))
+                    Rectangle().fill(DSCalm.band)
+                        .overlay(Rectangle().strokeBorder(DSCalm.bandEdge, lineWidth: 0.5))
                         .frame(width: max(x(r.upperBound) - x(r.lowerBound), 3), height: 16)
                         .offset(x: x(r.lowerBound))
-                    Circle().fill(lv.mark).overlay(Circle().stroke(DS.card, lineWidth: 2))
+                    Circle().fill(off ? DSCalm.off : DS.t1).overlay(Circle().stroke(DS.card, lineWidth: 2))
                         .frame(width: 11, height: 11)
                         .offset(x: min(max(x(reading.raw) - 5.5, 0), w - 11))
                 }

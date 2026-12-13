@@ -241,12 +241,11 @@ struct HoyMonitor: View {
     private func status(_ readings: [VitalReading], off: [VitalReading]) -> (String, Color) {
         if readings.isEmpty { return ("Tras tu primera noche", Hoy.t3) }
         if readings.allSatisfy({ $0.level == .none }) { return ("Calibrando", Hoy.t3) }
-        if off.isEmpty { return ("Todo en rango", HoyLevel.buena.ink) }
+        if off.isEmpty { return ("Todo en rango", Hoy.t2) }
         if off.count == 1, let r = off.first {
-            return ("\(r.short) \(high(r) ? "alta" : "baja")", (HoyLevel(r.level) ?? .justa).ink)
+            return ("\(r.short) \(high(r) ? "alta" : "baja")", DSCalm.off)
         }
-        let worst = off.map(\.level).max() ?? .orange
-        return ("\(off.count) fuera de rango", (HoyLevel(worst) ?? .justa).ink)
+        return ("\(off.count) fuera de rango", DSCalm.off)
     }
 
     private func high(_ r: VitalReading) -> Bool {
@@ -260,19 +259,20 @@ struct HoyMonitor: View {
     }
 
     private func segment(_ r: VitalReading) -> DSMonitorSegment {
-        let lv = HoyLevel(r.level)
         let bad = r.level == .orange || r.level == .red
-        return DSMonitorSegment(id: r.id, icon: Self.icons[r.id] ?? r.icon, color: lv?.mark ?? Hoy.fill2,
-                                iconColor: bad ? (lv?.ink ?? Hoy.t3) : Hoy.t3,
+        return DSMonitorSegment(id: r.id, icon: Self.icons[r.id] ?? r.icon,
+                                color: r.level == .none ? Hoy.fill2 : (bad ? DSCalm.off : DSCalm.ok),
+                                iconColor: Hoy.t3,
                                 value: bad ? (r.asDeviation ? "\(r.monitorValue)°" : "\(r.value)\(r.unit == "%" ? " %" : "")") : nil,
-                                valueColor: lv?.ink ?? Hoy.t2,
+                                valueColor: DSCalm.off,
                                 accessibilityLabel: r.short,
                                 accessibilityValue: r.level == .none ? "calibrando" : r.chip)
     }
 
     private func stressSegment(_ v: Double) -> DSMonitorSegment {
-        let lv = HoyLevel(stress: v)
-        return DSMonitorSegment(id: "stress", icon: "wind", color: lv.mark, value: Fmt.dec(v), valueColor: lv.ink,
+        let high = v >= 2
+        return DSMonitorSegment(id: "stress", icon: "wind", color: high ? DSCalm.off : DSCalm.ok, value: Fmt.dec(v),
+                                valueColor: high ? DSCalm.off : Hoy.t2,
                                 accessibilityLabel: "Estrés", accessibilityValue: Fmt.dec(v))
     }
 }

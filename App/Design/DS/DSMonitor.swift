@@ -1,5 +1,14 @@
 import SwiftUI
 
+/// The vitals' quiet palette: grey while a value is in your range, one muted amber when it is out (whatever the
+/// severity; the words say how far). Icons stay grey. Gus: «demasiados colores… algo más discreto».
+enum DSCalm {
+    static let ok = Color.white.opacity(0.30)
+    static let off = Color(hex: 0xD6A45E)
+    static let band = Color.white.opacity(0.08)
+    static let bandEdge = Color.white.opacity(0.16)
+}
+
 /// One segment of a segment monitor: a short bar in the level colour with its icon underneath and, when it is out
 /// of range, its value under the icon.
 struct DSMonitorSegment: Identifiable {
@@ -20,7 +29,7 @@ struct DSMonitorSegment: Identifiable {
 /// one optional line of explanation.
 struct DSSegmentMonitor: View {
     var icon: String = "heart.fill"
-    var iconColor: Color = DS.cor
+    var iconColor: Color = DS.t3
     let title: String
     var status: String?
     var statusColor: Color = DS.t3
