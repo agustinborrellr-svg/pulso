@@ -165,6 +165,21 @@ final class StrapManager: NSObject {
     private var autoSync: DispatchWorkItem?
     /// Gap between automatic downloads on a link that stays connected all day.
     static let autoSyncInterval: TimeInterval = 30 * 60
+
+    /// No automatic downloads 01:00-06:00: nothing reads them before morning (the alarm uses the live stream)
+    /// and each one keeps the radio busy. The data waits safely on the strap.
+    static func isQuietHour(_ date: Date, calendar: Calendar = .current) -> Bool {
+        let h = calendar.component(.hour, from: date)
+        return h >= 1 && h < 6
+    }
+
+    /// Delay to the next automatic download: the usual gap, or until 06:00 if it would land in the quiet hours.
+    static func autoSyncDelay(from now: Date, calendar: Calendar = .current) -> TimeInterval {
+        let next = now.addingTimeInterval(autoSyncInterval)
+        guard isQuietHour(next, calendar: calendar),
+              let six = calendar.date(bySettingHour: 6, minute: 0, second: 0, of: next) else { return autoSyncInterval }
+        return max(autoSyncInterval, six.timeIntervalSince(now))
+    }
     private var wantsLive = false
     /// A scan was requested before Bluetooth finished powering on.
     private var wantsScan = false
@@ -495,7 +510,7 @@ final class StrapManager: NSObject {
         autoSync?.cancel()
         let item = DispatchWorkItem { [weak self] in self?.startOffload(force: false) }
         autoSync = item
-        queue.asyncAfter(deadline: .now() + Self.autoSyncInterval, execute: item)
+        queue.asyncAfter(deadline: .now() + Self.autoSyncDelay(from: Date()), execute: item)
     }
 
     private func resetSession() {
@@ -824,7 +839,9 @@ final class StrapManager: NSObject {
             guard r.valid else { return }
             lastVendorRealtime = Date()
             // The live stream keeps the app awake (night, workouts): download now and then on the way.
-            if let last = lastSyncAt, Date().timeIntervalSince(last) > Self.autoSyncInterval { startOffload(force: false) }
+            if !Self.isQuietHour(Date()), let last = lastSyncAt, Date().timeIntervalSince(last) > Self.autoSyncInterval {
+                startOffload(force: false)
+            }
             let hr = Int(r.heartRate), rr = r.rr.map { Int($0) }
             DispatchQueue.main.async { self.delegate?.strapLive(heartRate: hr, rr: rr, at: Date()) }
         case .event(let e):
