@@ -2,6 +2,7 @@ import Foundation
 import HealthKit
 import PulseStore
 import PulseIntegrations
+import PulseAnalytics
 
 /// Apple Health bridge.
 /// - Writes Pulso's measurements (HR, resting HR, HRV, breathing, SpO₂, sleep stages) with stable
@@ -30,9 +31,11 @@ final class HealthExporter {
 
     private var readTypes: Set<HKObjectType> {
         var set: Set<HKObjectType> = [HKObjectType.workoutType(), HKObjectType.electrocardiogramType()]
-        for id in [HKQuantityTypeIdentifier.heartRate, .activeEnergyBurned, .distanceWalkingRunning, .distanceCycling, .distanceSwimming] {
+        for id in [HKQuantityTypeIdentifier.heartRate, .activeEnergyBurned, .distanceWalkingRunning, .distanceCycling, .distanceSwimming,
+                   .stepCount, .restingHeartRate, .vo2Max, .respiratoryRate, .oxygenSaturation] {
             if let t = HKObjectType.quantityType(forIdentifier: id) { set.insert(t) }
         }
+        if let sleep = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) { set.insert(sleep) }
         return set
     }
 
@@ -372,6 +375,74 @@ final class HealthExporter {
                         externalApp: hk.sourceRevision.source.name, distanceMeters: distance)
         w.setExternalID(hk.uuid.uuidString, for: "health")
         return w
+    }
+
+    // MARK: - History in (days without the strap)
+
+    /// Everything other apps keep in Health since `since` that `HealthDays` reads: sleep pieces by source and
+    /// daily statistics. Pulse's own writes are left out (by source), so its exports never come back in.
+    func importHistory(since: Date, calendar: Calendar = .current,
+                       completion: @escaping ([HealthDays.SleepPiece], HealthDays.Daily) -> Void) {
+        guard isAvailable else { return completion([], HealthDays.Daily()) }
+        let notMine = NSCompoundPredicate(notPredicateWithSubpredicate: HKQuery.predicateForObjects(from: [HKSource.default()]))
+        let dates = HKQuery.predicateForSamples(withStart: since, end: Date(), options: [])
+        let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [dates, notMine])
+        let group = DispatchGroup()
+        let lock = NSLock()
+        var pieces: [HealthDays.SleepPiece] = []
+        var daily = HealthDays.Daily()
+
+        if let sleepType = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) {
+            group.enter()
+            let q = HKSampleQuery(sampleType: sleepType, predicate: predicate, limit: HKObjectQueryNoLimit, sortDescriptors: nil) { _, samples, _ in
+                let list: [HealthDays.SleepPiece] = (samples as? [HKCategorySample] ?? []).compactMap { c in
+                    guard let v = HKCategoryValueSleepAnalysis(rawValue: c.value) else { return nil }
+                    let value: HealthDays.SleepValue
+                    switch v {
+                    case .inBed: value = .inBed
+                    case .asleepCore: value = .core
+                    case .asleepDeep: value = .deep
+                    case .asleepREM: value = .rem
+                    case .awake: value = .awake
+                    case .asleepUnspecified: value = .asleep
+                    @unknown default: return nil
+                    }
+                    return HealthDays.SleepPiece(start: Int(c.startDate.timeIntervalSince1970), end: Int(c.endDate.timeIntervalSince1970),
+                                                 value: value, source: c.sourceRevision.source.bundleIdentifier)
+                }
+                lock.lock(); pieces = list; lock.unlock()
+                group.leave()
+            }
+            store.execute(q)
+        }
+
+        let start = calendar.startOfDay(for: since)
+        func collect(_ id: HKQuantityTypeIdentifier, _ options: HKStatisticsOptions,
+                     _ value: @escaping (HKStatistics) -> Double?, _ put: @escaping (String, Double) -> Void) {
+            guard let type = HKObjectType.quantityType(forIdentifier: id) else { return }
+            group.enter()
+            let q = HKStatisticsCollectionQuery(quantityType: type, quantitySamplePredicate: predicate, options: options,
+                                                anchorDate: start, intervalComponents: DateComponents(day: 1))
+            q.initialResultsHandler = { _, results, _ in
+                results?.enumerateStatistics(from: start, to: Date()) { st, _ in
+                    guard let v = value(st) else { return }
+                    let key = DayKey.string(st.startDate, calendar: calendar)
+                    lock.lock(); put(key, v); lock.unlock()
+                }
+                group.leave()
+            }
+            store.execute(q)
+        }
+        let bpm = HKUnit.count().unitDivided(by: .minute())
+        collect(.stepCount, .cumulativeSum, { $0.sumQuantity()?.doubleValue(for: .count()) }) { daily.steps[$0] = Int($1) }
+        collect(.restingHeartRate, .discreteAverage, { $0.averageQuantity()?.doubleValue(for: bpm) }) { daily.restingHR[$0] = $1 }
+        collect(.vo2Max, .discreteAverage, {
+            $0.averageQuantity()?.doubleValue(for: HKUnit(from: "ml/kg*min"))
+        }) { daily.vo2max[$0] = $1 }
+        collect(.respiratoryRate, .discreteAverage, { $0.averageQuantity()?.doubleValue(for: bpm) }) { daily.respiration[$0] = $1 }
+        collect(.oxygenSaturation, .discreteAverage, { $0.averageQuantity()?.doubleValue(for: .percent()) }) { daily.spo2[$0] = $1 * 100 }
+
+        group.notify(queue: .main) { completion(pieces, daily) }
     }
 
     // MARK: - ECG in (Apple Watch)

@@ -27,7 +27,7 @@ struct IntegrationsView: View {
                 }))
                 if model.profile.healthKitEnabled {
                     settingToggle("Guardar mis entrenos en Salud", \.healthWorkouts)
-                    settingToggle("Traer entrenos de otras apps", \.healthImport)
+                    settingToggle("Traer entrenos, y los días sin pulsera", \.healthImport)
                     DSButtonRow(icon: "arrow.up.circle", label: "Enviar datos ahora") { model.exportToHealthIfEnabled() }
                     Button {
                         model.importExternalIfDue(force: true)

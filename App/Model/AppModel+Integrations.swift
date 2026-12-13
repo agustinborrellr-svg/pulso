@@ -116,6 +116,7 @@ extension AppModel {
                 done()
             }
             importAppleWatchECGs(since: since)
+            importHealthHistory()
         }
         if strava.connected, settings.stravaImport {
             pending += 1
@@ -133,6 +134,25 @@ extension AppModel {
             }
         }
         if force && pending == 0 { importStatus = "Nada que importar: activa Apple Salud o conecta Strava." }
+    }
+
+    /// Days without the strap filled from what other apps keep in Apple Health (sleep, resting HR, steps, VO₂ máx,
+    /// breathing, SpO₂). The first time it reads two years back; then from the last read, minus 3 days (late syncs).
+    func importHealthHistory() {
+        let key = "health.history.since"
+        let since = (db.get(Date.self, for: key)?.addingTimeInterval(-3 * 86400)) ?? Date().addingTimeInterval(-730 * 86400)
+        health.requestAuthorization { [weak self] _ in
+            self?.health.importHistory(since: since) { [weak self] pieces, daily in
+                guard let self else { return }
+                let strapDays = Set(self.days.filter { $0.source == "strap" }.map(\.day))
+                let known = Dictionary(((try? self.db.importedDays()) ?? []).map { ($0.day, $0) }, uniquingKeysWith: { a, _ in a })
+                let new = HealthDays.days(nights: HealthDays.nights(pieces), daily: daily, strapDays: strapDays, known: known)
+                for d in new { try? self.db.saveImported(d) }
+                try? self.db.set(Date(), for: key)
+                guard !new.isEmpty else { return }
+                if let first = new.first?.day { self.recompute(fromDay: max(first, DayKey.shift(DayKey.string(Date()), days: -30))) }
+            }
+        }
     }
 
     /// Merges imported workouts: links duplicates, replaces automatic bouts, inserts the rest.
