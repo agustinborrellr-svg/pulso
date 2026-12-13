@@ -78,9 +78,11 @@ public enum SleepAnalyzer {
         }
         s.trend = buckets.map { TrendPoint(ts: $0.ts, hr: $0.hr, hrv: $0.rmssd) }
 
-        // Nightly HRV as WHOOP describes it since 2025: overlapping 5-minute windows every 30 s across the whole
-        // sleep, wake windows removed, weighted average with more weight on likely deep sleep and later in the night.
-        s.hrv = weightedNightHRV(inRange, stages: stages, start: start, end: end)
+        // Nightly HRV: overlapping 5-minute windows every 30 s across the whole sleep, wake windows removed, and
+        // their median. The weighted mean (more weight on deep sleep and the end of the night, the direction the
+        // original describes) ran 7 ms high against it on 7 nights of December (median: 3.9 ms), and much higher on
+        // bad nights (13 dic: 62 vs 41; median 47): a few calm windows pulled the whole night up.
+        s.hrv = Stats.median(nightHRVWindows(inRange, stages: stages, start: start, end: end, deepWeight: 0, lateWeight: 0).values)
 
         // RHR: deep-sleep windows; fall back to the calmest asleep windows of the second half of the night.
         var hrvWindows = buckets.filter { $0.deep && $0.rmssd != nil }
@@ -116,15 +118,13 @@ public enum SleepAnalyzer {
         return s
     }
 
-    /// Extra weight of a window that is all deep sleep, and of the last window of the night vs the first.
-    /// WHOOP does not publish its weights; these only follow the direction it describes.
-    static let deepWeight = 1.0
-    static let lateWeight = 1.0
-
     /// 5-minute RMSSD windows stepped every 30 s; a window counts when at most one of its minutes is awake.
-    /// Weight = (1 + deepWeight × deep share) × (1 + lateWeight × position in the night).
-    static func weightedNightHRV(_ samples: [Sample], stages: [SleepStage], start: Int, end: Int) -> Double? {
-        guard end - start >= 600, !stages.isEmpty else { return nil }
+    /// Weight = (1 + deepWeight × deep share) × (1 + lateWeight × position in the night); the night's HRV is the
+    /// windows' median, the weights stay for comparisons.
+    static func nightHRVWindows(_ samples: [Sample], stages: [SleepStage], start: Int, end: Int,
+                                deepWeight: Double, lateWeight: Double) -> (weighted: Double?, values: [Double]) {
+        var values: [Double] = []
+        guard end - start >= 600, !stages.isEmpty else { return (nil, []) }
         var sum = 0.0, wsum = 0.0
         var t = start
         while t + 300 <= end {
@@ -140,7 +140,8 @@ public enum SleepAnalyzer {
             let w = (1 + deepWeight * deep) * (1 + lateWeight * late)
             sum += w * r
             wsum += w
+            values.append(r)
         }
-        return wsum > 0 ? sum / wsum : nil
+        return (wsum > 0 ? sum / wsum : nil, values)
     }
 }

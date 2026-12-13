@@ -16,17 +16,21 @@ final class WalkStepsTests: XCTestCase {
     }
 
     func testAWalkCountsFromItsFirstStep() {
-        let s = samples([0, 6] + Array(repeating: 2, count: 20) + [0, 0, 0, 0, 0])
-        XCTAssertEqual(Epochs.countedSteps(s).reduce(0) { $0 + $1.steps }, 46)
+        let s = samples([0, 6] + Array(repeating: 2, count: 25) + [0, 0, 0, 0, 0])
+        XCTAssertEqual(Epochs.countedSteps(s).reduce(0) { $0 + $1.steps }, 56)
         let m = Epochs.minutes(s, from: 0, to: 60)
-        XCTAssertEqual(m[0].walkSteps, 46)
-        XCTAssertEqual(m[0].stepsDelta, 46, "the raw counter stays as a movement signal")
+        XCTAssertEqual(m[0].walkSteps, 56)
+        XCTAssertEqual(m[0].stepsDelta, 56, "the raw counter stays as a movement signal")
+        // Pottering about: 46 steps in one go is not a walk yet.
+        let short = samples([0, 6] + Array(repeating: 2, count: 20) + [0, 0, 0, 0, 0])
+        XCTAssertEqual(Epochs.countedSteps(short).reduce(0) { $0 + $1.steps }, 0)
     }
 
     func testShortPausesKeepTheWalkTogether() {
-        // 5 + 5 + 5, 3 s apart: one walk of 15. 4 s apart: three movements of 5.
-        XCTAssertEqual(Epochs.countedSteps(samples([0, 5, 0, 0, 5, 0, 0, 5, 0])).reduce(0) { $0 + $1.steps }, 15)
-        XCTAssertEqual(Epochs.countedSteps(samples([0, 5, 0, 0, 0, 5, 0, 0, 0, 5, 0])).reduce(0) { $0 + $1.steps }, 0)
+        // 10 bursts of 6, 15 s apart (waiting at a crossing): one walk of 60. 16 s apart: ten movements of 6.
+        func bursts(_ gap: Int) -> [Int] { (0..<10).flatMap { _ in [6] + Array(repeating: 0, count: gap - 1) } }
+        XCTAssertEqual(Epochs.countedSteps(samples([0] + bursts(15))).reduce(0) { $0 + $1.steps }, 60)
+        XCTAssertEqual(Epochs.countedSteps(samples([0] + bursts(16))).reduce(0) { $0 + $1.steps }, 0)
     }
 
     func testStepsAcrossAGapStillCount() {

@@ -45,11 +45,13 @@ public typealias RRRun = [Double]
 
 public enum Epochs {
     /// A walk counts once it reaches `minWalkSteps` steps with pauses of at most `walkPause` s. The strap's counter
-    /// credits a bout of 6-7 at once when it thinks you started walking, often with nothing after (an arm movement):
-    /// counting every tick gave 11 400 steps on a day the original app showed 8 900. Fitted to that day: walks under
-    /// 13 steps are 21 % of the counter (9-16 nov), the gap between the two. Recheck with more days.
-    public static let minWalkSteps = 13
-    public static let walkPause = 3
+    /// credits a bout of 6-7 at once when it thinks you started walking, often with nothing after (an arm movement),
+    /// and keeps ticking while you potter about the house. 13 steps / 3 s (fitted to one day in November) still
+    /// counted 34 % more than the original app over 14 nov-12 dic (9 036 vs 6 735 a day). Against the original's
+    /// daily steps of 7-12 dic with the per-second data of those days: 50 steps / 15 s takes the error from
+    /// 2 250 to 1 260 steps a day with no bias (+60); its neighbours (20 s / 75, 8 s / 30) give the same.
+    public static let minWalkSteps = 50
+    public static let walkPause = 15
 
     /// The counter's increments, second by second, that belong to a walk. Across a gap in the data the counter keeps
     /// counting: that jump is kept if a human could have walked it (≤ 3.5 steps/s); larger jumps are resets.
