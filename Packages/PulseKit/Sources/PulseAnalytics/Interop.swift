@@ -436,7 +436,7 @@ public enum WhoopExport {
         fill(\.maxHR); fill(\.avgHR); fill(\.respRate); fill(\.sleepMinutes); fill(\.inBedMinutes); fill(\.lightMinutes)
         fill(\.deepMinutes); fill(\.remMinutes); fill(\.awakeMinutes); fill(\.sleepNeedMinutes); fill(\.sleepDebtMinutes)
         fill(\.sleepPerformance); fill(\.sleepEfficiency); fill(\.sleepConsistency); fill(\.sleepStart); fill(\.sleepEnd)
-        fill(\.cycleStart); fill(\.cycleEnd); fill(\.napMinutes)
+        fill(\.cycleStart); fill(\.cycleEnd); fill(\.napMinutes); fill(\.steps); fill(\.vo2max)
         return m
     }
 

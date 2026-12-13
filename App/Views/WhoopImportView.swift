@@ -18,9 +18,20 @@ struct WhoopImportView: View {
         files.compactMap { f in WhoopExport.kind(of: f.text).map { ($0, f) } }
     }
 
-    private var unrecognised: [WhoopExport.File] {
-        files.filter { WhoopExport.kind(of: $0.text) == nil }
+    /// Files of other apps' exports (`OtherExports`), read into imported days.
+    private var others: [(kinds: [OtherExports.Kind], file: WhoopExport.File)] {
+        files.compactMap { f in
+            guard WhoopExport.kind(of: f.text) == nil, let r = OtherExports.recognise(name: f.name, text: f.text) else { return nil }
+            return (r.kinds, f)
+        }
     }
+
+    private var unrecognised: [WhoopExport.File] {
+        files.filter { WhoopExport.kind(of: $0.text) == nil && OtherExports.recognise(name: $0.name, text: $0.text) == nil }
+    }
+
+    /// The four slots of the CSV export stay as a guide until another app's files are chosen.
+    private var showSlots: Bool { others.isEmpty || !recognised.isEmpty }
 
     var body: some View {
         if let r = result {
@@ -44,10 +55,16 @@ struct WhoopImportView: View {
             }
             .dsCard(padding: 14)
 
-            DSGroupLabel("Archivos", note: files.isEmpty ? nil : "\(recognised.count) de \(WhoopExport.Kind.allCases.count)")
+            DSGroupLabel("Archivos", note: files.isEmpty ? nil : "\(recognised.count + others.count) reconocidos")
             DSGroup(footer: "Todos opcionales. Puedes elegir varios a la vez, en español o en inglés.") {
-                ForEach(WhoopExport.Kind.allCases, id: \.self) { kind in
-                    slot(kind)
+                if showSlots {
+                    ForEach(WhoopExport.Kind.allCases, id: \.self) { kind in
+                        slot(kind)
+                    }
+                }
+                ForEach(otherKinds, id: \.kind) { k in
+                    DSRow(icon: "checkmark.circle.fill", iconColor: DSLevel.buena.mark, label: k.kind.label,
+                          subtitle: k.count == 1 ? "1 archivo" : "\(k.count) archivos")
                 }
                 ForEach(unrecognised, id: \.name) { f in
                     DSRow(icon: "questionmark.circle", iconColor: DSLevel.justa.ink, label: f.name,
@@ -67,9 +84,10 @@ struct WhoopImportView: View {
             Button {
                 working = true
                 let chosen = recognised.map(\.file)
+                let other = others.map(\.file)
                 // Let the spinner draw before the import runs on the main actor.
                 DispatchQueue.main.async {
-                    result = model.importWhoop(chosen)
+                    result = model.importWhoop(chosen, other: other)
                     files = []
                     unreadable = []
                     working = false
@@ -81,12 +99,12 @@ struct WhoopImportView: View {
                 }
             }
             .buttonStyle(DSButtonStyle(tint: DS.recarga, fullWidth: true))
-            .disabled(recognised.isEmpty || working)
-            .opacity(recognised.isEmpty ? 0.45 : 1)
+            .disabled(nothingChosen || working)
+            .opacity(nothingChosen ? 0.45 : 1)
             .padding(.top, 8)
             TuFootnote("Puedes repetirlo: no duplica nada ni pisa tu diario. Con tu historial, Pulse conoce tus valores normales desde el primer día. Los días que mida tu pulsera mandan sobre los importados.")
         }
-        .fileImporter(isPresented: $picking, allowedContentTypes: [.zip, .folder, .commaSeparatedText, .plainText, .text],
+        .fileImporter(isPresented: $picking, allowedContentTypes: [.zip, .folder, .commaSeparatedText, .json, .plainText, .text],
                       allowsMultipleSelection: true) { r in
             if case .success(let urls) = r { add(urls) }
         }
@@ -115,10 +133,10 @@ struct WhoopImportView: View {
                     .foregroundStyle(r.error == nil ? DSLevel.buena.ink : DSLevel.baja.ink)
                     .frame(width: 44, height: 44)
                     .background((r.error == nil ? DSLevel.buena.mark : DSLevel.baja.mark).opacity(0.18), in: Circle())
-                if r.stored.days > 0 {
+                if r.days > 0 {
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text("\(r.stored.days)").dsFont(48, .semibold, relativeTo: .largeTitle).foregroundStyle(DS.t1)
-                        Text(r.stored.days == 1 ? "día" : "días").dsFont(18, .medium).foregroundStyle(DS.t2)
+                        Text("\(r.days)").dsFont(48, .semibold, relativeTo: .largeTitle).foregroundStyle(DS.t1)
+                        Text(r.days == 1 ? "día" : "días").dsFont(18, .medium).foregroundStyle(DS.t2)
                     }
                     Text("en tu historial · líneas base listas").dsFont(15).foregroundStyle(DS.t2)
                 } else if let e = r.error {
@@ -131,11 +149,14 @@ struct WhoopImportView: View {
             .padding(.vertical, 10)
             .dsCard(padding: 16)
 
-            if !r.files.isEmpty || r.stored.journal > 0 {
+            if !r.files.isEmpty || r.stored.journal > 0 || r.otherDays > 0 {
                 DSGroupLabel("Resultado")
                 DSGroup(footer: "Antes de importar, Pulse hizo una copia de seguridad.") {
                     ForEach(r.files, id: \.name) { f in
                         fileRow(f, stored: r.stored)
+                    }
+                    if r.otherDays > 0 {
+                        DSRow(icon: "doc", label: "Historial de otra app", value: "\(r.otherDays) días")
                     }
                     if r.stored.journal > 0 {
                         DSRow(icon: "book.closed", label: "Diario", value: "\(r.stored.journal) respuestas")
@@ -158,8 +179,18 @@ struct WhoopImportView: View {
         return DSRow(icon: "doc", label: title(kind).0, subtitle: sub, value: value)
     }
 
+    private var nothingChosen: Bool { recognised.isEmpty && others.isEmpty }
+
+    /// Other apps' files grouped by what they hold (a monthly export brings dozens of the same kind).
+    private var otherKinds: [(kind: OtherExports.Kind, count: Int)] {
+        OtherExports.Kind.allCases.compactMap { k in
+            let n = others.filter { $0.kinds.first == k }.count
+            return n > 0 ? (k, n) : nil
+        }
+    }
+
     private var importTitle: String {
-        let n = recognised.count
+        let n = recognised.count + others.count
         return n == 0 ? "Importar" : "Importar \(n) archivo\(n == 1 ? "" : "s")"
     }
 
@@ -200,7 +231,7 @@ struct WhoopImportView: View {
                 let found = FileManager.default.enumerator(at: url, includingPropertiesForKeys: nil,
                                                            options: [.skipsHiddenFiles])?
                     .compactMap { $0 as? URL }
-                    .filter { ["csv", "zip"].contains($0.pathExtension.lowercased()) } ?? []
+                    .filter { $0.pathExtension.lowercased() == "zip" || OtherExports.worthReading($0.path) } ?? []
                 if found.isEmpty, !unreadable.contains(url.lastPathComponent) { unreadable.append(url.lastPathComponent) }
                 for f in found { addFile(f) }
             } else {
@@ -214,7 +245,7 @@ struct WhoopImportView: View {
         let name = url.lastPathComponent
         guard let data = try? Data(contentsOf: url) else { return markUnreadable(name) }
         if ZipReader.isZip(data) {
-            guard let entries = try? ZipReader.entries(data, keep: { $0.lowercased().hasSuffix(".csv") }) else {
+            guard let entries = try? ZipReader.entries(data, keep: OtherExports.worthReading) else {
                 return markUnreadable(name)
             }
             if entries.isEmpty { return markUnreadable(name) }

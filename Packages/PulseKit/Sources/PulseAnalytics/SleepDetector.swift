@@ -103,15 +103,73 @@ public enum SleepDetector {
         return merged.filter { $0.length >= config.minBlockMinutes }
     }
 
-    /// Daytime blocks need more evidence than a night: sitting still on the sofa looks like sleep to motion
-    /// alone. Accept one when the strap itself flagged sleep, or when it lasts 30+ minutes with heart rate
-    /// near the sleeping floor (falling asleep lowers HR well below quiet wakefulness).
-    public static func daytimeSleepIsPlausible(_ epochs: ArraySlice<MinuteEpoch>, hrFloor: Double?) -> Bool {
-        let worn = epochs.filter { $0.worn }
-        guard worn.count >= 20 else { return false }
-        let strapAsleep = worn.reduce(0) { $0 + $1.strapAsleepFraction } / Double(worn.count)
-        if strapAsleep >= 0.5 { return true }
-        guard worn.count >= 30, let floor = hrFloor, let hr = Stats.median(worn.compactMap(\.hr)) else { return false }
-        return hr <= min(floor * 1.12, floor + 8)
+    /// The signs `daytimeSleepIsPlausible` weighs, kept apart so the Lab and the tests can see why a block
+    /// was taken or left.
+    public struct DaytimeEvidence: Equatable {
+        /// The strap's own on-device flag says asleep for half the block or more.
+        public var strapAsleep = false
+        /// Median HR near the sleeping floor.
+        public var hrNearFloor = false
+        /// Falling asleep changes the body: HR keeps dropping inside the block, or the wrist warms.
+        public var onsetChange = false
+        /// Share of worn minutes below the stillness threshold.
+        public var stillShare = 0.0
+        public var signs: Int { [strapAsleep, hrNearFloor, onsetChange].filter { $0 }.count }
+    }
+
+    /// Minimum share of still minutes in a daytime block: lying awake in front of the TV still has small
+    /// movements (the remote, the phone, shifting) every few minutes; a nap is almost all still.
+    public static let daytimeStillShare = 0.85
+    public static let onsetHRDrop = 4.0
+    public static let onsetTempRise = 0.3
+
+    public static func daytimeEvidence(_ epochs: [MinuteEpoch], block: Block, stillThreshold thr: Double,
+                                       hrFloor: Double?) -> DaytimeEvidence {
+        var e = DaytimeEvidence()
+        let inBlock = epochs[block.startIndex...block.endIndex].filter { $0.worn }
+        guard !inBlock.isEmpty else { return e }
+        e.strapAsleep = inBlock.reduce(0) { $0 + $1.strapAsleepFraction } / Double(inBlock.count) >= 0.5
+        let hrs = inBlock.compactMap(\.hr)
+        if inBlock.count >= 30, let floor = hrFloor, let hr = Stats.median(hrs) {
+            e.hrNearFloor = hr <= min(floor * 1.12, floor + 8)
+        }
+        let motions = inBlock.map { m -> Bool in
+            if let v = m.motion { return v < thr }
+            return m.posture < 0.05
+        }
+        e.stillShare = Double(motions.filter { $0 }.count) / Double(motions.count)
+        // HR keeps falling after you lie still when you fall asleep; awake, it settles in a few minutes and stays.
+        // First 10 minutes of the block vs its lowest later 10-minute median.
+        if hrs.count >= 20, let first = Stats.median(Array(hrs.prefix(10))) {
+            var lowest = Double.infinity
+            var i = 10
+            while i + 10 <= hrs.count {
+                if let m = Stats.median(Array(hrs[i..<i + 10])) { lowest = min(lowest, m) }
+                i += 5
+            }
+            if first - lowest >= onsetHRDrop { e.onsetChange = true }
+        }
+        // The wrist warms when you fall asleep: second half of the block vs the quarter hour before it
+        // (skipping the 2 minutes right before, often the lying down itself).
+        let preHi = block.startIndex - 2, preLo = max(0, block.startIndex - 17)
+        if preHi > preLo {
+            let tb = epochs[preLo..<preHi].filter { $0.worn }.compactMap(\.temp), ti = inBlock.compactMap(\.temp)
+            if tb.count >= 5, ti.count >= 10, let a = Stats.median(tb), let b = Stats.median(Array(ti.suffix(ti.count / 2))),
+               b - a >= onsetTempRise {
+                e.onsetChange = true
+            }
+        }
+        return e
+    }
+
+    /// Daytime blocks need more evidence than a night: lying still on the sofa or in bed watching TV looks
+    /// like sleep to motion, and can bring HR close to the sleeping floor. Accept one only when it is almost
+    /// all still and at least two of three sleep signs agree (strap flag, HR near the floor, the change of
+    /// falling asleep). The user's answer («No dormí» / «Siesta») always wins over this.
+    public static func daytimeSleepIsPlausible(_ epochs: [MinuteEpoch], block: Block, stillThreshold: Double,
+                                               hrFloor: Double?) -> Bool {
+        guard epochs[block.startIndex...block.endIndex].filter({ $0.worn }).count >= 20 else { return false }
+        let e = daytimeEvidence(epochs, block: block, stillThreshold: stillThreshold, hrFloor: hrFloor)
+        return e.stillShare >= daytimeStillShare && e.signs >= 2
     }
 }

@@ -185,7 +185,7 @@ public final class DayEngine {
         let raw = SleepDetector.blocks(epochs)
         let blocks = raw.map { b in (start: epochs[b.startIndex].ts, end: epochs[b.endIndex].ts + 60) }
         let plausible = Set(raw.filter {
-            SleepDetector.daytimeSleepIsPlausible(epochs[$0.startIndex...$0.endIndex], hrFloor: floor)
+            SleepDetector.daytimeSleepIsPlausible(epochs, block: $0, stillThreshold: thr, hrFloor: floor)
         }.map { epochs[$0.startIndex].ts })
         return (blocks, thr, plausible)
     }

@@ -17,7 +17,8 @@ final class SleepConfidenceNapTests: XCTestCase {
     /// Demo history up to the evening of the 25th, then a night 23:30–07:30 and a day on the 26th with
     /// optional daytime sleep, viewed at 22:00.
     func scenario(daySleep: ClosedRange<Int>?, poorNight: Bool = false, decision: SleepDecision.Kind? = nil,
-                  sofa: ClosedRange<Int>? = nil, manualNap: ClosedRange<Int>? = nil) throws -> (PulseDatabase, [DaySummary]) {
+                  sofa: ClosedRange<Int>? = nil, manualNap: ClosedRange<Int>? = nil,
+                  tv: ClosedRange<Int>? = nil, tvStrapFlag: Bool = false) throws -> (PulseDatabase, [DaySummary]) {
         let db = try PulseDatabase(path: NSTemporaryDirectory() + "pulso-naps-\(UUID().uuidString).sqlite")
         let evening = cal.date(from: DateComponents(year: 2026, month: 10, day: 25, hour: 20))!
         _ = try DemoData.populate(db: db, days: 10, now: evening, calendar: cal, keepRawDays: nil)
@@ -37,6 +38,13 @@ final class SleepConfidenceNapTests: XCTestCase {
                 // Sitting still and awake: no strap sleep flag, HR only a little below the active day.
                 var x = strap.second(t, .awake(hr: 66, motion: 0.008))
                 x.sleepState = 1
+                out.append(x)
+            } else if let q = tv, q.contains(t) {
+                // Lying in bed watching TV: HR close to the sleeping floor and flat, no warming, and a small
+                // movement (the remote, the phone) 20 s of every 4th minute.
+                let fidget = ((t - q.lowerBound) / 60) % 4 == 3 && (t - q.lowerBound) % 60 < 20
+                var x = strap.second(t, .awake(hr: 55, motion: fidget ? 0.09 : 0.004))
+                x.sleepState = tvStrapFlag ? 2 : 1
                 out.append(x)
             } else if let d = daySleep, d.contains(t) {
                 let minute = (t - d.lowerBound) / 60
@@ -132,6 +140,18 @@ final class SleepConfidenceNapTests: XCTestCase {
         let d = try XCTUnwrap(days.first { $0.day == "2026-10-26" })
         XCTAssertTrue(try db.sleeps(from: at(26, 10), to: at(26, 23)).isEmpty, "an hour still and awake is not sleep")
         XCTAssertNil(d.napMinutes)
+    }
+
+    func testLyingInBedWatchingTVIsNotANap() throws {
+        let (db, _) = try scenario(daySleep: nil, tv: at(26, 16)...at(26, 17, 30))
+        XCTAssertTrue(try db.sleeps(from: at(26, 10), to: at(26, 23)).isEmpty,
+                      "90 min lying still with HR near the floor but awake is not a nap")
+    }
+
+    func testTVWithTheStrapFlagStillNeedsRealStillness() throws {
+        let (db, _) = try scenario(daySleep: nil, tv: at(26, 16)...at(26, 17, 30), tvStrapFlag: true)
+        XCTAssertTrue(try db.sleeps(from: at(26, 10), to: at(26, 23)).isEmpty,
+                      "the strap's flag plus a low HR is not enough while you keep moving a little every few minutes")
     }
 
     func testNoDormiSuppressesTheDetectionForGood() throws {
