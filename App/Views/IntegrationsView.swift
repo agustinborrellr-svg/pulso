@@ -19,7 +19,7 @@ struct IntegrationsView: View {
             }
 
             DSGroupLabel("Apple Salud")
-            DSGroup(footer: "Envía FC, FC en reposo, VFC, respiración, SpO₂, fases de sueño y entrenos con su pulso. Trae lo que llegue a Salud de otras apps (Garmin, Strava, Nike, apps de gimnasio…).") {
+            DSGroup(footer: "Envía FC, FC en reposo, VFC, respiración, SpO₂, fases de sueño y entrenos con su pulso. Trae de otras apps los entrenos y, solo en los días sin pulsera, sueño, pasos, FC en reposo, VO₂ máx, respiración y SpO₂.") {
                 DSToggleRow(icon: "heart.fill", iconColor: DS.cor, label: "Conectar con Salud", isOn: Binding(get: { model.profile.healthKitEnabled }, set: { v in
                     var p = model.profile
                     p.healthKitEnabled = v
