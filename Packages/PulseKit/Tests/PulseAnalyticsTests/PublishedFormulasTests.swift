@@ -83,8 +83,10 @@ final class PublishedFormulasTests: XCTestCase {
         XCTAssertEqual(SleepCoach.debt(previousDebt: 100, previousShortfall: 60), 70.3 + 0.289 * 60, accuracy: 1e-9)
         XCTAssertEqual(SleepCoach.debt(previousDebt: 30, previousShortfall: -60), 0, "a long night pays it back")
         XCTAssertEqual(SleepCoach.debt(previousDebt: 180, previousShortfall: 600), SleepCoach.maxDebt)
-        XCTAssertEqual(SleepCoach.performance(sufficiency: 0.8, consistency: 60, efficiency: 0.9), (-28.5 + 69.12 + 21.42 + 17.73) / 100, accuracy: 1e-9)
-        XCTAssertEqual(SleepCoach.performance(sufficiency: 1, consistency: 90, efficiency: 0.95), 1, "capped at 100 %")
+        XCTAssertEqual(SleepCoach.performance(sufficiency: 0.8, consistency: 60, efficiency: 0.9),
+                       1 / (1 + exp(-(-4.959 + 4.175 * 0.8 + 1.795 * 0.6 + 2.124 * 0.9))), accuracy: 1e-9)
+        let best = SleepCoach.performance(sufficiency: 1, consistency: 90, efficiency: 0.95)
+        XCTAssertTrue((0.85...0.95).contains(best), "a great night scores high but not 100 %, got \(best)")
         XCTAssertEqual(SleepCoach.performance(sufficiency: 0.7, consistency: nil, efficiency: 0.9), 0.7)
     }
 

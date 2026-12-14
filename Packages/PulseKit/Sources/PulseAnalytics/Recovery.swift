@@ -152,13 +152,19 @@ public enum SleepCoach {
     }
 
     /// Sleep score, 0–1. Since 2025 WHOOP blends sufficiency, consistency and efficiency (and sleep stress) with
-    /// unpublished weights; fitted to the user's WHOOP export (144 nights, 5.8 points off on held-out nights vs 9.2
-    /// for sufficiency alone): −28.5 + 0.864·sufficiency + 0.357·consistency + 0.197·efficiency, all in %.
+    /// unpublished weights. Fitted to the user's export (181 nights, 2026-12-13) as an S-curve,
+    /// σ(−4.959 + 4.175·sufficiency + 1.795·consistency + 2.124·efficiency) with all three as 0–1: the straight line used
+    /// before (−28.5 + 0.864·s + 0.357·c + 0.197·e, in %) reached 100 % on good nights that the original scores ~80
+    /// (it never went past 87 in six months). Error 6.3 → 5.6 points (6.9 → 5.8 on the last third, fitted without it).
     /// Without a consistency it is the sufficiency.
     public static func performance(sufficiency: Double, consistency: Double?, efficiency: Double?) -> Double {
         guard let c = consistency else { return Stats.clamp(sufficiency, 0, 1) }
-        let e = (efficiency ?? 0.9) * 100
-        return Stats.clamp((-28.5 + 0.864 * sufficiency * 100 + 0.357 * c + 0.197 * e) / 100, 0, 1)
+        return performanceCurve(sufficiency: Stats.clamp(sufficiency, 0, 1), consistency: c / 100, efficiency: efficiency ?? 0.9)
+    }
+
+    /// The S-curve of `performance`, all inputs 0–1.
+    public static func performanceCurve(sufficiency s: Double, consistency c: Double, efficiency e: Double) -> Double {
+        1 / (1 + exp(-(-4.959 + 4.175 * s + 1.795 * c + 2.124 * e)))
     }
 
     /// 0–100 as WHOOP defines it: the likelihood that you are in the same state (asleep or awake) at the same clock

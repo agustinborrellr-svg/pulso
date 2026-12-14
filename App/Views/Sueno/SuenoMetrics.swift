@@ -102,7 +102,7 @@ struct SuenoScoreDetail: View {
     }
 
     /// Points each part adds or takes against your mean of the 30 nights before, with the score's own weights
-    /// (`SleepCoach.performance`: 0,864 suficiencia + 0,357 constancia + 0,197 eficiencia).
+    /// (`SleepCoach.performanceCurve`).
     private func influences() -> [Influence]? {
         guard let d = model.selected, let c = d.sleepConsistency, let slept = d.sleepMinutes, let need = d.sleepNeedMinutes, need > 0
         else { return nil }
@@ -115,7 +115,10 @@ struct SuenoScoreDetail: View {
         let n = Double(base.count)
         let ms = base.map(\.0).reduce(0, +) / n, mc = base.map(\.1).reduce(0, +) / n, me = base.map(\.2).reduce(0, +) / n
         let suff = min(1, slept / need), eff = d.sleepEfficiency ?? 0.9
-        let ps = 86.4 * (suff - ms), pc = 0.357 * (c - mc), pe = 19.7 * (eff - me)
+        // Each part swapped in alone over your means, on the score's own curve.
+        let at = { (s: Double, c: Double, e: Double) in 100 * SleepCoach.performanceCurve(sufficiency: s, consistency: c / 100, efficiency: e) }
+        let mid = at(ms, mc, me)
+        let ps = at(suff, mc, me) - mid, pc = at(ms, c, me) - mid, pe = at(ms, mc, eff) - mid
         func word(_ p: Double, _ up: String, _ down: String) -> String { p >= 0.5 ? up : (p <= -0.5 ? down : "en tu normal") }
         var out = [Influence(icon: "moon.fill", title: "Horas vs. lo necesario", subtitle: "dormiste el \(Int((slept / need * 100).rounded())) %",
                              points: ps, kind: .necesidadSueno),
