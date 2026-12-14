@@ -58,16 +58,16 @@ struct HoyActivitiesBlock: View {
             Spacer(minLength: 6)
             HStack(alignment: .firstTextBaseline, spacing: 5) {
                 if let steps = day.steps, steps > 0 {
-                    Image(systemName: "shoeprints.fill").font(.system(size: 12)).foregroundStyle(Hoy.act)
-                    Text(HoyFmt.thousands(Double(steps))).hoyFont(15, .semibold).foregroundStyle(Hoy.t1)
+                    Image(systemName: "shoeprints.fill").font(.system(size: 12)).foregroundStyle(Hoy.t3)
+                    Text(HoyFmt.thousands(Double(steps))).hoyFont(15, .semibold).foregroundStyle(Hoy.t1).fixedSize()
                     Text("pasos").hoyFont(15).foregroundStyle(Hoy.t2)
                 }
                 if (day.steps ?? 0) > 0, day.kcal != nil {
                     Text("·").hoyFont(15).foregroundStyle(Hoy.t3)
                 }
                 if let kcal = day.kcal {
-                    Image(systemName: "flame.fill").font(.system(size: 12)).foregroundStyle(Hoy.act)
-                    Text(HoyFmt.thousands(kcal)).hoyFont(15, .semibold).foregroundStyle(Hoy.t1)
+                    Image(systemName: "flame.fill").font(.system(size: 12)).foregroundStyle(Hoy.t3)
+                    Text(HoyFmt.thousands(kcal)).hoyFont(15, .semibold).foregroundStyle(Hoy.t1).fixedSize()
                     Text("kcal").hoyFont(15).foregroundStyle(Hoy.t2)
                 }
             }
