@@ -195,7 +195,8 @@ struct HomeView: View {
         case "todayMin":
             shotBlocks = [.actividades, .pulseAge]
         case "todayYesterday":
-            model.selectedDay = DayKey.shift(model.currentDayKey, days: -1)
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            model.selectedDay = DayKey.shift(model.currentDayKey, days: -2)
         case "todayOffline":
             model.strapState = .connecting
             model.connectStuck = true
