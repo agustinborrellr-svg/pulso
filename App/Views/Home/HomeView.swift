@@ -18,6 +18,8 @@ struct HomeView: View {
     @State private var bedtimeOpen = false
     /// Screenshot runs only: draws every block as if it had no data yet.
     @State private var shotEmpty = false
+    /// The scores card's arcs on screen, which drive the pinned row at the top.
+    @State private var arcFrames: [Int: CGRect] = [:]
 
     private var blocks: [HoyBlock] { shotBlocks ?? HoyLayout.decode(blocksRaw) }
 
@@ -31,7 +33,7 @@ struct HomeView: View {
                         firstRun
                     } else {
                         let day = model.selected
-                        HoyScoresCard(day: day)
+                        HoyScoresCard(day: day, collapse: HoyPinnedScores.progress(arcFrames))
                         notes(day)
                         if model.selectedDay == model.currentDayKey {
                             HoyAhora(recent: recentPulse)
@@ -65,6 +67,16 @@ struct HomeView: View {
             }
             .scrollIndicators(.hidden)
             .scrollPosition(id: $scrolledTo, anchor: .top)
+            .coordinateSpace(name: HoyArcFrames.space)
+            .onPreferenceChange(HoyArcFrames.self) { arcFrames = $0 }
+            .overlay(alignment: .top) {
+                if !model.days.isEmpty {
+                    GeometryReader { g in
+                        HoyPinnedScores(day: model.selected, frames: arcFrames, width: g.size.width)
+                    }
+                    .frame(height: HoyPinnedScores.rowHeight)
+                }
+            }
             .task { await screenshotSetup() }
             .task {
                 while !Task.isCancelled {

@@ -188,10 +188,18 @@ private struct ScoreColumn: View {
     let arc: ScoreArc
     let level: ScoreLevel?
     let yesterday: String?
+    var index = 0
+    /// While Hoy is scrolled, a copy of the arc flies to the pinned row; this one steps aside.
+    var arcHidden = false
 
     var body: some View {
         VStack(spacing: 2) {
-            arc.padding(.bottom, 4)
+            arc
+                .opacity(arcHidden ? 0 : 1)
+                .background(GeometryReader { g in
+                    Color.clear.preference(key: HoyArcFrames.self, value: [index: g.frame(in: .named(HoyArcFrames.space))])
+                })
+                .padding(.bottom, 4)
             Text(title).hoyFont(17, .semibold, relativeTo: .headline).foregroundStyle(Hoy.t1)
             if let level {
                 HStack(spacing: 5) {
@@ -215,6 +223,8 @@ private struct ScoreColumn: View {
 struct HoyScoresCard: View {
     @EnvironmentObject var model: AppModel
     let day: DaySummary?
+    /// 0 at rest; above 0 the arcs are drawn by `HoyPinnedScores` on their way to the top.
+    var collapse: CGFloat = 0
 
     var body: some View {
         let prev = day.flatMap { model.day(DayKey.shift($0.day, days: -1)) }
@@ -237,34 +247,135 @@ struct HoyScoresCard: View {
     private func recarga(_ prev: DaySummary?) -> some View {
         let r = day?.recovery
         let lv = r.map(HoyLevel.init(score:))
-        return ScoreColumn(title: "Recarga",
-                           arc: ScoreArc(progress: (r ?? 0) / 100, color: Hoy.recarga,
-                                         value: r.map { "\(Int($0.rounded()))" } ?? (day?.calibrating == true ? "…" : "–"),
-                                         gradient: HoyArcColors.recarga(r ?? 0)),
+        return ScoreColumn(title: "Recarga", arc: Self.recargaArc(day),
                            level: lv.map { ScoreLevel($0.word, Hoy.t1, dot: HoyArcColors.recarga(r ?? 0)[1]) } ?? (day?.calibrating == true ? ScoreLevel("Calibrando", Hoy.t3) : nil),
-                           yesterday: prev?.recovery.map { "\(Int($0.rounded()))" })
+                           yesterday: prev?.recovery.map { "\(Int($0.rounded()))" }, index: 1, arcHidden: collapse > 0)
     }
 
     private func sueno(_ prev: DaySummary?) -> some View {
         let s = day?.sleepPerformance.map { $0 * 100 }
         let lv = s.map(HoyLevel.init(score:))
-        return ScoreColumn(title: "Sueño",
-                           arc: ScoreArc(progress: (s ?? 0) / 100, color: Hoy.sueno, value: s.map { "\(Int($0.rounded()))" } ?? "–",
-                                         gradient: HoyArcColors.sueno),
-                           level: lv.map(ScoreLevel.init),
-                           yesterday: prev?.sleepPerformance.map { "\(Int(($0 * 100).rounded()))" })
+        return ScoreColumn(title: "Sueño", arc: Self.suenoArc(day), level: lv.map(ScoreLevel.init),
+                           yesterday: prev?.sleepPerformance.map { "\(Int(($0 * 100).rounded()))" }, index: 0, arcHidden: collapse > 0)
     }
 
     private func esfuerzo(_ prev: DaySummary?) -> some View {
-        let s = day?.strain
-        // The day's target from the coach (a range on the 0–21 scale), only once there is a recovery to base it on.
-        let target = day.flatMap { d in d.recovery == nil ? nil : model.coachAdvice(for: d).strainTarget }
+        let target = Self.strainTarget(day, model: model)
         let text = target.map { "Objetivo \(Int($0.lowerBound))–\(Int($0.upperBound))" }
-        return ScoreColumn(title: "Esfuerzo",
-                           arc: ScoreArc(progress: (s ?? 0) / 21, color: Hoy.act, value: Fmt.dec(s),
-                                         notch: target.map { $0.lowerBound / 21 }, gradient: HoyArcColors.esfuerzo),
-                           level: text.map { ScoreLevel($0, Hoy.t2) },
-                           yesterday: prev?.strain.map { Fmt.dec($0) })
+        return ScoreColumn(title: "Esfuerzo", arc: Self.esfuerzoArc(day, target: target), level: text.map { ScoreLevel($0, Hoy.t2) },
+                           yesterday: prev?.strain.map { Fmt.dec($0) }, index: 2, arcHidden: collapse > 0)
+    }
+
+    // MARK: Arcs (shared with the pinned row)
+
+    static func recargaArc(_ day: DaySummary?, size: CGFloat = 76, line: CGFloat = 7) -> ScoreArc {
+        let r = day?.recovery
+        return ScoreArc(progress: (r ?? 0) / 100, color: Hoy.recarga,
+                        value: r.map { "\(Int($0.rounded()))" } ?? (day?.calibrating == true ? "…" : "–"),
+                        size: size, line: line, gradient: HoyArcColors.recarga(r ?? 0))
+    }
+
+    static func suenoArc(_ day: DaySummary?, size: CGFloat = 76, line: CGFloat = 7) -> ScoreArc {
+        let s = day?.sleepPerformance.map { $0 * 100 }
+        return ScoreArc(progress: (s ?? 0) / 100, color: Hoy.sueno, value: s.map { "\(Int($0.rounded()))" } ?? "–",
+                        size: size, line: line, gradient: HoyArcColors.sueno)
+    }
+
+    static func esfuerzoArc(_ day: DaySummary?, target: ClosedRange<Double>?, size: CGFloat = 76, line: CGFloat = 7) -> ScoreArc {
+        ScoreArc(progress: (day?.strain ?? 0) / 21, color: Hoy.act, value: Fmt.dec(day?.strain),
+                 notch: target.map { $0.lowerBound / 21 }, size: size, line: line, gradient: HoyArcColors.esfuerzo)
+    }
+
+    /// The day's target from the coach (a range on the 0–21 scale), only once there is a recovery to base it on.
+    static func strainTarget(_ day: DaySummary?, model: AppModel) -> ClosedRange<Double>? {
+        day.flatMap { d in d.recovery == nil ? nil : model.coachAdvice(for: d).strainTarget }
+    }
+}
+
+/// Where each of the card's three arcs is on screen (in the Hoy scroll view's space), so the pinned row can start
+/// its copies exactly there.
+struct HoyArcFrames: PreferenceKey {
+    static let space = "hoyScroll"
+    static var defaultValue: [Int: CGRect] = [:]
+    static func reduce(value: inout [Int: CGRect], nextValue: () -> [Int: CGRect]) {
+        value.merge(nextValue(), uniquingKeysWith: { $1 })
+    }
+}
+
+/// The three scores pinned at the top of Hoy. As the card scrolls up past the top, each arc leaves it, shrinks and
+/// rises with the scroll into a small arc with its name beside it; scrolling back reverses it, following the finger.
+struct HoyPinnedScores: View {
+    @EnvironmentObject var model: AppModel
+    let day: DaySummary?
+    /// The card's arcs, where they are right now.
+    let frames: [Int: CGRect]
+    let width: CGFloat
+
+    static let rowHeight: CGFloat = 50
+    static let smallSize: CGFloat = 30
+    /// Scroll it takes to go from the card to the pinned row.
+    static let distance: CGFloat = 90
+
+    /// 0 while the arcs still sit in the card below the pinned row, 1 once they have reached it.
+    static func progress(_ frames: [Int: CGRect]) -> CGFloat {
+        guard let top = frames.values.map(\.minY).min() else { return 0 }
+        return min(max((rowHeight + 6 - top) / distance, 0), 1)
+    }
+
+    var body: some View {
+        let p = Self.progress(frames)
+        let target = HoyScoresCard.strainTarget(day, model: model)
+        let line = 7 + (3.5 - 7) * p
+        ZStack(alignment: .topLeading) {
+            Rectangle().fill(Hoy.bg)
+                .frame(width: width, height: Self.rowHeight)
+                .overlay(alignment: .bottom) { Rectangle().fill(Hoy.sep).frame(height: 1) }
+                .background(alignment: .bottom) { Hoy.bg.frame(height: 200).offset(y: -Self.rowHeight) }
+                .opacity(Double(p))
+            ForEach(0..<3, id: \.self) { i in
+                item(i, p: p, line: line, target: target)
+            }
+        }
+        .frame(width: width, height: Self.rowHeight, alignment: .topLeading)
+        .opacity(p > 0 ? 1 : 0)
+        .allowsHitTesting(p > 0.9)
+        .accessibilityHidden(p < 0.9)
+    }
+
+    private func item(_ i: Int, p: CGFloat, line: CGFloat, target: ClosedRange<Double>?) -> some View {
+        let big = frames[i] ?? CGRect(x: width * (CGFloat(i) + 0.5) / 3 - 38, y: -200, width: 76, height: 76)
+        let small = Self.smallSize
+        let size = big.width + (small - big.width) * p
+        let label = Self.labelWidth[i] * p
+        let slot = width / 3
+        // Small: arc then name, the pair centred in its third.
+        let smallArcX = slot * CGFloat(i) + (slot - (small + 6 + Self.labelWidth[i])) / 2 + small / 2
+        let arcX = big.midX + (smallArcX - big.midX) * p
+        let arcY = big.midY + (Self.rowHeight / 2 - big.midY) * p
+        let arc: ScoreArc = i == 0 ? HoyScoresCard.suenoArc(day, size: size, line: line)
+            : (i == 1 ? HoyScoresCard.recargaArc(day, size: size, line: line)
+               : HoyScoresCard.esfuerzoArc(day, target: target, size: size, line: line))
+        return RouteLink(Self.route(i)) {
+            HStack(spacing: 6 * p) {
+                arc
+                Text(Self.titles[i]).hoyFont(14, .semibold).foregroundStyle(Hoy.t1)
+                    .fixedSize()
+                    .frame(width: label, alignment: .leading)
+                    .clipped()
+                    .opacity(Double(max(0, p * 2 - 1)))
+            }
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
+        // The pair's centre: the arc's centre moved right by half of what the name adds.
+        .position(x: arcX + (6 * p + label) / 2, y: arcY)
+    }
+
+    private static let titles = ["Sueño", "Recarga", "Esfuerzo"]
+    private static let labelWidth: [CGFloat] = [46, 60, 66]
+
+    private static func route(_ i: Int) -> Route {
+        i == 0 ? .sueno(.noche(day: nil)) : (i == 1 ? .metric(.recarga) : .metric(.esfuerzo))
     }
 }
 
