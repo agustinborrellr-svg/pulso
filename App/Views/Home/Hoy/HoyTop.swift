@@ -137,8 +137,8 @@ struct ScoreArc: View {
                     .rotationEffect(.degrees(135))
                     .animation(.easeOut(duration: 0.6), value: progress)
             }
-            if let notch {
-                // A short tick across the outer edge of the arc.
+            if let notch, size >= 50 {
+                // A short tick across the outer edge of the arc (not on the small arcs of the pinned row).
                 let angle = Angle.degrees(135 + 270 * min(max(notch, 0), 1))
                 Capsule().fill(Hoy.t1)
                     .frame(width: line + 7, height: 2.2)
