@@ -688,7 +688,7 @@ final class AppModel: ObservableObject {
         guard save, Date().timeIntervalSince(w.start) >= 60 else { return }
         var workout = Workout(start: Int(w.start.timeIntervalSince1970), end: Int(Date().timeIntervalSince1970),
                               sport: w.sport, source: .live,
-                              strain: Strain.score(load: w.load),
+                              strain: Strain.workoutScore(load: w.load),
                               avgHR: w.hrCount > 0 ? w.hrSum / Double(w.hrCount) : 0,
                               maxHR: Double(w.maxHR), kcal: w.kcal)
         if let p = w.planID, let plan = IntervalPlan.presets.first(where: { $0.id == p }) { workout.notes = plan.name }

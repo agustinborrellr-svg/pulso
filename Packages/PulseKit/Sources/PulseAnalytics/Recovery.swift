@@ -53,10 +53,14 @@ public struct Baselines: Equatable {
 /// the app can explain the score.
 ///
 /// Coefficients fitted to 142 nights of WHOOP's own recovery from the user's export (2026-11-02), with WHOOP's HRV,
-/// RHR and sleep as inputs: logit(rec) = −2.166 + 0.504·zHRV − 0.049·zRHR + 4.096·sufficiency. On the last 30 % of
+/// RHR and sleep as inputs: logit(rec) = −2.166 + 0.504·zHRV − 0.049·zRHR + 4.096·sufficiency (first fit). On the last 30 % of
 /// the nights (not used to fit) it is off by 7.9 points on average; the previous weighted-z model was off by ~11 and
 /// read 9 points low. In those nights breathing rate, skin temperature and SpO₂ added nothing, so they stay out of the
 /// score (the health monitor watches them).
+///
+/// Refitted 2026-12-14 on 181 days of the newer export (same inputs): −1.442 + 0.467·zHRV − 0.111·zRHR +
+/// 2.933·sufficiency, 6.6 → 6.1 points on its own inputs, and with Pulse's inputs on the 42 days both bands wore
+/// 10.4 → 9.4. Fitted on the first 65 % of days it still beats the old coefficients on the rest (7.1 vs 7.3).
 public enum Recovery {
     public struct Result: Equatable {
         public var score: Double?
@@ -65,10 +69,10 @@ public enum Recovery {
         public var skinTempDeviation: Double?
     }
 
-    public static let intercept = -2.166
-    public static let hrvWeight = 0.504
-    public static let rhrWeight = -0.049
-    public static let sleepWeight = 4.096
+    public static let intercept = -1.442
+    public static let hrvWeight = 0.467
+    public static let rhrWeight = -0.111
+    public static let sleepWeight = 2.933
     /// Sleep sufficiency of a normal night: the sleep factor is measured from here so a day at your baselines is the
     /// neutral of the waterfall.
     public static let usualSufficiency = 0.85

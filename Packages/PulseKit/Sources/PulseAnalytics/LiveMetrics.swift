@@ -434,6 +434,6 @@ extension Strain {
     /// Inverse of `score(load:)`: the load behind a strain value (to keep adding live minutes to it).
     public static func load(score: Double) -> Double {
         guard score > 0 else { return 0 }
-        return exp(score * log(1 + ceilingLoad) / 21) - 1
+        return dayKnee * (exp(min(score, 21) / dayScale) - 1)
     }
 }

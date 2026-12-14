@@ -9,7 +9,7 @@ import PulseStore
 public final class DayEngine {
     /// Version of the derived numbers (days, sleeps, workouts). Bump it whenever an algorithm changes: the app
     /// then recomputes every day from the raw seconds it still has.
-    public static let derivedVersion = 18
+    public static let derivedVersion = 19
 
     /// Daytime sleeps shorter than this are naps unless the user says otherwise.
     public static let napLimit = 3 * 3600
@@ -324,7 +324,7 @@ public final class DayEngine {
                 continue
             }
             let ws = Strain.compute(we, model: model)
-            workouts[i].strain = (ws.strain * 10).rounded() / 10
+            workouts[i].strain = (Strain.workoutScore(load: ws.load) * 10).rounded() / 10
             workouts[i].zoneMinutes = ws.zoneMinutes
             workouts[i].avgHR = ws.avgHR ?? 0
             workouts[i].maxHR = ws.maxHR ?? 0

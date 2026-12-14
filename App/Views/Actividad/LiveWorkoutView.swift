@@ -184,7 +184,7 @@ struct LiveWorkoutView: View {
             }
             DSDivider()
             DSStatStrip(stats: [
-                DSStat(label: "Esfuerzo", value: Fmt.dec(Strain.score(load: w.load))),
+                DSStat(label: "Esfuerzo", value: Fmt.dec(Strain.workoutScore(load: w.load))),
                 DSStat(label: "Calorías", value: Fmt.int(w.kcal), unit: "kcal"),
                 DSStat(label: "FC media", value: w.hrCount > 0 ? "\(Int(w.hrSum / Double(w.hrCount)))" : "–", unit: "lpm"),
                 DSStat(label: "FC máx", value: w.maxHR > 0 ? "\(w.maxHR)" : "–", unit: "lpm"),

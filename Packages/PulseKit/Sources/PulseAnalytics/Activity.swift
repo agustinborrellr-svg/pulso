@@ -58,12 +58,25 @@ public enum Strain {
         return Stats.clamp(0.08 + (p - 0.4) * 10, 0, 6)
     }
 
-    /// The load (TRIMP-like) at which strain reaches 21.
-    public static let ceilingLoad = 4000.0
+    /// Day strain = `dayScale` · ln(1 + load / `dayKnee`), 0–21. Fitted to the original band's day strain on the
+    /// user's export (2026-12-13, 29 days with matching data): the old 21·ln(1 + load)/ln(4001) read long active days
+    /// 3–4 points low (12-dic 13,8 vs 17,6) and quiet ones ~1 high; error 1,26 → 0,91 (0,98 leaving each day out).
+    public static let dayScale = 3.934
+    public static let dayKnee = 3.372
+    /// The load at which day strain reaches 21.
+    public static var ceilingLoad: Double { dayKnee * (exp(21 / dayScale) - 1) }
 
     public static func score(load: Double) -> Double {
         guard load > 0 else { return 0 }
-        return Stats.clamp(21 * log(1 + load) / log(1 + ceilingLoad), 0, 21)
+        return Stats.clamp(dayScale * log(1 + load / dayKnee), 0, 21)
+    }
+
+    /// A workout's own strain. The original band scores any workout from about 4,4 and then grows almost linearly
+    /// with its load (52 workouts measured by both bands, 2026 export): 4,33 + 9,23·ln(1 + load/100) is off by 0,37
+    /// (0,39 leaving each out) against 1,4 with the day curve.
+    public static func workoutScore(load: Double) -> Double {
+        guard load > 0 else { return 0 }
+        return Stats.clamp(4.33 + 9.232 * log(1 + load / 100), 0, 21)
     }
 
     public struct Result: Equatable {
@@ -124,8 +137,9 @@ public enum Calories {
         }
     }
 
-    /// Resting expenditure over BMR: digestion and small movements (fitted, see `keytelWeight`).
-    public static let restingFactor = 1.05
+    /// Resting expenditure over BMR: digestion and small movements (fitted, see `keytelWeight`). 1.05 read days
+    /// ~90 kcal under the original band on 29 days of the 2026-12-13 export; 1.10 takes the error 103 → 72 kcal.
+    public static let restingFactor = 1.10
 
     /// How much of Keytel's estimate above resting a minute at `p` of heart-rate reserve gets. Keytel was fitted on
     /// exercise and overshoots at everyday heart rates: the original strap's own workouts (270, 2026 export) gave

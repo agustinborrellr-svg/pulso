@@ -66,9 +66,12 @@ final class AnalyticsTests: XCTestCase {
     func testStrainScale() {
         XCTAssertEqual(Strain.score(load: 0), 0)
         XCTAssertEqual(Strain.score(load: Strain.ceilingLoad), 21, accuracy: 0.001)
-        let hour3 = Strain.score(load: 180)
+        let hour3 = Strain.workoutScore(load: 180)
         XCTAssertTrue((11...15).contains(hour3), "60 min at 70% HRR should be a solid workout, got \(hour3)")
         XCTAssertLessThan(Strain.score(load: 30), Strain.score(load: 180))
+        XCTAssertLessThan(Strain.workoutScore(load: 5), Strain.workoutScore(load: 30))
+        XCTAssertEqual(Strain.workoutScore(load: 0), 0)
+        XCTAssertEqual(Strain.load(score: Strain.score(load: 250)), 250, accuracy: 1e-6)
     }
 
     func testRecoveryRespondsToHRV() {

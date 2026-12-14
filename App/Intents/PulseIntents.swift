@@ -73,7 +73,7 @@ struct StopWorkoutIntent: AppIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let model = AppModel.shared
         guard let w = model.liveWorkout else { return .result(dialog: "No hay ningún entreno en marcha.") }
-        let strain = Strain.score(load: w.load)
+        let strain = Strain.workoutScore(load: w.load)
         model.stopWorkout(save: true)
         return .result(dialog: IntentDialog(stringLiteral: String(format: "Entreno guardado. Esfuerzo %.1f, %d kilocalorías.", strain, Int(w.kcal))))
     }

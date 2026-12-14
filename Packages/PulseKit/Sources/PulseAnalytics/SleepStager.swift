@@ -91,7 +91,7 @@ public enum SleepStager {
     /// 16-nov, 10 nights against the reference band (sweep of `wakeBias` × `wakeHRRise` × `wakeMotionFactor`): REM and
     /// arousals lift the pulse well over 5 lpm without waking up, so only a big rise (20) keeps a still run awake, with
     /// `wakeBias` −3. Awake error over the nights 248 → 123 min (≈ +17 → 0 min a night), four stages 800 → 716.
-    static let wakeHRRise = 20.0
+    static let wakeHRRise = 12.0
     static let wakeMotionFactor = 4.0
 
     /// Scores as light every wake run inside the night with neither a pulse rise of `wakeHRRise` lpm over the local
@@ -181,8 +181,11 @@ public enum SleepStager {
     /// Calibration of the stage priors (log scale) against the original band's own staging on the same nights
     /// (see `docs/CALCULOS-REFERENCIA-2026-11-02.md`): negative `wakeBias` scores fewer minutes awake. `deepBias` was
     /// refitted with the per-hour detrending on 5 nights (leaving each night out picks 0.55 every time).
-    static let wakeBias = -3.0
-    static let deepBias = 0.55
+    /// 2026-12-14, 12 nights with both bands (9–16 nov, 7–13 dic): wake −3 → −1 with `wakeHRRise` 20 → 12, deep 0.55 →
+    /// 0.4, deep reads pulse and its spread more (−0.9/−0.7 → −1.5/−1.0) and REM no longer uses RMSSD. Error in the four
+    /// stages, each night predicted from the other eleven: 1136 → 838 min (awake 216 → 153, deep 277 → 187).
+    static let wakeBias = -1.0
+    static let deepBias = 0.4
     static let remBias = 0.3
 
     /// Emission log-scores per stage then Viterbi with sticky transitions.
@@ -198,9 +201,9 @@ public enum SleepStager {
             let remPrior = i < 60 ? -1.6 : (pos > 0.5 ? 0.4 : 0.0)
             let wake = 1.3 * f.motion[i] + 0.4 * f.hr[i] + 1.4 * f.wakeVote[i] + log(0.10) - 0.6 + wakeBias
             let light = log(0.47)
-            let deep = -0.9 * f.hr[i] - 0.7 * f.hrVar[i] + 0.35 * f.rmssd[i] - 0.5 * f.motion[i]
+            let deep = -1.5 * f.hr[i] - 1.0 * f.hrVar[i] + 0.35 * f.rmssd[i] - 0.5 * f.motion[i]
                 + log(0.18) + deepPrior + deepBias - 0.8 * f.wakeVote[i] - (noDeep.contains(i) ? 5 : 0)
-            let rem = 0.55 * f.hr[i] + 0.75 * f.hrVar[i] - 0.3 * f.rmssd[i] - 0.6 * f.motion[i]
+            let rem = 0.55 * f.hr[i] + 0.75 * f.hrVar[i] - 0.6 * f.motion[i]
                 + log(0.22) + remPrior + remBias - 0.8 * f.wakeVote[i]
             emit[i] = [wake, light, deep, rem]
         }

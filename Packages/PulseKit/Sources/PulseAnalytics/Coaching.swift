@@ -46,7 +46,7 @@ public enum TrainingLoad {
     /// Load (TRIMP-like) that produced `strain` (inverse of `Strain.score`).
     public static func load(fromStrain strain: Double) -> Double {
         guard strain > 0 else { return 0 }
-        return exp(min(strain, 21) / 21 * log(1 + Strain.ceilingLoad)) - 1
+        return Strain.load(score: strain)
     }
 
     /// Daily load as Edwards TRIMP: minutes in each heart-rate zone × the zone number. Linear in time, so a

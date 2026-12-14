@@ -153,7 +153,7 @@ extension AppModel {
         let hr = liveHR ?? 0
         let status = intervalStatus
         let state = WorkoutActivityAttributes.ContentState(
-            heartRate: hr, zone: hr > 0 ? heartRateModel.zone(Double(hr)) : 0, strain: Strain.score(load: w.load),
+            heartRate: hr, zone: hr > 0 ? heartRateModel.zone(Double(hr)) : 0, strain: Strain.workoutScore(load: w.load),
             kcal: Int(w.kcal), step: status?.step, stepEnds: status.map { Date().addingTimeInterval(TimeInterval($0.remaining)) })
         Task { await activity.update(ActivityContent(state: state, staleDate: Date().addingTimeInterval(60))) }
         #endif

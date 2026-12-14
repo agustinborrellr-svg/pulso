@@ -88,15 +88,15 @@ final class PublishedFormulasTests: XCTestCase {
         XCTAssertEqual(SleepCoach.performance(sufficiency: 0.7, consistency: nil, efficiency: 0.9), 0.7)
     }
 
-    /// Recovery = 100·σ(−2.166 + 0.504·zHRV − 0.049·zRHR + 4.096·sufficiency), fitted to the user's WHOOP export.
+    /// Recovery = 100·σ(a + b·zHRV + c·zRHR + d·sufficiency), fitted to the user's export.
     func testRecoveryFollowsTheFittedModel() {
         let b = Baselines(lnHRV: Baseline(center: log(60), spread: 0.15, count: 20), rhr: Baseline(center: 52, spread: 2, count: 20))
         let at = Recovery.compute(hrv: 60, rhr: 52, resp: nil, skinTemp: nil, spo2: nil, sleepSufficiency: 0.85, baselines: b)
-        XCTAssertEqual(at.score!, (100 / (1 + exp(-(-2.166 + 4.096 * 0.85)))).rounded())
+        XCTAssertEqual(at.score!, (100 / (1 + exp(-(Recovery.intercept + Recovery.sleepWeight * 0.85)))).rounded())
         XCTAssertEqual(at.score!, RecoveryWaterfall.neutral.rounded(), "a night at your baselines is the waterfall's neutral")
         let good = Recovery.compute(hrv: 60 * exp(0.15), rhr: 50, resp: nil, skinTemp: nil, spo2: nil, sleepSufficiency: 1, baselines: b)
-        XCTAssertEqual(good.score!, (100 / (1 + exp(-(-2.166 + 0.504 - 0.049 * -1 + 4.096)))).rounded())
-        XCTAssertEqual(good.contributors.reduce(0) { $0 + $1.impact }, 0.504 + 0.049 + 4.096 * 0.15, accuracy: 1e-9)
+        XCTAssertEqual(good.score!, (100 / (1 + exp(-(Recovery.intercept + Recovery.hrvWeight + Recovery.rhrWeight * -1 + Recovery.sleepWeight)))).rounded())
+        XCTAssertEqual(good.contributors.reduce(0) { $0 + $1.impact }, Recovery.hrvWeight - Recovery.rhrWeight + Recovery.sleepWeight * 0.15, accuracy: 1e-9)
     }
 
     func testPlannerGoals() {
