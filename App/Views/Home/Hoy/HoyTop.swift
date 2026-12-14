@@ -105,24 +105,22 @@ struct ScoreArc: View {
             Circle().trim(from: 0, to: Self.sweep)
                 .stroke(Hoy.fill, style: StrokeStyle(lineWidth: line, lineCap: .round))
                 .rotationEffect(.degrees(135))
-            if let g = gradient, g.count >= 2 {
+            if let g = gradient, g.count >= 2, progress > 0.01, value != "–" {
                 Circle().trim(from: 0, to: Self.sweep * p)
                     .stroke(AngularGradient(colors: g, center: .center, startAngle: .degrees(0),
                                             endAngle: .degrees(360 * Self.sweep * max(p, 0.02))),
                             style: StrokeStyle(lineWidth: line, lineCap: .round))
                     .rotationEffect(.degrees(135))
-                if progress > 0.01 && value != "–" {
-                    // The start cap in the first colour (the gradient wraps its last colour there).
-                    Circle().fill(g[0]).frame(width: line, height: line)
-                        .offset(x: size / 2).rotationEffect(.degrees(135))
-                    Circle().fill(g[g.count - 1])
-                        .frame(width: line + 3, height: line + 3)
-                        .shadow(color: g[g.count - 1].opacity(0.85), radius: breathe ? 7 : 3)
-                        .scaleEffect(breathe ? 1.12 : 0.94)
-                        .offset(x: size / 2)
-                        .rotationEffect(.degrees(135 + 270 * p))
-                }
-            } else {
+                // The start cap in the first colour (the gradient wraps its last colour there).
+                Circle().fill(g[0]).frame(width: line, height: line)
+                    .offset(x: size / 2).rotationEffect(.degrees(135))
+                Circle().fill(g[g.count - 1])
+                    .frame(width: line + 3, height: line + 3)
+                    .shadow(color: g[g.count - 1].opacity(0.85), radius: breathe ? 7 : 3)
+                    .scaleEffect(breathe ? 1.12 : 0.94)
+                    .offset(x: size / 2)
+                    .rotationEffect(.degrees(135 + 270 * p))
+            } else if gradient == nil {
                 Circle().trim(from: 0, to: Self.sweep * p)
                     .stroke(color, style: StrokeStyle(lineWidth: line, lineCap: .round))
                     .rotationEffect(.degrees(135))
