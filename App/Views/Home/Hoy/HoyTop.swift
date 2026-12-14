@@ -72,11 +72,22 @@ struct HoyHeader: View {
 
 // MARK: - Scores
 
-/// Gradients of the three scores on Hoy: deep at the start of the arc, bright at its tip.
+/// Gradients of the three scores on Hoy, in plain colours: deep at the start of the arc, bright at its tip. Sleep is
+/// violet, effort orange, and recharge goes by how it is: red low, yellow middling, green good (like the health monitor).
 enum HoyArcColors {
-    static let sueno = [Color(hex: 0x4B3FC4), Color(hex: 0xB3A6FF)]
-    static let recarga = [Color(hex: 0x16806E), Color(hex: 0x6FE8C0)]
-    static let esfuerzo = [Color(hex: 0xC9452A), Color(hex: 0xFFB26B)]
+    static let sueno = [Color(hex: 0x5A49D8), Color(hex: 0x9A8BF3)]
+    static let esfuerzo = [Color(hex: 0xD9621F), Color(hex: 0xFFA552)]
+    static let rojo = [Color(hex: 0xB8432E), Color(hex: 0xF07A5F)]
+    static let amarillo = [Color(hex: 0xC99A1E), Color(hex: 0xF6D46A)]
+    static let verde = [Color(hex: 0x3B8A3F), Color(hex: 0x7FD474)]
+
+    static func recarga(_ score: Double) -> [Color] {
+        switch HoyLevel(score: score) {
+        case .baja: return rojo
+        case .justa: return amarillo
+        case .buena, .excelente: return verde
+        }
+    }
 }
 
 /// Open arc (270°, gap at the bottom) with the value in the middle; an optional notch marks a target. With a
@@ -229,8 +240,8 @@ struct HoyScoresCard: View {
         return ScoreColumn(title: "Recarga",
                            arc: ScoreArc(progress: (r ?? 0) / 100, color: Hoy.recarga,
                                          value: r.map { "\(Int($0.rounded()))" } ?? (day?.calibrating == true ? "…" : "–"),
-                                         gradient: HoyArcColors.recarga),
-                           level: lv.map(ScoreLevel.init) ?? (day?.calibrating == true ? ScoreLevel("Calibrando", Hoy.t3) : nil),
+                                         gradient: HoyArcColors.recarga(r ?? 0)),
+                           level: lv.map { ScoreLevel($0.word, Hoy.t1, dot: HoyArcColors.recarga(r ?? 0)[1]) } ?? (day?.calibrating == true ? ScoreLevel("Calibrando", Hoy.t3) : nil),
                            yesterday: prev?.recovery.map { "\(Int($0.rounded()))" })
     }
 
