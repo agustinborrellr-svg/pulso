@@ -4,6 +4,11 @@ import PulseStore
 /// Computes every per-night metric for a sleep period: stages, HRV, resting HR, respiration,
 /// SpO₂, skin temperature, latency, disturbances and an overnight trend.
 public enum SleepAnalyzer {
+    /// The strap's raw night skin temperature on the original band's scale. Against 42 nights of both (2026-12-13
+    /// export) the raw median read 1.2 °C low and swung about twice as much night to night (16 nights 0.5 °C off the
+    /// usual against 9); 18.96 + 0.471·raw is off by 0.21 °C (leaving each night out), the offset alone by 0.32.
+    public static func skinTempCalibrated(_ raw: Double) -> Double { 18.96 + 0.471 * raw }
+
     public static func analyze(samples: [Sample], start: Int, end: Int, isNap: Bool, manual: Bool,
                                stillThreshold: Double? = nil, existingID: Int64? = nil) -> SleepSession {
         let inRange = Epochs.slice(samples, from: start, to: end)
@@ -114,7 +119,7 @@ public enum SleepAnalyzer {
         let spo2 = asleepEpochs.flatMap { $0.spo2 }
         s.spo2 = spo2.count >= 10 ? Stats.median(spo2) : nil
         let temps = asleepEpochs.compactMap { $0.temp }
-        s.skinTemp = temps.count >= 30 ? Stats.median(temps) : nil
+        s.skinTemp = temps.count >= 30 ? Stats.median(temps).map(skinTempCalibrated) : nil
         return s
     }
 

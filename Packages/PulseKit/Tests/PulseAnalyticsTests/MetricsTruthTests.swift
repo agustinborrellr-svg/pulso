@@ -108,7 +108,8 @@ final class MetricsTruthTests: XCTestCase {
         // Fever-like nights show up as a skin-temperature deviation.
         let sickTemp = scored.filter { $0.0.sick }.compactMap { $0.1.skinTempDeviation }
         print("TRUTH desviación de temperatura en los días de enfermedad \(sickTemp)")
-        if !sickTemp.isEmpty { XCTAssertGreaterThan(sickTemp.max() ?? 0, 0.3) }
+        // The night value is on the original band's scale (`skinTempCalibrated`, slope 0.47): a 0.6 °C raw rise reads ~0.28.
+        if !sickTemp.isEmpty { XCTAssertGreaterThan(sickTemp.max() ?? 0, 0.2) }
     }
 
     private func mean(_ x: [Double]) -> Double { x.isEmpty ? .nan : x.reduce(0, +) / Double(x.count) }

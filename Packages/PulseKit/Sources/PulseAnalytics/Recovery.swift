@@ -128,14 +128,15 @@ public enum SleepCoach {
     }
 
     /// Debt carried into tonight's need, from last night's debt and last night's shortfall against its need without
-    /// debt (positive = slept less). Fitted to the user's WHOOP export (sleep debt column, 145 nights; 12.8 min off on
-    /// the held-out nights): 70 % of the debt stays, 29 % of a shortfall is added, and 90 % of a surplus pays it back.
-    /// WHOOP caps it at an unpublished maximum; 180 min here.
+    /// debt (positive = slept less). Refitted 2026-12-14 on 184 nights of the newer export: 65 % of the debt stays,
+    /// 50 % of a shortfall is added and 68 % of a surplus pays it back, capped at 127 min (the original's own ceiling:
+    /// 57 of 181 nights read exactly 127). 12.6 → 5.4 min off (11.4 → 6.9 on the last third, fitted without it); the
+    /// first fit (70 % / 29 % / 90 %, cap 180) read debt ~23 min low.
     public static func debt(previousDebt: Double, previousShortfall: Double) -> Double {
-        Stats.clamp(0.703 * previousDebt + 0.289 * max(0, previousShortfall) + 0.896 * min(0, previousShortfall), 0, maxDebt)
+        Stats.clamp(0.651 * previousDebt + 0.501 * max(0, previousShortfall) + 0.683 * min(0, previousShortfall), 0, maxDebt)
     }
 
-    public static let maxDebt = 180.0
+    public static let maxDebt = 127.0
 
     /// Extra sleep for the previous cycle's strain: f(i) = 1.7 / (1 + e^((17 − i) / 3.5)) hours (WHOOP sleep-need
     /// patent US12318226B2, claim 8; hours, because it reproduces the example of WHOOP's API to the millisecond).
