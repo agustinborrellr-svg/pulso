@@ -21,7 +21,7 @@ import PulseStore
 /// VO₂ máx −13 % per MET (Mandsager 2018); resting HR +9 % per 10 bpm (Zhang 2016).
 ///
 /// Windows: the age uses your last 6 months and is recalculated once a week. Pace of ageing projects the age 6 months
-/// ahead with your last 30 days held constant: (projected − current) / 0.5, from −1 to 3 (1 = like the calendar).
+/// ahead with your last 30 days held constant, scaled by `paceGain`, from −1 to 3 (1 = like the calendar).
 public enum PulseAge {
     /// Years of age per unit of ln(hazard ratio): 1 / 0.1.
     public static let yearsPerLnHR = 10.0
@@ -32,6 +32,10 @@ public enum PulseAge {
     /// the white paper's median 30-year-old man and woman still come out at −1.6 and −1.5 years (published −1.6).
     public static let weights: [String: Double] = ["sleepHours": 0.83, "regularity": 0.53, "zonesLight": 1.0, "zonesHard": 0.09,
                                                    "strength": 1.1, "steps": 0.25, "vo2max": 0.78, "rhr": 1.39]
+    /// How much the gap between your last 30 days and your 6 months moves the pace. Projecting the age 6 months ahead
+    /// gives 2, which read 3,0x where the original app showed 1,5x. Fitted to 16 weeks of its pace (30 ago – 13 dic
+    /// 2026, 0,7x–1,5x) replayed from the export: 0,35, off by 0,14 on average (0,15 leaving each week out; with 2, 1,04).
+    public static let paceGain = 0.35
     /// Days of the long window (6 months) and of "ahora".
     public static let longDays = 182
     public static let recentDays = 30
@@ -248,8 +252,8 @@ public enum PulseAge {
             return Result(age: age, pulseAge: nil, difference: nil, recentAge: nil, pace: nil, items: items, measured: measured)
         }
         let recentAge = measuredRecent >= 4 ? age + recentTotal : nil
-        // Projected age in 6 months with the last 30 days held = age + 0.5 + recent years; pace = (projected − now) / 0.5.
-        let pace = recentAge != nil && paired >= 4 ? Stats.clamp(1 + 2 * pairedDiff, -1, 3) : nil
+        // Pace = 1 + `paceGain` × (recent − 6-month years of the paired habits).
+        let pace = recentAge != nil && paired >= 4 ? Stats.clamp(1 + paceGain * pairedDiff, -1, 3) : nil
         return Result(age: age, pulseAge: age + total, difference: total, recentAge: recentAge, pace: pace, items: items, measured: measured)
     }
 }
