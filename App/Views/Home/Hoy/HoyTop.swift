@@ -111,10 +111,10 @@ struct ScoreArc: View {
                                             endAngle: .degrees(360 * Self.sweep * max(p, 0.02))),
                             style: StrokeStyle(lineWidth: line, lineCap: .round))
                     .rotationEffect(.degrees(135))
-                // The start cap in the first colour (the gradient wraps its last colour there).
-                Circle().fill(g[0]).frame(width: line, height: line)
-                    .offset(x: size / 2).rotationEffect(.degrees(135))
                 if progress > 0.01 {
+                    // The start cap in the first colour (the gradient wraps its last colour there).
+                    Circle().fill(g[0]).frame(width: line, height: line)
+                        .offset(x: size / 2).rotationEffect(.degrees(135))
                     Circle().fill(g[g.count - 1])
                         .frame(width: line + 3, height: line + 3)
                         .shadow(color: g[g.count - 1].opacity(0.85), radius: breathe ? 7 : 3)

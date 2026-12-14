@@ -194,6 +194,8 @@ struct HomeView: View {
             editing = true
         case "todayMin":
             shotBlocks = [.actividades, .pulseAge]
+        case "todayYesterday":
+            model.selectedDay = DayKey.shift(model.currentDayKey, days: -1)
         case "todayOffline":
             model.strapState = .connecting
             model.connectStuck = true
