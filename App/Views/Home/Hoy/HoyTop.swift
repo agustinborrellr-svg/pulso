@@ -72,7 +72,16 @@ struct HoyHeader: View {
 
 // MARK: - Scores
 
-/// Open arc (270°, gap at the bottom) with the value in the middle; an optional notch marks a target.
+/// Gradients of the three scores on Hoy: deep at the start of the arc, bright at its tip.
+enum HoyArcColors {
+    static let sueno = [Color(hex: 0x4B3FC4), Color(hex: 0xB3A6FF)]
+    static let recarga = [Color(hex: 0x16806E), Color(hex: 0x6FE8C0)]
+    static let esfuerzo = [Color(hex: 0xC9452A), Color(hex: 0xFFB26B)]
+}
+
+/// Open arc (270°, gap at the bottom) with the value in the middle; an optional notch marks a target. With a
+/// `gradient`, the arc goes from its first colour to its last, fills with a spring when it appears or the value
+/// changes, and its tip glows and breathes slowly (all still with Reduce Motion).
 struct ScoreArc: View {
     let progress: Double
     let color: Color
@@ -80,18 +89,45 @@ struct ScoreArc: View {
     var notch: Double?
     var size: CGFloat = 76
     var line: CGFloat = 7
+    var gradient: [Color]?
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown: Double = 0
+    @State private var breathe = false
 
     private static let sweep = 0.75
 
+    private var target: Double { min(max(progress, 0.004), 1) }
+
     var body: some View {
+        let p = gradient == nil ? target : shown
         ZStack {
             Circle().trim(from: 0, to: Self.sweep)
                 .stroke(Hoy.fill, style: StrokeStyle(lineWidth: line, lineCap: .round))
                 .rotationEffect(.degrees(135))
-            Circle().trim(from: 0, to: Self.sweep * min(max(progress, 0.004), 1))
-                .stroke(color, style: StrokeStyle(lineWidth: line, lineCap: .round))
-                .rotationEffect(.degrees(135))
-                .animation(.easeOut(duration: 0.6), value: progress)
+            if let g = gradient, g.count >= 2 {
+                Circle().trim(from: 0, to: Self.sweep * p)
+                    .stroke(AngularGradient(colors: g, center: .center, startAngle: .degrees(0),
+                                            endAngle: .degrees(360 * Self.sweep * max(p, 0.02))),
+                            style: StrokeStyle(lineWidth: line, lineCap: .round))
+                    .rotationEffect(.degrees(135))
+                // The start cap in the first colour (the gradient wraps its last colour there).
+                Circle().fill(g[0]).frame(width: line, height: line)
+                    .offset(x: size / 2).rotationEffect(.degrees(135))
+                if progress > 0.01 {
+                    Circle().fill(g[g.count - 1])
+                        .frame(width: line + 3, height: line + 3)
+                        .shadow(color: g[g.count - 1].opacity(0.85), radius: breathe ? 7 : 3)
+                        .scaleEffect(breathe ? 1.12 : 0.94)
+                        .offset(x: size / 2)
+                        .rotationEffect(.degrees(135 + 270 * p))
+                }
+            } else {
+                Circle().trim(from: 0, to: Self.sweep * p)
+                    .stroke(color, style: StrokeStyle(lineWidth: line, lineCap: .round))
+                    .rotationEffect(.degrees(135))
+                    .animation(.easeOut(duration: 0.6), value: progress)
+            }
             if let notch {
                 // A short tick across the outer edge of the arc.
                 let angle = Angle.degrees(135 + 270 * min(max(notch, 0), 1))
@@ -104,9 +140,21 @@ struct ScoreArc: View {
                 .foregroundStyle(Hoy.t1)
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .padding(.horizontal, line + 4)
+                .contentTransition(.numericText())
+                .animation(reduceMotion ? nil : .snappy(duration: 0.5), value: value)
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
+        .onAppear {
+            guard gradient != nil else { return }
+            if reduceMotion { shown = target; return }
+            withAnimation(.spring(response: 1.1, dampingFraction: 0.82)) { shown = target }
+            withAnimation(.easeInOut(duration: 1.9).repeatForever(autoreverses: true).delay(1.1)) { breathe = true }
+        }
+        .onChange(of: progress) { _, _ in
+            guard gradient != nil else { return }
+            if reduceMotion { shown = target } else { withAnimation(.spring(response: 0.8, dampingFraction: 0.8)) { shown = target } }
+        }
     }
 }
 
@@ -122,7 +170,7 @@ private struct ScoreLevel {
         self.dot = dot
     }
 
-    init(_ l: HoyLevel) { self.init(l.word, l.ink, dot: l.mark) }
+    init(_ l: HoyLevel) { self.init(l.word, Hoy.t1, dot: l.mark) }
 }
 
 /// One column of the scores card: arc, name, level (or target) and yesterday's value.
@@ -163,8 +211,8 @@ struct HoyScoresCard: View {
         let prev = day.flatMap { model.day(DayKey.shift($0.day, days: -1)) }
         VStack(spacing: 0) {
             HStack(alignment: .top, spacing: 4) {
-                RouteLink(.metric(.recarga)) { recarga(prev) }
                 RouteLink(.sueno(.noche(day: nil))) { sueno(prev) }
+                RouteLink(.metric(.recarga)) { recarga(prev) }
                 RouteLink(.metric(.esfuerzo)) { esfuerzo(prev) }
             }
             .buttonStyle(.plain)
@@ -182,7 +230,8 @@ struct HoyScoresCard: View {
         let lv = r.map(HoyLevel.init(score:))
         return ScoreColumn(title: "Recarga",
                            arc: ScoreArc(progress: (r ?? 0) / 100, color: Hoy.recarga,
-                                         value: r.map { "\(Int($0.rounded()))" } ?? (day?.calibrating == true ? "…" : "–")),
+                                         value: r.map { "\(Int($0.rounded()))" } ?? (day?.calibrating == true ? "…" : "–"),
+                                         gradient: HoyArcColors.recarga),
                            level: lv.map(ScoreLevel.init) ?? (day?.calibrating == true ? ScoreLevel("Calibrando", Hoy.t3) : nil),
                            yesterday: prev?.recovery.map { "\(Int($0.rounded()))" })
     }
@@ -191,7 +240,8 @@ struct HoyScoresCard: View {
         let s = day?.sleepPerformance.map { $0 * 100 }
         let lv = s.map(HoyLevel.init(score:))
         return ScoreColumn(title: "Sueño",
-                           arc: ScoreArc(progress: (s ?? 0) / 100, color: Hoy.sueno, value: s.map { "\(Int($0.rounded()))" } ?? "–"),
+                           arc: ScoreArc(progress: (s ?? 0) / 100, color: Hoy.sueno, value: s.map { "\(Int($0.rounded()))" } ?? "–",
+                                         gradient: HoyArcColors.sueno),
                            level: lv.map(ScoreLevel.init),
                            yesterday: prev?.sleepPerformance.map { "\(Int(($0 * 100).rounded()))" })
     }
@@ -203,7 +253,7 @@ struct HoyScoresCard: View {
         let text = target.map { "Objetivo \(Int($0.lowerBound))–\(Int($0.upperBound))" }
         return ScoreColumn(title: "Esfuerzo",
                            arc: ScoreArc(progress: (s ?? 0) / 21, color: Hoy.act, value: Fmt.dec(s),
-                                         notch: target.map { $0.lowerBound / 21 }),
+                                         notch: target.map { $0.lowerBound / 21 }, gradient: HoyArcColors.esfuerzo),
                            level: text.map { ScoreLevel($0, Hoy.t2) },
                            yesterday: prev?.strain.map { Fmt.dec($0) })
     }
