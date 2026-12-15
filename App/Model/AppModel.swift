@@ -464,7 +464,7 @@ final class AppModel: ObservableObject {
     }
 
     /// Monday of the week containing `day`.
-    static func weekStart(_ day: String) -> String {
+    nonisolated static func weekStart(_ day: String) -> String {
         guard let d = DayKey.date(day) else { return day }
         let weekday = Calendar(identifier: .gregorian).component(.weekday, from: d) // 1 = Sunday
         return DayKey.shift(day, days: -((weekday + 5) % 7))
@@ -1110,6 +1110,7 @@ extension AppModel: StrapManagerDelegate {
             }
         }
         liveHR = heartRate
+        live.beat.send(heartRate)
         livePoints.append(LivePoint(date: date, hr: heartRate))
         let cutoff = date.addingTimeInterval(-600)
         if let firstKeep = livePoints.firstIndex(where: { $0.date >= cutoff }), firstKeep > 0 {
@@ -1187,4 +1188,7 @@ extension AppModel {
 
 /// Publisher for the per-second live pulse (see `AppModel.live`).
 @MainActor
-final class LiveFeed: ObservableObject {}
+final class LiveFeed: ObservableObject {
+    /// Every live beat (also when the value repeats), for views that log the stream.
+    let beat = PassthroughSubject<Int, Never>()
+}

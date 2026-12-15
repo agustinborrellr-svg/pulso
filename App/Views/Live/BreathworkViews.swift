@@ -508,8 +508,8 @@ struct BreathworkSessionView: View {
         .onAppear(perform: start)
         .onDisappear { model.setLive(false, client: "breathwork") }
         .onReceive(ticker) { now in advanceIfDue(now) }
-        .onReceive(model.$liveHR) { hr in
-            guard let hr, saved == nil else { return }
+        .onReceive(model.live.beat) { hr in
+            guard saved == nil else { return }
             hrLog.append((Date().timeIntervalSince1970, Double(hr)))
             let last = beatLog.last?.t ?? 0
             beatLog += model.liveBeats.filter { $0.t > last }
