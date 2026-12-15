@@ -57,13 +57,10 @@ struct HomeDayPicker: View {
     }
 
     private func title(_ m: String) -> String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "es_ES")
-        f.dateFormat = "yyyy-MM"
+        let f = FormatterCache.date("yyyy-MM", locale: "es_ES")
         guard let d = f.date(from: m) else { return m }
         // The year only when it isn't this one.
-        f.dateFormat = m.prefix(4) == currentMonth.prefix(4) ? "LLLL" : "LLLL yyyy"
-        let t = f.string(from: d)
+        let t = FormatterCache.date(m.prefix(4) == currentMonth.prefix(4) ? "LLLL" : "LLLL yyyy", locale: "es_ES").string(from: d)
         return t.prefix(1).uppercased() + t.dropFirst()
     }
 

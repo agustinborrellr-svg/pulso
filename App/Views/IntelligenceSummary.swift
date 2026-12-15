@@ -33,7 +33,7 @@ struct IntelligenceContent: View {
                 DSEmptyState(icon: "sparkles", title: "Calculando tu análisis", message: "Aparece en unos segundos.")
             }
         }
-        .task(id: model.intelligence?.generated) { behaviors = model.behaviorReport() }
+        .task(id: model.intelligence?.generated) { behaviors = await model.loadBehaviorReport() }
     }
 }
 

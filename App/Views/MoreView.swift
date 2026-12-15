@@ -540,6 +540,7 @@ struct OnboardingView: View {
             }
             .padding(24)
         }
+        .pulseScrollBottom()
     }
 }
 
@@ -707,9 +708,7 @@ enum TuStorage {
             }
         }
         if let m = months.max(), let d = DayKey.date(m + "-01") {
-            let f = DateFormatter()
-            f.locale = Locale(identifier: "es_ES")
-            f.dateFormat = "LLLL"
+            let f = FormatterCache.date("LLLL", locale: "es_ES")
             u.lastMonth = f.string(from: d)
         }
         return u
@@ -722,9 +721,7 @@ enum TuStorage {
         if cal.isDateInYesterday(d) { return "ayer" }
         let days = cal.dateComponents([.day], from: cal.startOfDay(for: d), to: cal.startOfDay(for: Date())).day ?? 0
         if days < 7 {
-            let f = DateFormatter()
-            f.locale = Locale(identifier: "es_ES")
-            f.dateFormat = "EEE d"
+            let f = FormatterCache.date("EEE d", locale: "es_ES")
             return f.string(from: d).replacingOccurrences(of: ".", with: "")
         }
         return "hace \(days) días"

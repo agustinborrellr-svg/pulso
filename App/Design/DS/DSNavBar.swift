@@ -143,8 +143,8 @@ struct DSScreen<Content: View, Trailing: View>: View {
                     .padding(.top, 6)
             }
             .padding(.horizontal, DS.gutter)
-            .padding(.bottom, 28)
         }
+        .pulseScrollBottom()
         .scrollIndicators(.hidden)
         .dsBackground()
         .toolbar(.hidden, for: .navigationBar)
@@ -171,8 +171,8 @@ struct DSTabScreen<Header: View, Content: View>: View {
                 content
             }
             .padding(.horizontal, DS.gutter)
-            .padding(.bottom, 28)
         }
+        .pulseScrollBottom()
         .scrollIndicators(.hidden)
         .dsBackground()
         .toolbar(.hidden, for: .navigationBar)

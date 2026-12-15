@@ -245,9 +245,7 @@ enum TuBatteryData {
             out.append(DSStat(label: "Media", value: Fmt.one(drop / hours * 24), unit: "%/día"))
         }
         if days > 1, let top = perDay.max(by: { $0.value < $1.value }), top.value >= 1 {
-            let f = DateFormatter()
-            f.locale = Locale(identifier: "es_ES")
-            f.dateFormat = "EEE d"
+            let f = FormatterCache.date("EEE d", locale: "es_ES")
             out.append(DSStat(label: "Más gasto", value: f.string(from: top.key).replacingOccurrences(of: ".", with: ""),
                               unit: "· \(Int(top.value.rounded())) %"))
         }
@@ -256,9 +254,7 @@ enum TuBatteryData {
     }
 
     static func dayMonth(_ d: Date) -> String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "es_ES")
-        f.dateFormat = "d MMM"
+        let f = FormatterCache.date("d MMM", locale: "es_ES")
         return f.string(from: d).replacingOccurrences(of: ".", with: "")
     }
 

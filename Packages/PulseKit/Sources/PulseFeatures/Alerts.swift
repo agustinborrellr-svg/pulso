@@ -164,10 +164,13 @@ public struct AlertContext {
     public var nextWake: Int?
     /// Raw seconds of the last ~2 hours (inactivity); may be empty.
     public var recentSamples: [Sample]
+    /// Last downloaded second (nil = unknown). A night whose end is that close to it may still be going on.
+    public var lastDataTs: Int?
 
     public init(now: Int, calendar: Calendar = .current, days: [DaySummary], profile: Profile, battery: Double? = nil,
                 charging: Bool? = nil, lastSync: Int? = nil, offWristSince: Int? = nil, nextWake: Int? = nil,
-                recentSamples: [Sample] = []) {
+                recentSamples: [Sample] = [], lastDataTs: Int? = nil) {
+        self.lastDataTs = lastDataTs
         self.now = now
         self.calendar = calendar
         self.days = days
@@ -227,7 +230,10 @@ public enum AlertEngine {
                                        sleepDebtMinutes: today?.sleepDebtMinutes)
 
         // Morning report: once the night is analysed, within 6 h of waking.
-        if let d = today, let wake = d.sleepEnd, ctx.now - wake < 6 * 3600, ctx.now >= wake {
+        // A download in the middle of the night closes the sleep at the last second it brought: the report waits
+        // until there is at least 15 min of data after the wake-up, so it is never sent with half a night.
+        if let d = today, let wake = d.sleepEnd, ctx.now - wake < 6 * 3600, ctx.now >= wake,
+           (ctx.lastDataTs ?? Int.max) >= wake + 15 * 60 {
             var parts: [String] = []
             if let r = d.recovery { parts.append("Recuperación \(Int(r)) %") }
             else if d.calibrating { parts.append("Recuperación calibrando") }

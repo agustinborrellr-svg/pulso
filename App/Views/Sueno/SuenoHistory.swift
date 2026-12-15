@@ -54,9 +54,7 @@ struct SuenoHistoryView: View {
     /// "Lun 16".
     private func dayLabel(_ key: String) -> String {
         guard let d = DayKey.date(key) else { return key }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "es_ES")
-        f.dateFormat = "EEE d"
+        let f = FormatterCache.date("EEE d", locale: "es_ES")
         let s = f.string(from: d).replacingOccurrences(of: ".", with: "")
         return s.prefix(1).uppercased() + s.dropFirst()
     }

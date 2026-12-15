@@ -35,7 +35,7 @@ struct HoyMonitorView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Estrés").dsFont(17, .semibold).foregroundStyle(DS.t1)
                             Text("\(HoyStress.word(v))\(model.selectedDay >= model.currentDayKey ? " · ahora" : "")")
-                                .dsFont(14, v >= 2 ? .semibold : .regular).foregroundStyle(v >= 2 ? DSCalm.off : DS.t2)
+                                .dsFont(14, v >= 2 ? .semibold : .regular).foregroundStyle(v >= 2 ? (v >= 2.5 ? DSCalm.bad : DSCalm.warn) : DS.t2)
                         }
                         Spacer(minLength: 6)
                         Text(Fmt.dec(v)).dsFont(20, .semibold).foregroundStyle(DS.t1)
@@ -70,7 +70,7 @@ struct HoyVitalRow: View {
     var body: some View {
         let r = reading
         let off = r.level == .orange || r.level == .red
-        let ink = DSCalm.off
+        let ink = DSCalm.color(r.level)
         HStack(spacing: 12) {
             Image(systemName: HoyMonitor.icons[r.id] ?? r.icon).font(.system(size: 16))
                 .foregroundStyle(DS.t3).frame(width: 26)
@@ -107,14 +107,13 @@ struct HoyMiniRange: View {
                 let span = max(o.upperBound - o.lowerBound, 0.0001)
                 let lo = min(o.lowerBound - span * 0.15, reading.raw), hi = max(o.upperBound + span * 0.15, reading.raw)
                 let x = { (v: Double) in w * CGFloat((v - lo) / max(hi - lo, 0.0001)) }
-                let off = reading.level == .orange || reading.level == .red
                 ZStack(alignment: .leading) {
                     Capsule().fill(DS.fill).frame(height: 4)
                     Rectangle().fill(DSCalm.band)
                         .overlay(Rectangle().strokeBorder(DSCalm.bandEdge, lineWidth: 0.5))
                         .frame(width: max(x(r.upperBound) - x(r.lowerBound), 3), height: 16)
                         .offset(x: x(r.lowerBound))
-                    Circle().fill(off ? DSCalm.off : DS.t1).overlay(Circle().stroke(DS.card, lineWidth: 2))
+                    Circle().fill(DSCalm.color(reading.level)).overlay(Circle().stroke(DS.card, lineWidth: 2))
                         .frame(width: 11, height: 11)
                         .offset(x: min(max(x(reading.raw) - 5.5, 0), w - 11))
                 }

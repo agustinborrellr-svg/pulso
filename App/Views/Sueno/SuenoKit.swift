@@ -49,9 +49,7 @@ enum SFmt {
     /// "Dom 15 → lun 16 nov" for the night that ends on `key`.
     static func nightRange(_ key: String) -> String {
         guard let d = DayKey.date(key) else { return key }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "es_ES")
-        f.dateFormat = "EEE d"
+        let f = FormatterCache.date("EEE d", locale: "es_ES")
         let prev = f.string(from: d.addingTimeInterval(-86_400)).replacingOccurrences(of: ".", with: "")
         return prev.prefix(1).uppercased() + prev.dropFirst() + " → " + SFmt.day(key)
     }

@@ -14,6 +14,8 @@ public final class DayEngine {
     /// Daytime sleeps shorter than this are naps unless the user says otherwise.
     public static let napLimit = 3 * 3600
     public static let derivedVersionKey = "derived.version"
+    /// Last day a full recompute for the current `derivedVersion` committed (resume point after a kill).
+    public static var resumeKey: String { "derived.resume.v\(derivedVersion)" }
 
     /// The current cycle stays open (it is still "today" for WHOOP and for Pulso) until the next main sleep,
     /// up to this long after waking.
@@ -65,7 +67,10 @@ public final class DayEngine {
 
     /// Recomputes every day from `fromDay` (default: first day with data) through today.
     @discardableResult
-    public func recompute(fromDay: String? = nil, now: Date = Date(), progress: ((Double) -> Void)? = nil) throws -> [DaySummary] {
+    /// `checkpointKey`: after each day is committed its key is stored there, so a long pass killed midway can resume
+    /// from that day (see `resumeDay`).
+    public func recompute(fromDay: String? = nil, now: Date = Date(), checkpointKey: String? = nil,
+                          progress: ((Double) -> Void)? = nil) throws -> [DaySummary] {
         guard let bounds = try db.sampleBounds() else { return [] }
         chunks.removeAll()
         defer { chunks.removeAll() }
@@ -103,6 +108,7 @@ public final class DayEngine {
                 // as the incremental path does (history(before:)).
                 past.append(imported)
             }
+            if let checkpointKey { try? db.set(current, for: checkpointKey) }
             done += 1
             progress?(Double(done) / Double(totalDays))
             day = DayKey.shift(day, days: 1, calendar: calendar)
@@ -204,7 +210,10 @@ public final class DayEngine {
         let dayStart = ts(day, hour: 0), mainHi = ts(day, hour: 16)
         let existing = try db.sleeps(from: ts(day, hour: -12), to: ts(day, hour: 24))
         let manualMain = existing.first { $0.manual && !$0.isNap && $0.end > dayStart && $0.end <= mainHi }
-        let detectedMain = mainSleep(for: day, blocks: blocks)
+        // A detected night the user deleted ("Eliminar este sueño" = not sleep) doesn't come back.
+        let detectedMain = mainSleep(for: day, blocks: blocks).flatMap { m in
+            db.sleepDecision(start: m.start, end: m.end)?.kind == .notSleep ? nil : m
+        }
         let mainBounds: (start: Int, end: Int)? = manualMain.map { ($0.start, $0.end) } ?? detectedMain
 
         // Replace this day's automatic sessions (the night and any daytime sleep).
@@ -230,10 +239,14 @@ public final class DayEngine {
         var naps: [SleepSession] = []
         var daySleeps: [SleepSession] = []
         let manualSleeps = existing.filter(\.manual)
+        // An evening doze that tomorrow's night folds in (≤ 90 min before it) belongs to that night: counting it here
+        // too would add the same minutes twice (as a nap that lowers tomorrow's need, and inside tomorrow's sleep).
+        let tomorrowNight = mainSleep(for: DayKey.shift(day, days: 1, calendar: calendar), blocks: blocks)
         for b in blocks where b.start >= napLo && b.start < napHi && b.end <= dayEnd {
             let len = b.end - b.start
             guard len >= 20 * 60 else { continue }
             if let m = mainBounds, b.start < m.end && b.end > m.start { continue }
+            if let n = tomorrowNight, b.start < n.end && b.end > n.start { continue }
             if manualSleeps.contains(where: { b.start < $0.end && b.end > $0.start }) { continue }
             let decision = db.sleepDecision(start: b.start, end: b.end)
             if decision?.kind == .notSleep { continue }
@@ -319,8 +332,9 @@ public final class DayEngine {
         for i in workouts.indices {
             let w = workouts[i]
             let we = cycleEpochs.filter { $0.ts >= w.start && $0.ts < w.end }
-            // An imported workout the strap barely saw keeps the other app's numbers.
-            if w.source.isExternal && Double(we.filter { $0.worn }.count) < max(5, w.durationMinutes * 0.5) {
+            // A workout the strap barely saw (imported, manual without the band, live from the standard pulse only)
+            // keeps the numbers it was saved with instead of being reset to zero.
+            if w.source != .auto && Double(we.filter { $0.worn }.count) < max(5, w.durationMinutes * 0.5) {
                 continue
             }
             let ws = Strain.compute(we, model: model)

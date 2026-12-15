@@ -6,6 +6,7 @@ import PulseFeatures
 /// Only the UI changed in the redesign: the actions call the same model methods as before.
 struct DeviceView: View {
     @EnvironmentObject var model: AppModel
+    @ObservedObject private var liveFeed = AppModel.shared.live
     @State private var tab: Int
     @State private var confirmForget = false
     @State private var diagnosticsURL: URL?
@@ -125,9 +126,9 @@ struct DeviceView: View {
     private var deviceRows: [(String, String, String)] {
         var out: [(String, String, String)] = []
         if modelName != "Pulse Band" { out.append(("applewatch.side.right", "Modelo", modelName)) }
-        if !model.identity.firmware.isEmpty { out.append(("cpu", "Firmware", model.identity.firmware)) }
-        if !model.identity.hardware.isEmpty { out.append(("memorychip", "Hardware", model.identity.hardware)) }
-        if !model.identity.serial.isEmpty { out.append(("number", "Número de serie", model.identity.serial)) }
+        if !model.identity.firmware.isEmpty { out.append(("cpu", "Firmware", Fmt.unbranded(model.identity.firmware))) }
+        if !model.identity.hardware.isEmpty { out.append(("memorychip", "Hardware", Fmt.unbranded(model.identity.hardware))) }
+        if !model.identity.serial.isEmpty { out.append(("number", "Número de serie", Fmt.unbranded(model.identity.serial))) }
         if model.rawSampleCount > 0 { out.append(("internaldrive", "Datos guardados", MoreView.storedText(model.rawSampleCount))) }
         return out
     }

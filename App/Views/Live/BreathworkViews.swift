@@ -396,6 +396,7 @@ struct BreathCircle: View {
 
 struct BreathworkPrepView: View {
     @EnvironmentObject var model: AppModel
+    @ObservedObject private var liveFeed = AppModel.shared.live
     @Environment(\.dismiss) private var dismiss
     let kind: Breathwork.Kind
     let settings: Breathwork.Settings
@@ -456,6 +457,7 @@ struct BreathworkPrepView: View {
 /// on each change. Holds on empty lungs last until you tap.
 struct BreathworkSessionView: View {
     @EnvironmentObject var model: AppModel
+    @ObservedObject private var liveFeed = AppModel.shared.live
     @Environment(\.dismiss) private var dismiss
     let kind: Breathwork.Kind
     let settings: Breathwork.Settings

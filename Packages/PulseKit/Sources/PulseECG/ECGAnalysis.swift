@@ -11,10 +11,10 @@ public enum Rhythm: String, Codable, CaseIterable, Sendable {
 
     public var title: String {
         switch self {
-        case .sinus: return "Ritmo sinusal"
+        case .sinus: return "Ritmo regular"
         case .lowHeartRate: return "Frecuencia baja"
         case .highHeartRate: return "Frecuencia alta"
-        case .irregular: return "Ritmo irregular"
+        case .irregular: return "Latidos irregulares"
         case .inconclusive: return "No concluyente"
         }
     }
@@ -22,13 +22,13 @@ public enum Rhythm: String, Codable, CaseIterable, Sendable {
     public var explanation: String {
         switch self {
         case .sinus:
-            return "El ritmo del corazón es regular y la frecuencia está entre 50 y 100 lpm. Es el patrón habitual de un corazón sano en reposo."
+            return "En este registro los latidos llegan a intervalos regulares y la frecuencia está entre 50 y 100 lpm."
         case .lowHeartRate:
             return "Frecuencia por debajo de 50 lpm con ritmo regular. Es normal en personas entrenadas o durmiendo; si te mareas o te cansas sin motivo, coméntalo con tu médico."
         case .highHeartRate:
             return "Frecuencia por encima de 100 lpm. Pasa tras el ejercicio, con estrés, cafeína o fiebre. Repite la toma en reposo."
         case .irregular:
-            return "Los latidos llegan a intervalos irregulares. Puede deberse a extrasístoles o a una arritmia como la fibrilación auricular. Si se repite, enséñale este registro a un médico."
+            return "En este registro los latidos llegan a intervalos irregulares. Pulse no hace diagnósticos: si se repite, enséñale el registro a un médico."
         case .inconclusive:
             return "La señal no permite clasificar el registro: suele ser por moverse, por poco contacto o por una frecuencia fuera de rango. Apoya el brazo, quédate quieto y repite."
         }

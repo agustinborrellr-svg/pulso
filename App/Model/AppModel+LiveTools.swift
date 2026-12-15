@@ -87,6 +87,7 @@ extension AppModel {
 
     /// Stats of the lap that just ended (from the stored live stream).
     func lapSummary(from start: Int, to end: Int) -> LiveMetrics.Lap {
+        syncLive()
         let rows = (try? db.liveHR(from: start, to: end)) ?? []
         let s = rows.map { (t: Double($0.ts), hr: Double($0.hr)) }
         return LiveMetrics.laps(s, marks: [], start: Double(start), end: Double(end)).first
@@ -95,7 +96,8 @@ extension AppModel {
 
     /// Heart-rate samples (1 Hz) stored since `t`, for the tests.
     func liveSamples(since t: Date) -> [(t: Double, hr: Double)] {
-        ((try? db.liveHR(from: Int(t.timeIntervalSince1970), to: Int(Date().timeIntervalSince1970) + 1)) ?? [])
+        syncLive()
+        return ((try? db.liveHR(from: Int(t.timeIntervalSince1970), to: Int(Date().timeIntervalSince1970) + 1)) ?? [])
             .map { (t: Double($0.ts), hr: Double($0.hr)) }
     }
 

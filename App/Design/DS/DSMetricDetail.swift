@@ -489,26 +489,20 @@ extension DS {
 extension DSFmt {
     /// "8 nov".
     static func dayMonth(_ d: Date) -> String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "es_ES")
-        f.dateFormat = "d MMM"
+        let f = FormatterCache.date("d MMM", locale: "es_ES")
         return f.string(from: d).replacingOccurrences(of: ".", with: "")
     }
 
     /// "jun".
     static func monthName(_ d: Date?) -> String {
         guard let d else { return "" }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "es_ES")
-        f.dateFormat = "MMM"
+        let f = FormatterCache.date("MMM", locale: "es_ES")
         return f.string(from: d).replacingOccurrences(of: ".", with: "")
     }
 
     /// "07:24".
     static func clock(_ d: Date) -> String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "es_ES")
-        f.dateFormat = "HH:mm"
+        let f = FormatterCache.date("HH:mm", locale: "es_ES")
         return f.string(from: d)
     }
 }

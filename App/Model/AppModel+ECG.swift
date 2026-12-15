@@ -95,8 +95,7 @@ extension AppModel {
         case .simulated: label = "Simulación (no es un registro real)"
         }
         let pdf = ECGReport.pdf(full, analysis: a, info: .init(name: profile.name, age: profile.age, deviceLabel: label))
-        let f = DateFormatter()
-        f.dateFormat = "yyyy-MM-dd_HHmm"
+        let f = FormatterCache.date("yyyy-MM-dd_HHmm", locale: nil)
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("ECG-\(f.string(from: Date(timeIntervalSince1970: TimeInterval(full.start)))).pdf")
         return (try? Data(pdf).write(to: url)) != nil ? url : nil

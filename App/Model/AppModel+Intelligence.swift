@@ -16,7 +16,7 @@ extension AppModel {
 
     /// Recomputes the Inteligencia report off the main thread (after each analysis).
     func refreshIntelligence() {
-        let db = self.db
+        let db = self.workDB
         let hr = heartRateModel
         let measuredMax = profile.maxHROverride != nil
         let profile = self.profile

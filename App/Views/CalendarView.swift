@@ -95,6 +95,7 @@ struct CalendarRecordsView: View {
             .padding(16)
             .animation(.easeInOut(duration: 0.25), value: picked)
         }
+        .pulseScrollBottom()
         .background(PulseBackground())
         .pulseTitle("Calendario")
         .navigationDestination(item: $open) { d in
@@ -109,12 +110,9 @@ struct CalendarRecordsView: View {
     // MARK: Month
 
     private func monthTitle(_ m: String) -> String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "es_ES")
-        f.dateFormat = "yyyy-MM"
+        let f = FormatterCache.date("yyyy-MM", locale: "es_ES")
         guard let d = f.date(from: m) else { return m }
-        f.dateFormat = "LLLL yyyy"
-        return f.string(from: d)
+        return FormatterCache.date("LLLL yyyy", locale: "es_ES").string(from: d)
     }
 
     private var canGoBack: Bool { firstMonth.map { month > $0 } ?? false }

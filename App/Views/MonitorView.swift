@@ -6,6 +6,7 @@ import PulseAnalytics
 /// Everything the band gives right now or gave last night, each value with when and how it was measured.
 struct MonitorView: View {
     @EnvironmentObject var model: AppModel
+    @ObservedObject private var liveFeed = AppModel.shared.live
     @State private var period: HRPeriod = .hour
     @State private var series: HRHistory.Series?
     @State private var activity: ActivityReading?
@@ -26,6 +27,7 @@ struct MonitorView: View {
             }
             .padding(16)
         }
+        .pulseScrollBottom()
         .background(PulseBackground())
         .pulseTitle("Monitor")
         .onAppear { model.setLive(true, client: "monitor") }

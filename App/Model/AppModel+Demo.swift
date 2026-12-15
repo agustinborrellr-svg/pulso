@@ -29,7 +29,7 @@ extension AppModel {
                 try db.insertEvent(StoredEvent(ts: now - 5 * 3600, kind: EventKind.marker, value: nil))
                 try db.insertEvent(StoredEvent(ts: now - 2 * 3600, kind: EventKind.marker, value: nil))
             } catch {
-                failure = "\(error)"
+                failure = Self.humanError(error)
             }
             let message = failure
             Task { @MainActor in

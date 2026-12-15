@@ -18,6 +18,12 @@ public final class PulseDatabase {
         try migrate()
     }
 
+    /// Another connection to the same file. Background work (analysis, strap ingest, backups) uses its own, so
+    /// its long transactions never hold the lock of the connection the UI reads from (WAL readers don't wait).
+    public func reopen() throws -> PulseDatabase {
+        try PulseDatabase(path: sql.path)
+    }
+
     /// Default location: Application Support/Pulso/pulso.sqlite
     public static func defaultPath() throws -> String {
         let fm = FileManager.default
@@ -168,10 +174,9 @@ public final class PulseDatabase {
     }
 
     public func sampleBounds() throws -> (first: Int, last: Int)? {
-        let rows = try sql.query("SELECT MIN(ts), MAX(ts), COUNT(*) FROM samples") { r in
-            (r.int(0), r.int(1), r.int(2) ?? 0)
-        }
-        guard let row = rows.first, row.2 > 0, let a = row.0, let b = row.1 else { return nil }
+        // MIN/MAX on the primary key are two index lookups; a COUNT(*) here scanned millions of rows.
+        let rows = try sql.query("SELECT MIN(ts), MAX(ts) FROM samples") { r in (r.int(0), r.int(1)) }
+        guard let row = rows.first, let a = row.0, let b = row.1 else { return nil }
         return (Int(a), Int(b))
     }
 

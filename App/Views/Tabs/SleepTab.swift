@@ -40,8 +40,8 @@ struct SleepTab: View {
                 }
             }
             .padding(.horizontal, DS.gutter)
-            .padding(.bottom, 28)
         }
+        .pulseScrollBottom()
         .scrollIndicators(.hidden)
         .overlay(alignment: .top) {
             ZStack(alignment: .top) {

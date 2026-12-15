@@ -26,7 +26,8 @@ extension AppModel {
         let ctx = AlertContext(now: now, days: Array(days.suffix(60)), profile: profile, battery: battery, charging: charging,
                                lastSync: lastSync.map { Int($0.timeIntervalSince1970) },
                                offWristSince: offWristSince.map { Int($0.timeIntervalSince1970) },
-                               nextWake: nextWakeDate.map { Int($0.timeIntervalSince1970) }, recentSamples: recent)
+                               nextWake: nextWakeDate.map { Int($0.timeIntervalSince1970) }, recentSamples: recent,
+                               lastDataTs: lastSampleTs)
         var scheduled = db.get([String: Int].self, for: scheduledKey) ?? [:]
         let planned = AlertEngine.evaluate(ctx, prefs: alertPrefs, sent: sentAlerts)
         for a in planned {

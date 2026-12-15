@@ -101,6 +101,8 @@ struct ScoreArc: View {
     var size: CGFloat = 76
     var line: CGFloat = 7
     var gradient: [Color]?
+    /// Fill-in spring and breathing tip (off for the small copies in the pinned row).
+    var animated = true
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown: Double = 0
@@ -127,7 +129,9 @@ struct ScoreArc: View {
                     .offset(x: size / 2).rotationEffect(.degrees(135))
                 Circle().fill(g[g.count - 1])
                     .frame(width: line + 3, height: line + 3)
-                    .shadow(color: g[g.count - 1].opacity(0.85), radius: breathe ? 7 : 3)
+                    // A fixed glow; only scale and opacity breathe (an animated shadow radius re-blurs every frame).
+                    .shadow(color: g[g.count - 1].opacity(0.85), radius: 5)
+                    .opacity(breathe ? 1 : 0.85)
                     .scaleEffect(breathe ? 1.12 : 0.94)
                     .offset(x: size / 2)
                     .rotationEffect(.degrees(135 + 270 * p))
@@ -156,13 +160,13 @@ struct ScoreArc: View {
         .accessibilityHidden(true)
         .onAppear {
             guard gradient != nil else { return }
-            if reduceMotion { shown = target; return }
+            if reduceMotion || !animated { shown = target; return }
             withAnimation(.spring(response: 1.1, dampingFraction: 0.82)) { shown = target }
             withAnimation(.easeInOut(duration: 1.9).repeatForever(autoreverses: true).delay(1.1)) { breathe = true }
         }
         .onChange(of: progress) { _, _ in
             guard gradient != nil else { return }
-            if reduceMotion { shown = target } else { withAnimation(.spring(response: 0.8, dampingFraction: 0.8)) { shown = target } }
+            if reduceMotion || !animated { shown = target } else { withAnimation(.spring(response: 0.8, dampingFraction: 0.8)) { shown = target } }
         }
     }
 }
@@ -197,7 +201,7 @@ private struct ScoreColumn: View {
             arc
                 .opacity(arcHidden ? 0 : 1)
                 .background(GeometryReader { g in
-                    Color.clear.preference(key: HoyArcFrames.self, value: [index: g.frame(in: .named(HoyArcFrames.space))])
+                    Color.clear.preference(key: HoyArcFrames.self, value: [index: HoyArcFrames.clamped(g.frame(in: .named(HoyArcFrames.space)))])
                 })
                 .padding(.bottom, 4)
             Text(title).hoyFont(17, .semibold, relativeTo: .headline).foregroundStyle(Hoy.t1)
@@ -300,6 +304,14 @@ struct HoyArcFrames: PreferenceKey {
     static func reduce(value: inout [Int: CGRect], nextValue: () -> [Int: CGRect]) {
         value.merge(nextValue(), uniquingKeysWith: { $1 })
     }
+
+    /// Rounded, and with the height clamped to just outside the pinning transition: away from it the value stops
+    /// changing, so scrolling the rest of Hoy sends no updates at all.
+    static func clamped(_ f: CGRect) -> CGRect {
+        let top = HoyPinnedScores.rowHeight + 6
+        let y = min(max(f.minY, top - HoyPinnedScores.distance - 1), top + 1)
+        return CGRect(x: f.minX.rounded(), y: y.rounded(), width: f.width.rounded(), height: f.height.rounded())
+    }
 }
 
 /// The three scores pinned at the top of Hoy. As the card scrolls up past the top, each arc leaves it, shrinks and
@@ -352,13 +364,14 @@ struct HoyPinnedScores: View {
         let smallArcX = slot * CGFloat(i) + (slot - (small + 6 + Self.labelWidth[i])) / 2 + small / 2
         let arcX = big.midX + (smallArcX - big.midX) * p
         let arcY = big.midY + (Self.rowHeight / 2 - big.midY) * p
-        let arc: ScoreArc = i == 0 ? HoyScoresCard.suenoArc(day, size: size, line: line)
+        var arc: ScoreArc = i == 0 ? HoyScoresCard.suenoArc(day, size: size, line: line)
             : (i == 1 ? HoyScoresCard.recargaArc(day, size: size, line: line)
                : HoyScoresCard.esfuerzoArc(day, target: target, size: size, line: line))
+        arc.animated = false
         return RouteLink(Self.route(i)) {
             HStack(spacing: 6 * p) {
                 arc
-                Text(Self.titles[i]).hoyFont(14, .semibold).foregroundStyle(Hoy.t1)
+                Text(Self.titles[i]).hoyFont(14, .semibold, maxScale: 1.0).foregroundStyle(Hoy.t1)
                     .fixedSize()
                     .frame(width: label, alignment: .leading)
                     .clipped()
@@ -411,11 +424,12 @@ struct HoyMonitor: View {
     private func status(_ readings: [VitalReading], off: [VitalReading]) -> (String, Color) {
         if readings.isEmpty { return ("Tras tu primera noche", Hoy.t3) }
         if readings.allSatisfy({ $0.level == .none }) { return ("Calibrando", Hoy.t3) }
-        if off.isEmpty { return ("Todo en rango", Hoy.t2) }
+        if off.isEmpty { return ("Todo en rango", DSCalm.ok) }
+        let worst = DSCalm.color(off.map(\.level).max() ?? .orange)
         if off.count == 1, let r = off.first {
-            return ("\(r.short) \(high(r) ? "alta" : "baja")", DSCalm.off)
+            return ("\(r.short) \(high(r) ? "alta" : "baja")", worst)
         }
-        return ("\(off.count) fuera de rango", DSCalm.off)
+        return ("\(off.count) fuera de rango", worst)
     }
 
     private func high(_ r: VitalReading) -> Bool {
@@ -431,17 +445,17 @@ struct HoyMonitor: View {
     private func segment(_ r: VitalReading) -> DSMonitorSegment {
         let bad = r.level == .orange || r.level == .red
         return DSMonitorSegment(id: r.id, icon: Self.icons[r.id] ?? r.icon,
-                                color: r.level == .none ? Hoy.fill2 : (bad ? DSCalm.off : DSCalm.ok),
+                                color: r.level == .none ? Hoy.fill2 : DSCalm.color(r.level),
                                 iconColor: Hoy.t3,
                                 value: bad ? (r.asDeviation ? "\(r.monitorValue)°" : "\(r.value)\(r.unit == "%" ? " %" : "")") : nil,
-                                valueColor: DSCalm.off,
+                                valueColor: DSCalm.color(r.level),
                                 accessibilityLabel: r.short,
                                 accessibilityValue: r.level == .none ? "calibrando" : r.chip)
     }
 
     private func stressSegment(_ v: Double) -> DSMonitorSegment {
         let high = v >= 2
-        return DSMonitorSegment(id: "stress", icon: "wind", color: high ? DSCalm.off : DSCalm.ok, value: Fmt.dec(v),
+        return DSMonitorSegment(id: "stress", icon: "wind", color: high ? (v >= 2.5 ? DSCalm.bad : DSCalm.warn) : DSCalm.ok, value: Fmt.dec(v),
                                 valueColor: high ? DSCalm.off : Hoy.t2,
                                 accessibilityLabel: "Estrés", accessibilityValue: Fmt.dec(v))
     }
@@ -453,6 +467,7 @@ struct HoyMonitor: View {
 /// doing, when the app knows it.
 struct HoyAhora: View {
     @EnvironmentObject var model: AppModel
+    @ObservedObject private var liveFeed = AppModel.shared.live
     /// The last minutes of downloaded pulse (loaded by Hoy, see `AppModel.recentPulse`).
     let recent: [(ts: Int, hr: Int)]
 

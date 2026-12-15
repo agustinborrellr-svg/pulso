@@ -90,6 +90,7 @@ extension View {
             .presentationCornerRadius(DS.sheetRadius)
             .presentationBackground(DS.card)
             .preferredColorScheme(.dark)
+            .environment(\.tabBarClearance, 0)
     }
 }
 

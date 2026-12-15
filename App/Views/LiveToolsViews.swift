@@ -187,6 +187,7 @@ private func cancelButton(_ model: AppModel) -> some View {
 /// Live heart rate while a test runs: the heart only beats with fresh data.
 private struct LiveHRReadout: View {
     @EnvironmentObject var model: AppModel
+    @ObservedObject private var liveFeed = AppModel.shared.live
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { _ in
@@ -432,6 +433,7 @@ struct ScanView: View {
 
 struct PoincareView: View {
     @EnvironmentObject var model: AppModel
+    @ObservedObject private var liveFeed = AppModel.shared.live
     @State private var plot: LiveMetrics.Poincare?
     @State private var pairs = 0
     @State private var noRR = false
@@ -559,6 +561,7 @@ struct BreathingView: View {
             }
             .liveScreen("Respiración", client: "breathing", model: model)
         }
+        .pulseScrollBottom()
         .background(PulseBackground())
     }
 
@@ -686,6 +689,7 @@ typealias CoherenceView = BreathingView
 
 struct OrthostaticTestView: View {
     @EnvironmentObject var model: AppModel
+    @ObservedObject private var liveFeed = AppModel.shared.live
     private static let steps = ["Preparación", "Tumbado 2 min", "Levántate", "De pie 3 min", "Análisis", "Resultado"]
 
     var body: some View {
@@ -834,6 +838,7 @@ struct OrthostaticTestView: View {
 
 struct RecoveryTestView: View {
     @EnvironmentObject var model: AppModel
+    @ObservedObject private var liveFeed = AppModel.shared.live
 
     var body: some View {
         let run = model.liveLab.running(.recovery)
@@ -949,6 +954,7 @@ struct RecoveryTestView: View {
 
 struct MaxHRTestView: View {
     @EnvironmentObject var model: AppModel
+    @ObservedObject private var liveFeed = AppModel.shared.live
 
     var body: some View {
         let run = model.liveLab.running(.maxHR)

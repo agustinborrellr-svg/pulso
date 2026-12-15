@@ -14,7 +14,7 @@ struct PulseApp: App {
         // A background launch (refresh task, a notification button) connects no scene, so the lazy @StateObject
         // would never build the model and its notification delegate. Deferred a turn: UIApplication is up by then.
         Task { @MainActor in _ = AppModel.shared }
-        _ = BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.refreshTaskID, using: nil) { task in
+        _ = BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.refreshTaskID, using: .main) { task in
             PulseApp.handleRefresh(task)
         }
     }
@@ -57,12 +57,15 @@ struct PulseApp: App {
             model.evaluateAlerts(force: false)
             model.importExternalIfDue()
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 25) {
-            task.setTaskCompleted(success: true)
+        // Completed exactly once, by whichever comes first (the timer or iOS's expiration).
+        var completed = false
+        func finish(_ ok: Bool) {
+            guard !completed else { return }
+            completed = true
+            task.setTaskCompleted(success: ok)
         }
-        task.expirationHandler = {
-            task.setTaskCompleted(success: false)
-        }
+        task.expirationHandler = { DispatchQueue.main.async { finish(false) } }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 25) { finish(true) }
     }
 }
 
@@ -109,7 +112,7 @@ struct RootView: View {
         .fullScreenCover(isPresented: $showGuide) { GuideView() }
         .alert("Pulse", isPresented: Binding(get: { model.errorMessage != nil && !AppMode.screenshots },
                                              set: { if !$0 { model.errorMessage = nil } })) {
-            Button("OK", role: .cancel) { model.errorMessage = nil }
+            Button("Vale", role: .cancel) { model.errorMessage = nil }
         } message: {
             Text(model.errorMessage ?? "")
         }

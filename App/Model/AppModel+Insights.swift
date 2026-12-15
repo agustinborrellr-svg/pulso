@@ -18,6 +18,22 @@ extension AppModel {
         return Behaviors.analyze(days: days, workouts: workouts, journal: journal, label: { JournalCatalog.label($0) })
     }
 
+    /// The same report built off the main thread (every workout ever and the whole journal), once per analysis:
+    /// Salud and Análisis share it instead of each blocking the screen on entry.
+    func loadBehaviorReport() async -> Behaviors.Report {
+        if let c = behaviorCache, c.version == daysVersion { return c.report }
+        let db = workDB
+        let days = self.days
+        let version = daysVersion
+        let report = await Task.detached(priority: .userInitiated) { () -> Behaviors.Report in
+            let workouts = (try? db.workouts(from: 0, to: Int(Date().timeIntervalSince1970) + 86400)) ?? []
+            let journal = (try? db.allJournal()) ?? []
+            return Behaviors.analyze(days: days, workouts: workouts, journal: journal, label: { JournalCatalog.label($0) })
+        }.value
+        behaviorCache = (version, report)
+        return report
+    }
+
     // MARK: Cycle
 
     var cycleStarts: [String] { db.get([String].self, for: "cycle.starts") ?? [] }

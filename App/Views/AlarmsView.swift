@@ -71,9 +71,7 @@ struct AlarmsView: View {
         if key == today { return "hoy" }
         if key == DayKey.shift(today, days: 1) { return "mañana" }
         guard let d = DayKey.date(key) else { return key }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "es_ES")
-        f.dateFormat = "EEEE"
+        let f = FormatterCache.date("EEEE", locale: "es_ES")
         return f.string(from: d)
     }
 

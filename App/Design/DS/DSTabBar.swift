@@ -73,3 +73,37 @@ struct DSTabBar: View {
         .padding(.horizontal, 16)
     }
 }
+
+// MARK: - Room for the floating bar
+
+private struct TabBarClearanceKey: EnvironmentKey { static let defaultValue: CGFloat = 0 }
+
+extension EnvironmentValues {
+    /// Space above the bottom safe area that the floating tab bar covers (0 in sheets and covers).
+    var tabBarClearance: CGFloat {
+        get { self[TabBarClearanceKey.self] }
+        set { self[TabBarClearanceKey.self] = newValue }
+    }
+}
+
+extension DSTabBar {
+    /// Studio `.screen` 118 px from the screen edge = 84 above the home indicator.
+    static let clearance: CGFloat = contentInset - 34
+}
+
+private struct PulseScrollBottom: ViewModifier {
+    @Environment(\.tabBarClearance) private var clearance
+    let extra: CGFloat
+
+    func body(content: Content) -> some View {
+        content
+            .contentMargins(.bottom, clearance + extra, for: .scrollContent)
+            .contentMargins(.bottom, clearance, for: .scrollIndicators)
+    }
+}
+
+extension View {
+    /// Every vertical ScrollView / List / Form: its last row ends above the floating tab bar, so it can be seen and
+    /// tapped. Set on the scroll view itself (an inset outside the NavigationStack does not reliably reach it).
+    func pulseScrollBottom(_ extra: CGFloat = 28) -> some View { modifier(PulseScrollBottom(extra: extra)) }
+}

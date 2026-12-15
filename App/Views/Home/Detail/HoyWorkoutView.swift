@@ -78,7 +78,7 @@ struct HoyWorkoutView: View {
         case .auto: return "Detectada sola"
         case .manual: return "Añadida a mano"
         default:
-            if let app = workout.externalApp { return "Importada de \(app)" }
+            if let app = Fmt.sourceApp(workout.externalApp) { return "Importada de \(app)" }
             return workout.source.isExternal ? "Importada" : nil
         }
     }
@@ -94,7 +94,7 @@ struct HoyWorkoutView: View {
             if pace.isFinite, pace < 20 {
                 stats.append(DSStat(label: "Ritmo", value: String(format: "%d:%02d", Int(pace), Int((pace - floor(pace)) * 60)), unit: "/km"))
             }
-            paceNote = "Distancia y ritmo de \(w.externalApp ?? "Apple Salud")"
+            paceNote = "Distancia y ritmo de \(Fmt.sourceApp(w.externalApp) ?? "Apple Salud")"
         }
         if w.avgHR > 0 { stats.append(DSStat(label: "FC media", value: "\(Int(w.avgHR.rounded()))", unit: "lpm")) }
         if stats.count < 3, w.maxHR > 0 { stats.append(DSStat(label: "FC máxima", value: "\(Int(w.maxHR.rounded()))", unit: "lpm")) }

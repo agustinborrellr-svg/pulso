@@ -1,12 +1,24 @@
 import SwiftUI
 
-/// The vitals' quiet palette: grey while a value is in your range, one muted amber when it is out (whatever the
-/// severity; the words say how far). Icons stay grey. Gus: «demasiados colores… algo más discreto».
+/// The vitals' palette, like a traffic light: green while a value is in your range, yellow a bit outside, red well
+/// outside. Gus: «positivo verde, medio amarillo, malo rojo».
 enum DSCalm {
-    static let ok = Color.white.opacity(0.30)
-    static let off = Color(hex: 0xD6A45E)
+    static let ok = Color(hex: 0x7FD474)
+    static let warn = Color(hex: 0xF6D46A)
+    static let bad = Color(hex: 0xF07A5F)
+    /// Out of range in general (stress high, counts): yellow.
+    static let off = warn
     static let band = Color.white.opacity(0.08)
     static let bandEdge = Color.white.opacity(0.16)
+
+    static func color(_ level: VitalReading.Level) -> Color {
+        switch level {
+        case .none: return DS.fill2
+        case .green: return ok
+        case .orange: return warn
+        case .red: return bad
+        }
+    }
 }
 
 /// One segment of a segment monitor: a short bar in the level colour with its icon underneath and, when it is out

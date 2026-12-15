@@ -19,7 +19,7 @@ final class HealthExporter {
         var set = Set<HKSampleType>()
         let quantities: [HKQuantityTypeIdentifier] = [
             .heartRate, .restingHeartRate, .heartRateVariabilitySDNN, .respiratoryRate,
-            .oxygenSaturation, .activeEnergyBurned, .distanceWalkingRunning, .distanceCycling, .distanceSwimming,
+            .activeEnergyBurned, .distanceWalkingRunning, .distanceCycling, .distanceSwimming,
         ]
         for id in quantities {
             if let t = HKObjectType.quantityType(forIdentifier: id) { set.insert(t) }
@@ -73,7 +73,7 @@ final class HealthExporter {
             guard let wake = d.sleepEnd.map({ Date(timeIntervalSince1970: TimeInterval($0)) }) else { continue }
             if let v = d.rhr, let s = quantity(.restingHeartRate, v, bpm, at: wake, key: "rhr.\(d.day)") { objects.append(s) }
             if let v = d.respRate, let s = quantity(.respiratoryRate, v, bpm, at: wake, key: "resp.\(d.day)") { objects.append(s) }
-            if let v = d.spo2, let s = quantity(.oxygenSaturation, v / 100, .percent(), at: wake, key: "spo2.\(d.day)") { objects.append(s) }
+            // SpO₂ stays out of Apple Health while the band's byte is unconfirmed (no unvalidated readings in Health).
         }
 
         for s in sleeps {

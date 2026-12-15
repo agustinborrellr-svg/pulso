@@ -301,9 +301,7 @@ struct LoadDetailView: View {
 
     private func weekday(_ key: String) -> String {
         guard let d = DayKey.date(key) else { return "" }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "es_ES")
-        f.dateFormat = "EEE"
+        let f = FormatterCache.date("EEE", locale: "es_ES")
         return f.string(from: d).replacingOccurrences(of: ".", with: "")
     }
 

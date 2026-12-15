@@ -17,11 +17,15 @@ struct AppTabs: View {
         }
         .overlay(alignment: .bottom) { bar }
         .overlay {
-            if model.catchingUp && !model.catchUpHidden {
-                CatchUpOverlay().transition(.opacity)
+            // The fade is scoped to the overlay: on the whole TabView it animated every change that arrived with
+            // the end of an analysis (new days on every tab).
+            ZStack {
+                if model.catchingUp && !model.catchUpHidden {
+                    CatchUpOverlay().transition(.opacity)
+                }
             }
+            .animation(.easeInOut(duration: 0.4), value: model.catchingUp && !model.catchUpHidden)
         }
-        .animation(.easeInOut(duration: 0.4), value: model.catchingUp && !model.catchUpHidden)
         .sheet(item: $router.sheet) { r in
             PresentedRoute(route: r).environmentObject(model).environmentObject(router)
         }
@@ -34,10 +38,9 @@ struct AppTabs: View {
         NavigationStack(path: router.path(t)) {
             root(t).routeDestinations()
         }
-        // The content ends above the floating bar (scrolls under it).
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            Color.clear.frame(height: DSTabBar.contentInset - 34).allowsHitTesting(false)
-        }
+        // The content ends above the floating bar (scrolls under it): every scroll view reads this and adds it
+        // as a bottom content margin (`pulseScrollBottom`).
+        .environment(\.tabBarClearance, DSTabBar.clearance)
     }
 
     @ViewBuilder

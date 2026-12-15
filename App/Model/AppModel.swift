@@ -98,9 +98,17 @@ final class AppModel: ObservableObject {
 
     // Live
     let stressAlertState = StressAlertState()
-    @Published var liveHR: Int?
-    @Published var liveRMSSD: Double?
-    @Published var livePoints: [LivePoint] = []
+    /// Live pulse state changes every second. It is not @Published: only the views showing it observe `live`, so a
+    /// beat no longer redraws every screen of the app. Going live or stopping still notifies everyone (status).
+    let live = LiveFeed()
+    var liveHR: Int? {
+        willSet {
+            if (newValue == nil) != (liveHR == nil) { objectWillChange.send() }
+            if newValue != liveHR { live.objectWillChange.send() }
+        }
+    }
+    var liveRMSSD: Double? { willSet { if newValue != liveRMSSD { live.objectWillChange.send() } } }
+    var livePoints: [LivePoint] = [] { willSet { live.objectWillChange.send() } }
     @Published var liveWorkout: LiveWorkout?
     var liveRR: [Double] = []
     var lastLiveAt: Date?
@@ -144,7 +152,18 @@ final class AppModel: ObservableObject {
     let alarmBackup = AlarmBackup()
     let voice = VoiceCoach()
     let analysisQueue = DispatchQueue(label: "pulso.analysis", qos: .utility)
-    lazy var engine = DayEngine(db: db)
+    /// Second connection to the same file for the analysis queue (recompute, intelligence, backups): its long
+    /// per-day transactions never hold the lock the UI's reads take on `db`.
+    lazy var workDB: PulseDatabase = dbIsTemporary ? db : ((try? db.reopen()) ?? db)
+    /// Third connection for what arrives from the strap (history chunks on the Bluetooth queue, live beats).
+    lazy var ingestDB: PulseDatabase = dbIsTemporary ? db : ((try? db.reopen()) ?? db)
+    /// Serial queue for live-beat writes (batched, off the main thread).
+    let ingestQueue = DispatchQueue(label: "pulso.ingest", qos: .utility)
+    var liveBuffer: [(ts: Int, hr: Int, rr: [Int])] = []
+    var sleepQuestionsCache: (version: Int, at: Date, list: [SleepSession])?
+    var workoutsCache: [String: (version: Int, at: Date, list: [Workout])] = [:]
+    var behaviorCache: (version: Int, report: Behaviors.Report)?
+    lazy var engine = DayEngine(db: workDB)
 
     // Runtime (not published)
     var wakeSession: WakeSession?
@@ -167,7 +186,9 @@ final class AppModel: ObservableObject {
             db = try PulseDatabase(path: defaultPath ?? NSTemporaryDirectory() + "pulso.sqlite")
         } catch {
             // Last resort: an in-temp database so the app still opens.
-            db = try! PulseDatabase(path: NSTemporaryDirectory() + "pulso-fallback.sqlite")
+            // With no free space even that can fail: then one in memory (needs no disk), never a crash at launch.
+            db = (try? PulseDatabase(path: NSTemporaryDirectory() + "pulso-fallback.sqlite"))
+                ?? (try! PulseDatabase(path: ":memory:"))
             temporary = true
         }
         profile = db.profile
@@ -182,9 +203,9 @@ final class AppModel: ObservableObject {
         }
         lastSync = db.get(Date.self, for: "lastSync")
         strap.delegate = self
-        let database = db
         // iOS may purge a database in tmp: with one, nothing is confirmed to the strap, which keeps its copy.
         dbIsTemporary = temporary
+        let database = ingestDB
         if !temporary {
             strap.persist = { samples in try database.insert(samples) }
             strap.persistUndecoded = { frames in try database.insertUndecoded(frames) }
@@ -236,9 +257,10 @@ final class AppModel: ObservableObject {
     /// between midnight and going to bed belong to yesterday's cycle.
     var currentDayKey: String {
         let t = DayKey.string(Date())
-        if days.contains(where: { $0.day == t }) { return t }
+        // Days are sorted: search from the end (this runs dozens of times per redraw).
+        if days.last(where: { $0.day >= t })?.day == t { return t }
         let y = DayKey.shift(t, days: -1)
-        return days.contains(where: { $0.day == y }) ? y : t
+        return days.last(where: { $0.day >= y })?.day == y ? y : t
     }
 
     /// Live tests only need beats arriving: the 5.0 often refuses the vendor handshake but still streams the
@@ -267,9 +289,7 @@ final class AppModel: ObservableObject {
     func cycleTitle(_ key: String) -> String {
         guard key != currentDayKey else { return "HOY" }
         guard let d = DayKey.date(key) else { return Fmt.shortDay(key) }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "es_ES")
-        f.dateFormat = "EEE"
+        let f = FormatterCache.date("EEE", locale: "es_ES")
         let weekday = f.string(from: d).replacingOccurrences(of: ".", with: "").uppercased()
         return "\(weekday)., \(Fmt.shortDay(key))"
     }
@@ -347,31 +367,85 @@ final class AppModel: ObservableObject {
 
     // MARK: - Loading
 
+    /// Everything `reload` derives from the database, built off the main thread after each analysis.
+    struct Snapshot {
+        var days: [DaySummary]
+        var pulseAge: PulseAge.Result?
+        var ageTrend: [(day: String, age: Double)]
+        var insights: [Insight]
+        var trainingLoad: [TrainingLoad.Point]
+    }
+
+    nonisolated static func snapshot(db: PulseDatabase, profile: Profile) throws -> Snapshot {
+        let now = Int(Date().timeIntervalSince1970)
+        let today = DayKey.string(Date())
+        let from = DayKey.shift(today, days: -400)
+        let measured = try db.days(from: from, to: "9999-12-31")
+        // Days imported from WHOOP fill the history where the strap has nothing of its own.
+        let imported = try db.importedDays().filter { $0.day >= from }
+        let workouts = (try? db.workouts(from: now - 500 * 86400, to: now + 86400)) ?? []
+        let days = HistoryMerge.days(measured: measured, imported: imported, profile: profile, workouts: workouts)
+        // Edad Pulso moves once a week: it is calculated as of this week's Monday.
+        let current: String = {
+            if days.last(where: { $0.day >= today })?.day == today { return today }
+            let y = DayKey.shift(today, days: -1)
+            return days.last(where: { $0.day >= y })?.day == y ? y : today
+        }()
+        let monday = weekStart(current)
+        let ageWorkouts = workouts.filter { $0.start >= now - 400 * 86400 }
+        let age = PulseAge.compute(days: days, profile: profile, today: monday, workouts: ageWorkouts)
+        let trend = (0..<26).reversed().compactMap { w -> (day: String, age: Double)? in
+            let end = DayKey.shift(monday, days: -7 * w)
+            let r = PulseAge.compute(days: days.filter { $0.day <= end }, profile: profile, today: end, workouts: ageWorkouts)
+            // A week only shows once most habits are measured: fewer would make the line jump as data comes and goes.
+            guard r.measured >= 5 else { return nil }
+            return r.pulseAge.map { (end, $0) }
+        }
+        let journal = try db.allJournal()
+        return Snapshot(days: days, pulseAge: age, ageTrend: trend,
+                        insights: Insights.compute(journal: journal, days: days),
+                        trainingLoad: TrainingLoad.series(days, through: today))
+    }
+
+    /// `reload` with the heavy part (decoding 400 days, The Pulse for 26 weeks, insights) on the analysis queue.
+    func reloadInBackground() {
+        let db = workDB
+        let profile = self.profile
+        analysisQueue.async {
+            let snap = Result { try Self.snapshot(db: db, profile: profile) }
+            Task { @MainActor in
+                switch snap {
+                case .success(let s): self.apply(s)
+                case .failure(let error): self.errorMessage = "No se pudieron leer los datos: \(error.localizedDescription)"
+                }
+            }
+        }
+    }
+
     func reload() {
         do {
-            let from = DayKey.shift(DayKey.string(Date()), days: -400)
-            let measured = try db.days(from: from, to: "9999-12-31")
-            // Days imported from WHOOP fill the history where the strap has nothing of its own.
-            let imported = try db.importedDays().filter { $0.day >= from }
-            sleepCache = [:]
-            daytimeSleepCache = [:]
-            days = HistoryMerge.days(measured: measured, imported: imported, profile: profile,
-                                         workouts: (try? db.workouts(from: Int(Date().timeIntervalSince1970) - 500 * 86400, to: Int(Date().timeIntervalSince1970) + 86400)) ?? [])
-            liveExtraLoad = 0
-            refreshPulseAge()
-            let journal = try db.allJournal()
-            insights = Insights.compute(journal: journal, days: days)
-            trainingLoad = TrainingLoad.series(days, through: DayKey.string(Date()))
-            // Keep showing the cycle in progress unless the user went to another day.
-            if followCurrent { selectedDay = currentDayKey }
-            notifySleepQuestions()
-            if rawSampleCount == 0, (try? db.hasSamples()) == true { rawSampleCount = 1 }
-            refreshSampleCount()
-            updateWidget()
-            scheduleStressSummary()
+            apply(try Self.snapshot(db: db, profile: profile))
         } catch {
-            errorMessage = "No se pudieron leer los datos: \(error)"
+            errorMessage = "No se pudieron leer los datos: \(error.localizedDescription)"
         }
+    }
+
+    private func apply(_ s: Snapshot) {
+        sleepCache = [:]
+        daytimeSleepCache = [:]
+        days = s.days
+        liveExtraLoad = 0
+        pulseAge = s.pulseAge
+        ageTrend = s.ageTrend
+        insights = s.insights
+        trainingLoad = s.trainingLoad
+        // Keep showing the cycle in progress unless the user went to another day.
+        if followCurrent { selectedDay = currentDayKey }
+        notifySleepQuestions()
+        if rawSampleCount == 0, (try? db.hasSamples()) == true { rawSampleCount = 1 }
+        refreshSampleCount()
+        updateWidget()
+        scheduleStressSummary()
     }
 
     func refreshPulseAge() {
@@ -398,7 +472,7 @@ final class AppModel: ObservableObject {
 
     /// Counting every stored second scans the table, so it runs off the main thread.
     func refreshSampleCount() {
-        let db = self.db
+        let db = self.workDB
         analysisQueue.async {
             let n = (try? db.sampleCount()) ?? 0
             let last = (try? db.sampleBounds())?.last
@@ -446,7 +520,14 @@ final class AppModel: ObservableObject {
 
     func workouts(for day: DaySummary) -> [Workout] {
         guard let a = day.cycleStart, let b = day.cycleEnd else { return [] }
-        return (try? db.workouts(from: a, to: b)) ?? []
+        // Asked several times per redraw (stress chart, activities, effort): cached per analysis, 20 s at most so a
+        // workout saved by hand shows up at once after its own recompute or soon after.
+        let key = "\(a)-\(b)"
+        if let c = workoutsCache[key], c.version == daysVersion, Date().timeIntervalSince(c.at) < 20 { return c.list }
+        let list = (try? db.workouts(from: a, to: b)) ?? []
+        if workoutsCache.count > 40 { workoutsCache.removeAll() }
+        workoutsCache[key] = (daysVersion, Date(), list)
+        return list
     }
 
     func samples(from: Date, to: Date) -> [Sample] {
@@ -481,14 +562,17 @@ final class AppModel: ObservableObject {
         lastRecompute = Date()
         analysisProgress = 0
         let engine = self.engine
+        // A full pass (new algorithms) resumes from the last day it committed if the app was killed midway.
+        let resume = fromDay == nil ? db.get(String.self, for: DayEngine.resumeKey) : nil
+        let start = resume.map { DayKey.shift($0, days: 1) } ?? fromDay
         analysisQueue.async {
             var failure: String?
             do {
-                try engine.recompute(fromDay: fromDay, progress: { p in
+                try engine.recompute(fromDay: start, checkpointKey: fromDay == nil ? DayEngine.resumeKey : nil, progress: { p in
                     Task { @MainActor in self.analysisProgress = p }
                 })
             } catch {
-                failure = "\(error)"
+                failure = Self.humanError(error)
             }
             let message = failure
             Task { @MainActor in
@@ -500,7 +584,7 @@ final class AppModel: ObservableObject {
                 if fromDay == nil && message == nil {
                     try? self.db.set(DayEngine.derivedVersion, for: DayEngine.derivedVersionKey)
                 }
-                self.reload()
+                self.reloadInBackground()
                 self.refreshIntelligence()
                 // Simulated days must never reach Apple Health as real samples.
                 if !self.demoActive { self.exportToHealthIfEnabled() }
@@ -630,7 +714,9 @@ final class AppModel: ObservableObject {
         // screen ("app" is screen-only), so it costs nothing in the background.
         if hasOnboarded && !AppMode.screenshots { setLive(true, client: "app") } else { applyLive() }
         let stale = lastRecompute.map { Date().timeIntervalSince($0) > 15 * 60 } ?? true
-        if rawSampleCount > 0 && stale {
+        // Connected, the download that just started recomputes when it brings anything new: a second pass here
+        // would analyse the same days twice in a row.
+        if rawSampleCount > 0 && stale && !strapState.isConnected {
             recompute(fromDay: DayKey.shift(DayKey.string(Date()), days: -1))
         }
         refreshAlarmSchedule()
@@ -639,6 +725,7 @@ final class AppModel: ObservableObject {
     }
 
     func appEnteredBackground() {
+        flushLive()
         refreshAlarmSchedule()
         setLive(false, client: "app")
         updateWidget()
@@ -694,6 +781,7 @@ final class AppModel: ObservableObject {
         if let p = w.planID, let plan = IntervalPlan.presets.first(where: { $0.id == p }) { workout.notes = plan.name }
         do {
             workout.id = try db.save(workout)
+            workoutsCache.removeAll()
             for lap in w.laps { try? db.insertEvent(StoredEvent(ts: lap, kind: EventKind.lap, value: nil)) }
             afterWorkoutSaved(workout, laps: w.laps)
         } catch {
@@ -704,10 +792,12 @@ final class AppModel: ObservableObject {
 
     func saveWorkout(_ w: Workout) {
         _ = try? db.save(w)
+        workoutsCache.removeAll()
         recompute(fromDay: DayKey.shift(DayKey.string(ts: w.start), days: -1))
     }
 
     func deleteWorkout(_ w: Workout) {
+        workoutsCache.removeAll()
         guard let id = w.id else { return }
         if w.source == .auto { try? db.rejectWorkout(start: w.start, end: w.end) }
         try? db.deleteWorkout(id: id)
@@ -787,21 +877,44 @@ final class AppModel: ObservableObject {
 
     /// Writes the CSV exports into one .zip in a temporary folder and returns its URL (for the share sheet). The
     /// per-second CSV is tens of MB as text and about an eighth of that compressed.
-    func exportFiles(rawDays: Int = 7) -> [URL] {
+    /// Builds the CSV export (.zip) off the main thread, reading the seconds a day at a time so memory stays low.
+    func exportFiles(rawDays: Int = 7) async -> [URL] {
+        let db = workDB
+        let fallback = days
+        return await Task.detached(priority: .userInitiated) {
+            Self.buildExport(db: db, fallbackDays: fallback, rawDays: rawDays)
+        }.value
+    }
+
+    nonisolated static func buildExport(db: PulseDatabase, fallbackDays: [DaySummary], rawDays: Int) -> [URL] {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("PulsoExport", isDirectory: true)
         try? FileManager.default.removeItem(at: dir)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let stamp = DayKey.string(Date())
-        func entry(_ name: String, _ csv: String) -> ZipWriter.Entry {
-            let data = Data(csv.utf8)
-            return .init(name: name, data: data, deflated: try? (data as NSData).compressed(using: .zlib) as Data)
+        func entry(_ name: String, _ data: Data) -> ZipWriter.Entry {
+            .init(name: name, data: data, deflated: try? (data as NSData).compressed(using: .zlib) as Data)
         }
-        var entries = [entry("pulso_dias_\(stamp).csv", Exporter.daysCSV((try? db.allDays()) ?? days))]
-        let workouts = (try? db.workouts(from: 0, to: Int(Date().timeIntervalSince1970) + 86400)) ?? []
-        entries.append(entry("pulso_entrenos_\(stamp).csv", Exporter.workoutsCSV(workouts)))
-        let raw = samples(from: Date().addingTimeInterval(-Double(rawDays) * 86400), to: Date())
+        var entries = [entry("pulso_dias_\(stamp).csv", Data(Exporter.daysCSV((try? db.allDays()) ?? fallbackDays).utf8))]
+        let now = Int(Date().timeIntervalSince1970)
+        let workouts = (try? db.workouts(from: 0, to: now + 86400)) ?? []
+        entries.append(entry("pulso_entrenos_\(stamp).csv", Data(Exporter.workoutsCSV(workouts).utf8)))
+        var raw = Data()
+        var start = now - rawDays * 86400
+        while start < now {
+            let end = min(start + 86400, now)
+            autoreleasepool {
+                let chunk = (try? db.samples(from: start, to: end)) ?? []
+                if !chunk.isEmpty {
+                    var csv = Exporter.samplesCSV(chunk)
+                    // One header for the whole file.
+                    if !raw.isEmpty, let nl = csv.firstIndex(of: "\n") { csv = String(csv[csv.index(after: nl)...]) }
+                    raw.append(Data(csv.utf8))
+                }
+            }
+            start = end
+        }
         if !raw.isEmpty {
-            entries.append(entry("pulso_segundos_\(rawDays)d_\(stamp).csv", Exporter.samplesCSV(raw)))
+            entries.append(entry("pulso_segundos_\(rawDays)d_\(stamp).csv", raw))
         }
         let url = dir.appendingPathComponent("pulso_export_\(stamp).zip")
         guard (try? ZipWriter.archive(entries).write(to: url, options: .atomic)) != nil else { return [] }
@@ -858,8 +971,7 @@ final class AppModel: ObservableObject {
     }
 
     func appendLog(_ line: String) {
-        let f = DateFormatter()
-        f.dateFormat = "HH:mm:ss"
+        let f = FormatterCache.date("HH:mm:ss", locale: nil)
         log.append("\(f.string(from: Date()))  \(line)")
         if log.count > 300 { log.removeFirst(log.count - 300) }
     }
@@ -1010,7 +1122,7 @@ extension AppModel: StrapManagerDelegate {
         if liveRR.count > 120 { liveRR.removeFirst(liveRR.count - 120) }
         let runs = HRV.clean([Array(liveRR.suffix(60))])
         liveRMSSD = HRV.rmssd(runs, minPairs: 20)
-        try? db.insertLive(ts: Int(date.timeIntervalSince1970), hr: heartRate, rr: rr)
+        bufferLive(ts: Int(date.timeIntervalSince1970), hr: heartRate, rr: rr)
         broadcaster.send(heartRate: heartRate, rr: rr)
 
         if var w = liveWorkout {
@@ -1045,3 +1157,34 @@ extension AppModel {
         return analyzing ? 0.8 + 0.2 * analysisProgress : 1
     }
 }
+
+extension AppModel {
+    /// Live beats are written in batches on the ingest queue (one transaction every ~15 s), not one autocommit per
+    /// second on the main thread.
+    func bufferLive(ts: Int, hr: Int, rr: [Int]) {
+        liveBuffer.append((ts, hr, rr))
+        if liveBuffer.count >= 15 { flushLive() }
+    }
+
+    /// Writes what is buffered and waits for it (before reading the stored live stream back).
+    func syncLive() {
+        flushLive()
+        ingestQueue.sync {}
+    }
+
+    func flushLive() {
+        guard !liveBuffer.isEmpty else { return }
+        let batch = liveBuffer
+        liveBuffer.removeAll(keepingCapacity: true)
+        let db = ingestDB
+        ingestQueue.async {
+            _ = try? db.sql.transaction {
+                for b in batch { try db.insertLive(ts: b.ts, hr: b.hr, rr: b.rr) }
+            }
+        }
+    }
+}
+
+/// Publisher for the per-second live pulse (see `AppModel.live`).
+@MainActor
+final class LiveFeed: ObservableObject {}

@@ -43,10 +43,12 @@ struct TrendDetailView: View {
                         .onChange(of: period) { _, _ in offset = 0 }
                     HStack(spacing: 10) {
                         Button { offset += 1 } label: { Image(systemName: "chevron.left").font(.headline) }
+                            .accessibilityLabel("Periodo anterior")
                         Caps(rangeText(w), size: 11)
                             .multilineTextAlignment(.center)
                             .frame(minWidth: 96)
                         Button { offset = max(0, offset - 1) } label: { Image(systemName: "chevron.right").font(.headline) }
+                            .accessibilityLabel("Periodo siguiente")
                             .disabled(offset == 0)
                             .opacity(offset == 0 ? 0.3 : 1)
                     }
@@ -280,9 +282,7 @@ struct MetricChart: View {
 
     private func monthLabel(_ key: String) -> String {
         guard let d = DayKey.date(key) else { return "" }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "es_ES")
-        f.dateFormat = "MMM"
+        let f = FormatterCache.date("MMM", locale: "es_ES")
         return f.string(from: d).replacingOccurrences(of: ".", with: "")
     }
 }

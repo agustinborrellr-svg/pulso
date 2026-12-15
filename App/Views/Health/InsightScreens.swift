@@ -60,7 +60,7 @@ struct BehaviorsView: View {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 120)
             }
         }
-        .task { report = model.behaviorReport() }
+        .task { report = await model.loadBehaviorReport() }
     }
 
     private func row(_ item: Behaviors.Item, scale: Double) -> some View {
@@ -405,9 +405,7 @@ struct BloodPressureView: View {
 
     static func weekday(_ key: String) -> String {
         guard let d = DayKey.date(key) else { return "" }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "es_ES")
-        f.dateFormat = "EEE"
+        let f = FormatterCache.date("EEE", locale: "es_ES")
         return f.string(from: d).replacingOccurrences(of: ".", with: "")
     }
 
@@ -481,8 +479,10 @@ struct SaludStepper: View {
     var body: some View {
         HStack(spacing: 0) {
             Button { value = max(range.lowerBound, value - 1) } label: { Image(systemName: "minus").frame(width: 44, height: 32) }
+                .accessibilityLabel("Menos")
             Rectangle().fill(DS.sep).frame(width: 1, height: 18)
             Button { value = min(range.upperBound, value + 1) } label: { Image(systemName: "plus").frame(width: 44, height: 32) }
+                .accessibilityLabel("Más")
         }
         .font(.system(size: 14, weight: .semibold)).foregroundStyle(DS.t1)
         .buttonStyle(.plain)

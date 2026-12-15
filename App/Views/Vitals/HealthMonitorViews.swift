@@ -506,9 +506,7 @@ struct HealthReportPage: View {
 
     static func date(_ key: String?) -> String {
         guard let key, let d = DayKey.date(key) else { return "" }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "es_ES")
-        f.dateFormat = "dd/MM/yyyy"
+        let f = FormatterCache.date("dd/MM/yyyy", locale: "es_ES")
         return f.string(from: d)
     }
 }

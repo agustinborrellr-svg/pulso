@@ -11,6 +11,7 @@ extension AppModel {
     /// The workout plus its heart rate (stored seconds, gaps filled with live readings) and laps.
     func workoutTrack(_ w: Workout, laps: [Int]? = nil) -> WorkoutTrack {
         let samples = (try? db.samples(from: w.start, to: w.end)) ?? []
+        syncLive()
         let live = (try? db.liveHR(from: w.start, to: w.end)) ?? []
         let lapList = laps ?? ((try? db.events(kind: EventKind.lap, since: w.start)) ?? []).filter { $0.ts < w.end }.map { $0.ts }
         return WorkoutTrack.from(workout: w, samples: samples, live: live.map { (ts: $0.ts, hr: $0.hr) }, laps: lapList)
@@ -22,8 +23,7 @@ extension AppModel {
         try? FileManager.default.removeItem(at: dir)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let track = workoutTrack(w)
-        let f = DateFormatter()
-        f.dateFormat = "yyyy-MM-dd_HHmm"
+        let f = FormatterCache.date("yyyy-MM-dd_HHmm", locale: nil)
         let base = "pulso_\(SportCatalog.named(w.sport).strava.first?.lowercased() ?? "workout")_\(f.string(from: Date(timeIntervalSince1970: TimeInterval(w.start))))"
         var urls: [URL] = []
         let fit = dir.appendingPathComponent(base + ".fit")
@@ -74,7 +74,7 @@ extension AppModel {
                 importStatus = "Subido a Strava ✓"
                 NotificationService.shared.now("Subido a Strava", "\(w.sport) · \(Fmt.hm(w.durationMinutes))", sound: false)
             } catch {
-                importStatus = "Strava: \(error)"
+                importStatus = "Strava: \(Self.humanError(error))"
             }
         }
     }
@@ -128,7 +128,7 @@ extension AppModel {
                     let list = acts.filter { !($0.external_id ?? "").hasPrefix("pulso-") }.compactMap { $0.asWorkout() }
                     applyImports(list, service: "strava")
                 } catch {
-                    importStatus = "Strava: \(error)"
+                    importStatus = "Strava: \(Self.humanError(error))"
                 }
                 done()
             }
@@ -229,14 +229,13 @@ extension AppModel {
 
     /// A compact copy of everything (to keep in Files / iCloud Drive).
     func makeBackup() -> URL? {
-        let f = DateFormatter()
-        f.dateFormat = "yyyy-MM-dd_HHmm"
+        let f = FormatterCache.date("yyyy-MM-dd_HHmm", locale: nil)
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("Pulso-copia-\(f.string(from: Date())).sqlite")
         do {
             try db.backup(to: url.path)
             return url
         } catch {
-            errorMessage = "No se pudo crear la copia: \(error)"
+            errorMessage = "No se pudo crear la copia: \(Self.humanError(error))"
             return nil
         }
     }
@@ -272,7 +271,7 @@ extension AppModel {
             errorMessage = "Copia lista. Cierra Pulse del todo y vuelve a abrirla para restaurarla. Los datos por segundo que no estén en la copia se recuperan solos."
             return true
         } catch {
-            errorMessage = "No se pudo preparar la restauración: \(error)"
+            errorMessage = "No se pudo preparar la restauración: \(Self.humanError(error))"
             return false
         }
     }

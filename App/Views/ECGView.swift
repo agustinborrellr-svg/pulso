@@ -107,6 +107,7 @@ struct ECGRow: View {
 /// 30-second recording (full screen). The demo starts on its own; a real one after «Empezar».
 struct ECGRecordView: View {
     @EnvironmentObject var model: AppModel
+    @Environment(\.tabBarClearance) private var clearance
     let simulated: Bool
     let onClose: () -> Void
     @State private var started = false
@@ -133,7 +134,7 @@ struct ECGRecordView: View {
             }
             .frame(height: 52).padding(.horizontal, DS.gutter).padding(.top, 4)
             if let r = result {
-                ScrollView { ECGDetailContent(recording: r).padding(.horizontal, DS.gutter).padding(.top, 6) }
+                ScrollView { ECGDetailContent(recording: r).padding(.horizontal, DS.gutter).padding(.top, 6) }.pulseScrollBottom()
             } else if started {
                 Spacer()
                 ZStack {
@@ -167,7 +168,7 @@ struct ECGRecordView: View {
                 Spacer()
                 Button { start() } label: { Text("Empezar").frame(maxWidth: .infinity) }
                     .buttonStyle(DSButtonStyle(tint: DS.cor, fullWidth: true))
-                    .padding(.horizontal, DS.gutter).padding(.bottom, 20)
+                    .padding(.horizontal, DS.gutter).padding(.bottom, 20 + clearance)
             }
         }
         .background(DS.bg.ignoresSafeArea())
@@ -242,15 +243,6 @@ struct ECGDetailContent: View {
                         if let hr = a.heartRate { HoyValue(value: "\(Int(hr.rounded()))", unit: "lpm", size: 34) }
                     }
                     Text(a.rhythm.explanation).dsFont(16).foregroundStyle(DS.t1).fixedSize(horizontal: false, vertical: true)
-                    if a.rhythm != .inconclusive {
-                        DSDivider()
-                        VStack(alignment: .leading, spacing: 10) {
-                            check("Fibrilación auricular no detectada", a.rhythm != .irregular)
-                            check("Frecuencia alta no detectada", a.rhythm != .highHeartRate)
-                            check("Frecuencia baja no detectada", a.rhythm != .lowHeartRate)
-                            check("Ritmo sinusal", a.rhythm == .sinus)
-                        }
-                    }
                 }
                 .dsCard(padding: 16)
             }

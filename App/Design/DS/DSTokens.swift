@@ -263,9 +263,7 @@ enum DSFmt {
     /// "Lun 16 nov".
     static func shortDate(_ key: String) -> String {
         guard let d = DayKey.date(key) else { return key }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "es_ES")
-        f.dateFormat = "EEE d MMM"
+        let f = FormatterCache.date("EEE d MMM", locale: "es_ES")
         let s = f.string(from: d).replacingOccurrences(of: ".", with: "")
         return s.prefix(1).uppercased() + s.dropFirst()
     }
@@ -273,18 +271,14 @@ enum DSFmt {
     /// "8 nov".
     static func dayMonth(_ key: String) -> String {
         guard let d = DayKey.date(key) else { return key }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "es_ES")
-        f.dateFormat = "d MMM"
+        let f = FormatterCache.date("d MMM", locale: "es_ES")
         return f.string(from: d).replacingOccurrences(of: ".", with: "")
     }
 
     /// "jun".
     static func month(_ key: String) -> String {
         guard let d = DayKey.date(key) else { return key }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "es_ES")
-        f.dateFormat = "MMM"
+        let f = FormatterCache.date("MMM", locale: "es_ES")
         return f.string(from: d).replacingOccurrences(of: ".", with: "")
     }
 

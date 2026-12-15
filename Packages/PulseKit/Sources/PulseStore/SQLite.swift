@@ -47,9 +47,14 @@ public final class SQLiteConnection {
             db = nil
             throw SQLiteError.open(msg)
         }
+        // Several connections share the file (UI, strap ingest, analysis): a writer waits for another's
+        // transaction instead of failing with SQLITE_BUSY.
+        sqlite3_busy_timeout(db, 30_000)
         if readOnly { return }
         try execute("PRAGMA journal_mode=WAL;")
-        try execute("PRAGMA synchronous=NORMAL;")
+        // FULL: a committed history chunk survives a power loss too (it is acknowledged to the strap, which then
+        // frees its copy, right after the commit).
+        try execute("PRAGMA synchronous=FULL;")
         try execute("PRAGMA foreign_keys=ON;")
     }
 

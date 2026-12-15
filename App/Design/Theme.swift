@@ -97,15 +97,13 @@ enum Fmt {
 
     static func time(_ ts: Int?) -> String {
         guard let ts else { return "–" }
-        let f = DateFormatter()
-        f.dateFormat = "HH:mm"
+        let f = FormatterCache.date("HH:mm", locale: nil)
         return f.string(from: Date(timeIntervalSince1970: TimeInterval(ts)))
     }
 
     static func clock(_ date: Date?) -> String {
         guard let date else { return "–" }
-        let f = DateFormatter()
-        f.dateFormat = "HH:mm"
+        let f = FormatterCache.date("HH:mm", locale: nil)
         return f.string(from: date)
     }
 
@@ -114,9 +112,7 @@ enum Fmt {
         if key == today { return "Hoy" }
         if key == DayKey.shift(today, days: -1) { return "Ayer" }
         guard let d = DayKey.date(key) else { return key }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "es_ES")
-        f.dateFormat = "EEEE d MMM"
+        let f = FormatterCache.date("EEEE d MMM", locale: "es_ES")
         return f.string(from: d).capitalized
     }
 

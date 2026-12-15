@@ -201,6 +201,7 @@ private struct GuidePage: View {
             .padding(.horizontal, DS.gutter)
             .padding(.bottom, 20)
         }
+        .pulseScrollBottom()
         .scrollIndicators(.hidden)
     }
 

@@ -208,21 +208,15 @@ struct MonthlyReportView: View {
     }
 
     static func title(_ month: String) -> String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "es_ES")
-        f.dateFormat = "yyyy-MM"
+        let f = FormatterCache.date("yyyy-MM", locale: "es_ES")
         guard let d = f.date(from: month) else { return month }
-        f.dateFormat = "LLLL yyyy"
-        return f.string(from: d).capitalized
+        return FormatterCache.date("LLLL yyyy", locale: "es_ES").string(from: d).capitalized
     }
 
     static func monthName(_ month: String) -> String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "es_ES")
-        f.dateFormat = "yyyy-MM"
+        let f = FormatterCache.date("yyyy-MM", locale: "es_ES")
         guard let d = f.date(from: month) else { return month }
-        f.dateFormat = "LLLL"
-        return f.string(from: d)
+        return FormatterCache.date("LLLL", locale: "es_ES").string(from: d)
     }
 
     static func fmt(_ v: Double?, _ unit: String) -> String {
@@ -318,12 +312,9 @@ struct MonthlyReportPage: View {
     }
 
     private var title: String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "es_ES")
-        f.dateFormat = "yyyy-MM"
+        let f = FormatterCache.date("yyyy-MM", locale: "es_ES")
         guard let d = f.date(from: report.month) else { return report.month }
-        f.dateFormat = "LLLL yyyy"
-        return f.string(from: d).capitalized
+        return FormatterCache.date("LLLL yyyy", locale: "es_ES").string(from: d).capitalized
     }
 
     private func pill(_ v: String, _ k: String, _ c: Color) -> some View {

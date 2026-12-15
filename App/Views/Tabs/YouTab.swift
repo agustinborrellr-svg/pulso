@@ -42,9 +42,10 @@ struct YouTab: View {
                 RouteLink(.tu(.copias)) { DSRow(icon: "externaldrive", label: "Copias y almacenamiento", chevron: true) }
                 if exportURLs.isEmpty {
                     DSButtonRow(icon: "tablecells", label: "Exportar CSV", value: preparingExport ? "Preparando…" : nil) {
+                        guard !preparingExport else { return }
                         preparingExport = true
-                        DispatchQueue.main.async {
-                            exportURLs = model.exportFiles()
+                        Task {
+                            exportURLs = await model.exportFiles()
                             preparingExport = false
                         }
                     }

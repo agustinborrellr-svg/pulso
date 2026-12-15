@@ -143,7 +143,7 @@ struct WorkoutDetailView: View {
                 WorkoutCardiacCard(workout: workout)
                 Card {
                     SectionTitle(title: "Compartir")
-                    if let app = workout.externalApp {
+                    if let app = Fmt.sourceApp(workout.externalApp) {
                         Label("Registrado con \(app)", systemImage: "app.connected.to.app.below.fill").font(.caption).foregroundStyle(Theme.secondary)
                     }
                     if let d = workout.distanceMeters {
@@ -193,6 +193,7 @@ struct WorkoutDetailView: View {
             }
             .padding(16)
         }
+        .pulseScrollBottom()
         .background(PulseBackground())
         .pulseTitle("Entreno")
         .onAppear {

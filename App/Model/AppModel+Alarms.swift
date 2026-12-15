@@ -297,8 +297,7 @@ extension AppModel {
             alarmRinging = false
             return
         }
-        let f = DateFormatter()
-        f.dateFormat = "HH:mm"
+        let f = FormatterCache.date("HH:mm", locale: nil)
         switch s.state {
         case .waiting:
             let day = Fmt.dayTitle(s.planned.dayKey).lowercased()

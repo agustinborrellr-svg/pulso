@@ -22,16 +22,21 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>arm64</string>
+		<string>bluetooth-le</string>
+	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Pulse se conecta por Bluetooth a tu pulsera para descargar tus datos de frecuencia cardiaca, sueño y actividad.</string>
+	<string>Pulse se conecta por Bluetooth a tu pulsera para descargar tus datos de frecuencia cardiaca, sueño y actividad y, si lo activas, para emitir tu pulso a otras apps o máquinas de gimnasio.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>Pulse mira si estás quieto o caminando para no confundir un paseo con estrés antes de avisarte.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Pulse lee los entrenos de otras apps (Garmin, Strava, Nike…) y los ECG del Apple Watch para sumarlos a tu historial.</string>
+	<string>Pulse lee de Salud tus entrenos de otras apps (Garmin, Strava, Nike…), frecuencia cardiaca y en reposo, pasos, sueño, VO₂ máx, respiración, oxígeno en sangre, energía, distancias y ECG del Apple Watch para completar tu historial. Nada sale de tu iPhone.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>Pulse guarda en Salud tu frecuencia cardiaca, VFC, respiración, SpO₂, fases de sueño y entrenos medidos por tu pulsera.</string>
+	<string>Pulse guarda en Salud tu frecuencia cardiaca, VFC, respiración, fases de sueño y entrenos medidos por tu pulsera.</string>
 	<key>NSAlarmKitUsageDescription</key>
 	<string>Pulse usa una alarma del iPhone como respaldo por si la vibración de la pulsera no te despierta.</string>
 	<key>NSSupportsLiveActivities</key>
@@ -61,7 +66,7 @@
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>
-		<string>AccentColor</string>
+		<string>LaunchBackground</string>
 	</dict>
 	<key>UIApplicationSceneManifest</key>
 	<dict>

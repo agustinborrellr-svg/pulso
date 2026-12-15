@@ -69,7 +69,7 @@ final class StravaService: ObservableObject {
             try await client.exchange(code: code)
             status = "Conectado a Strava" + (client.tokens?.athleteName.map { " como \($0)" } ?? "")
         } catch {
-            status = "No se pudo conectar: \(error)"
+            status = "No se pudo conectar: \(AppModel.humanError(error))"
         }
     }
 

@@ -23,7 +23,7 @@ struct HealthView: View {
             more
             SaludFootnote("The Pulse es una estimación calculada en tu iPhone. Pulse no es un dispositivo médico.")
         }
-        .task(id: model.intelligence?.generated) { behaviors = model.behaviorReport() }
+        .task(id: model.intelligence?.generated) { behaviors = await model.loadBehaviorReport() }
     }
 
     private var header: some View {
@@ -493,9 +493,7 @@ enum SaludDates {
     /// "Lun 16 nov".
     static func today(_ key: String) -> String {
         guard let d = DayKey.date(key) else { return "" }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "es_ES")
-        f.dateFormat = "EEE d MMM"
+        let f = FormatterCache.date("EEE d MMM", locale: "es_ES")
         let s = f.string(from: d).replacingOccurrences(of: ".", with: "")
         return s.prefix(1).uppercased() + s.dropFirst()
     }
@@ -503,9 +501,7 @@ enum SaludDates {
     /// "Lunes, 16 nov".
     static func long(_ key: String) -> String {
         guard let d = DayKey.date(key) else { return "" }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "es_ES")
-        f.dateFormat = "EEEE, d MMM"
+        let f = FormatterCache.date("EEEE, d MMM", locale: "es_ES")
         let s = f.string(from: d).replacingOccurrences(of: ".", with: "")
         return s.prefix(1).uppercased() + s.dropFirst()
     }

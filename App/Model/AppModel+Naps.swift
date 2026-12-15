@@ -10,6 +10,14 @@ extension AppModel {
 
     /// Daytime sleeps detected in the last hours that the user hasn't classified yet, newest first.
     var pendingSleepQuestions: [SleepSession] {
+        // Hoy reads this on every redraw: the query runs once per analysis (or per minute), not per frame.
+        if let c = sleepQuestionsCache, c.version == daysVersion, Date().timeIntervalSince(c.at) < 60 { return c.list }
+        let list = loadSleepQuestions()
+        sleepQuestionsCache = (daysVersion, Date(), list)
+        return list
+    }
+
+    private func loadSleepQuestions() -> [SleepSession] {
         let now = Date()
         let from = Int(now.addingTimeInterval(-Self.sleepQuestionWindow).timeIntervalSince1970)
         let mainIDs = Set(days.compactMap(\.sleepId))
@@ -30,6 +38,7 @@ extension AppModel {
 
     func answerSleepQuestion(_ s: SleepSession, kind: SleepDecision.Kind) {
         try? db.saveSleepDecision(SleepDecision(start: s.start, end: s.end, kind: kind))
+        sleepQuestionsCache = nil
         NotificationService.shared.remove([Self.questionID(s)])
         let day = DayKey.string(ts: s.end)
         recompute(fromDay: DayKey.shift(day, days: -1))
@@ -39,7 +48,9 @@ extension AppModel {
     func notifySleepQuestions() {
         guard !AppMode.screenshots, !demoActive else { return }
         var done = Set(UserDefaults.standard.stringArray(forKey: Self.notifiedKey) ?? [])
-        for s in pendingSleepQuestions where !done.contains(Self.questionID(s)) {
+        // A sleep ending right at the last downloaded second may still be going on: ask once there is data after it.
+        let lastData = lastSampleTs ?? Int.max
+        for s in pendingSleepQuestions where !done.contains(Self.questionID(s)) && lastData >= s.end + 15 * 60 {
             let minutes = s.asleepMinutes
             let what = s.isNap ? "una siesta" : "tu sueño"
             NotificationService.shared.now("¿Siesta o sueño?",

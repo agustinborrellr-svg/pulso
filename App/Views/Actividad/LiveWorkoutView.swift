@@ -14,6 +14,7 @@ enum LivePanel: String, Hashable {
 /// No GPS: no distance, pace or map.
 struct LiveWorkoutView: View {
     @EnvironmentObject var model: AppModel
+    @ObservedObject private var liveFeed = AppModel.shared.live
     @EnvironmentObject var router: Router
     @Environment(\.dismiss) private var dismiss
     var initialPanel: LivePanel?

@@ -9,6 +9,7 @@ import PulseAnalytics
 /// not every second) on a monitor grid, ending in a glowing dot.
 struct LiveHeroMonitor: View {
     @EnvironmentObject var model: AppModel
+    @ObservedObject private var liveFeed = AppModel.shared.live
     /// Edge to edge with no card: the grid runs the screen's width and fades into the page (health monitor).
     var fullBleed = false
     static let window: TimeInterval = 90

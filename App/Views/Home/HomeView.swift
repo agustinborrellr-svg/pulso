@@ -18,8 +18,10 @@ struct HomeView: View {
     @State private var bedtimeOpen = false
     /// Screenshot runs only: draws every block as if it had no data yet.
     @State private var shotEmpty = false
-    /// The scores card's arcs on screen, which drive the pinned row at the top.
-    @State private var arcFrames: [Int: CGRect] = [:]
+    /// Whether the scores card's arcs have started to leave for the pinned row. Only this flag lives in Hoy's state
+    /// (it flips twice per scroll); the frames go straight to the pinned row's overlay, so scrolling does not
+    /// redraw the whole screen every frame.
+    @State private var arcsLeaving = false
 
     private var blocks: [HoyBlock] { shotBlocks ?? HoyLayout.decode(blocksRaw) }
 
@@ -33,7 +35,7 @@ struct HomeView: View {
                         firstRun
                     } else {
                         let day = model.selected
-                        HoyScoresCard(day: day, collapse: HoyPinnedScores.progress(arcFrames))
+                        HoyScoresCard(day: day, collapse: arcsLeaving ? 1 : 0)
                         notes(day)
                         if model.selectedDay == model.currentDayKey {
                             HoyAhora(recent: recentPulse)
@@ -63,16 +65,19 @@ struct HomeView: View {
                 }
                 .scrollTargetLayout()
                 .padding(.horizontal, 16)
-                .padding(.bottom, 40)
             }
+            .pulseScrollBottom()
             .scrollIndicators(.hidden)
             .scrollPosition(id: $scrolledTo, anchor: .top)
             .coordinateSpace(name: HoyArcFrames.space)
-            .onPreferenceChange(HoyArcFrames.self) { arcFrames = $0 }
-            .overlay(alignment: .top) {
+            .onPreferenceChange(HoyArcFrames.self) { f in
+                let on = HoyPinnedScores.progress(f) > 0
+                if on != arcsLeaving { arcsLeaving = on }
+            }
+            .overlayPreferenceValue(HoyArcFrames.self, alignment: .top) { frames in
                 if !model.days.isEmpty {
                     GeometryReader { g in
-                        HoyPinnedScores(day: model.selected, frames: arcFrames, width: g.size.width)
+                        HoyPinnedScores(day: model.selected, frames: frames, width: g.size.width)
                     }
                     .frame(height: HoyPinnedScores.rowHeight)
                 }

@@ -233,5 +233,6 @@ struct PresentedRoute: View {
         RouteView(route: route)
             .toggleStyle(DSSwitchStyle())
             .preferredColorScheme(.dark)
+            .environment(\.tabBarClearance, 0)
     }
 }

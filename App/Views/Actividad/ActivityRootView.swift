@@ -15,6 +15,8 @@ struct ActivityRootView: View {
     @AppStorage(AppModel.stressMomentKey) private var stressAlertOn = false
     @State private var stress: Double?
     @State private var lastSlow = Date.distantPast
+    /// Workouts of the last 90 days (read once per analysis, not on every redraw).
+    @State private var recentWorkouts: [Workout] = []
 
     private var connected: Bool {
         if forceDisconnected { return false }
@@ -37,8 +39,17 @@ struct ActivityRootView: View {
             recover
             measure
         }
-        .onAppear { refreshSlow(force: true) }
-        .onChange(of: model.liveHR) { _, _ in refreshSlow() }
+        // The live stress is re-read every 10 s; the tab itself doesn't follow every beat.
+        .task {
+            while !Task.isCancelled {
+                refreshSlow(force: true)
+                try? await Task.sleep(nanoseconds: 10_000_000_000)
+            }
+        }
+        .task(id: model.daysVersion) {
+            let since = Int(Date().timeIntervalSince1970) - 90 * 86_400
+            recentWorkouts = (try? model.db.workouts(from: since, to: Int(Date().timeIntervalSince1970) + 60)) ?? []
+        }
     }
 
     // MARK: Running workout / band
@@ -443,8 +454,7 @@ struct ActivityRootView: View {
     // MARK: Recupera
 
     private var recover: some View {
-        let since = Int(Date().timeIntervalSince1970) - 90 * 86_400
-        let recent = (try? model.db.workouts(from: since, to: Int(Date().timeIntervalSince1970) + 60)) ?? []
+        let recent = recentWorkouts
         return Group {
             DSSectionHeader("Recupera")
             HStack(spacing: DS.stack) {

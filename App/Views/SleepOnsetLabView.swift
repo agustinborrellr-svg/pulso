@@ -89,9 +89,7 @@ struct SleepOnsetLabView: View {
     }
 
     private static let dayFormat: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "es_ES")
-        f.dateFormat = "d MMM"
+        let f = FormatterCache.date("d MMM", locale: "es_ES")
         return f
     }()
 

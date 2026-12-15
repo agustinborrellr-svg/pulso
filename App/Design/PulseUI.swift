@@ -395,8 +395,8 @@ struct DetailScreen<Content: View, Trailing: View>: View {
                 VStack(alignment: .leading, spacing: 16) { content }
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
-                    .padding(.bottom, 40)
             }
+            .pulseScrollBottom()
             .scrollIndicators(.hidden)
         }
         .background(PulseBackground())
@@ -504,21 +504,16 @@ extension Fmt {
     /// "OCT. 26" / "OCT. 26 A HOY".
     static func shortDay(_ key: String) -> String {
         guard let d = DayKey.date(key) else { return key }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "es_ES")
-        f.dateFormat = "MMM d"
+        let f = FormatterCache.date("MMM d", locale: "es_ES")
         return f.string(from: d).replacingOccurrences(of: " ", with: ". ").uppercased()
     }
 
     /// ("mar", "20") for chart axes.
     static func weekdayAndDay(_ key: String) -> (String, String) {
         guard let d = DayKey.date(key) else { return ("", key) }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "es_ES")
-        f.dateFormat = "EEE"
+        let f = FormatterCache.date("EEE", locale: "es_ES")
         let wd = f.string(from: d).replacingOccurrences(of: ".", with: "").lowercased()
-        f.dateFormat = "d"
-        return (wd, f.string(from: d))
+        return (wd, FormatterCache.date("d", locale: "es_ES").string(from: d))
     }
 }
 
@@ -538,6 +533,7 @@ extension View {
     func pulseList() -> some View {
         scrollContentBackground(.hidden)
             .background(PulseBackground())
+            .pulseScrollBottom()
     }
 }
 
@@ -548,5 +544,16 @@ extension Fmt {
         guard let r = t.range(of: "whoop", options: [.caseInsensitive, .anchored]) else { return t }
         let rest = t[r.upperBound...].trimmingCharacters(in: .whitespaces)
         return rest.isEmpty ? "Pulse Band" : "Pulse Band \(rest)"
+    }
+
+    /// A string reported by the strap (firmware, hardware…) without the maker's name.
+    static func unbranded(_ raw: String) -> String {
+        raw.replacingOccurrences(of: "whoop", with: "Pulse", options: .caseInsensitive)
+    }
+
+    /// Name of the app a workout came from, as shown to the user: never the band maker's own app.
+    static func sourceApp(_ raw: String?) -> String? {
+        guard let raw, !raw.isEmpty else { return nil }
+        return raw.range(of: "whoop", options: .caseInsensitive) != nil ? "tu pulsera anterior" : raw
     }
 }

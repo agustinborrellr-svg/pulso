@@ -33,9 +33,7 @@ struct HoyPulseAgeView: View {
 
     static func monthName(_ key: String) -> String {
         guard let d = DayKey.date(key) else { return "" }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "es_ES")
-        f.dateFormat = "LLLL"
+        let f = FormatterCache.date("LLLL", locale: "es_ES")
         return f.string(from: d)
     }
 

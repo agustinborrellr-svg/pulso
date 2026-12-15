@@ -17,7 +17,7 @@ extension AppModel {
     /// Runs at launch and when the app comes back; does nothing if the copies are recent.
     func autoBackupIfDue() {
         guard !AppMode.screenshots, !dbIsTemporary, let dir = Self.backupsFolder else { return }
-        let db = self.db
+        let db = self.workDB
         analysisQueue.async {
             let fm = FileManager.default
             let names = (try? fm.contentsOfDirectory(atPath: dir.path)) ?? []
@@ -128,7 +128,7 @@ extension AppModel {
     @discardableResult
     func resumeRestoreMerge() -> Bool {
         let asides = Self.setAsideDatabases()
-        let db = self.db
+        let db = self.workDB
         guard !AppMode.screenshots, !asides.isEmpty || db.get(String.self, for: Self.restoreMergeDayKey) != nil else { return false }
         if db.get(String.self, for: Self.restoreMergeDayKey) == nil {
             try? db.set((try? db.latestDay()) ?? "", for: Self.restoreMergeDayKey)
