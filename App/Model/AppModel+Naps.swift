@@ -52,9 +52,9 @@ extension AppModel {
         let lastData = lastSampleTs ?? Int.max
         for s in pendingSleepQuestions where !done.contains(Self.questionID(s)) && lastData >= s.end + 15 * 60 {
             let minutes = s.asleepMinutes
-            let what = s.isNap ? "siesta" : "sueño principal"
+            let what = s.isNap ? "una siesta" : "tu sueño"
             NotificationService.shared.now("¿Siesta o sueño?",
-                                           "Pulse ha registrado \(Fmt.hm(minutes)) de sueño (\(Fmt.time(s.start))–\(Fmt.time(s.end))) como \(what). ¿Es correcto?",
+                                           "Has dormido \(Fmt.hm(minutes)) (\(Fmt.time(s.start))–\(Fmt.time(s.end))). Lo he contado como \(what): ¿es correcto?",
                                            id: Self.questionID(s), category: NotificationService.Category.sleepQuestion, sound: false)
             done.insert(Self.questionID(s))
         }

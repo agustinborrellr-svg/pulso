@@ -131,7 +131,7 @@ final class NotificationService: NSObject, UNUserNotificationCenterDelegate {
             guard delay > 1 else { continue }
             let content = UNMutableNotificationContent()
             content.title = title
-            content.body = i == 0 ? "Es hora de levantarse. Toca para apagar o posponer." : "La alarma sigue sonando (\(i + 1) de \(count))."
+            content.body = i == 0 ? "¡Arriba! Toca para apagar o posponer." : "Sigue sonando (\(i + 1)/\(count))"
             content.sound = .default
             content.categoryIdentifier = Category.alarm
             content.interruptionLevel = .timeSensitive

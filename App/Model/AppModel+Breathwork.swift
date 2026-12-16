@@ -119,8 +119,8 @@ extension AppModel {
         noteStressAlert(at: now)
         strap.buzz(loops: 2)
         let content = UNMutableNotificationContent()
-        content.title = "Estrés alto sostenido"
-        content.body = (since.map { "Desde las \(Fmt.time($0)). " } ?? "") + "Prueba dos minutos de suspiro fisiológico: abre Live y la pulsera te marcará el ritmo."
+        content.title = "Llevas un rato con el estrés alto"
+        content.body = (since.map { "Desde las \(Fmt.time($0)). " } ?? "") + "¿2 minutos de suspiro fisiológico? Abre Live y la pulsera te marca el ritmo."
         content.sound = .default
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "stress-alert-\(Int(now))", content: content, trigger: nil))
     }
@@ -154,7 +154,7 @@ extension AppModel {
         guard s.total > 0 else { return "Hoy no has tenido ratos de estrés alto." }
         var text: String
         if s.counted == 0 {
-            text = "Hoy no has tenido estrés alto fuera de entrenos y sueño."
+            text = "Hoy no has tenido estrés alto sin contar entrenos ni sueño."
         } else {
             let waking = "\(Fmt.hm(Double(s.waking))) al despertar o alrededor de una siesta"
             let other = "\(Fmt.hm(Double(s.other))) sin relación con tu actividad ni tu sueño"
@@ -178,7 +178,7 @@ extension AppModel {
         at.hour = 21
         guard let fire = Calendar.current.date(from: at), fire > Date() else { return }
         let content = UNMutableNotificationContent()
-        content.title = "Resumen de estrés del día"
+        content.title = "Tu estrés de hoy"
         content.body = Self.stressSummaryText(s)
         let trigger = UNCalendarNotificationTrigger(dateMatching: at, repeats: false)
         let id = "stress-summary-\(calendarDay)"

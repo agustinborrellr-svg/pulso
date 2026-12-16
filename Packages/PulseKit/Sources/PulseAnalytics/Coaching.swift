@@ -130,7 +130,7 @@ public enum HealthMonitor {
             switch level {
             case .normal: return "Constantes normales"
             case .watch: return "Constantes alteradas"
-            case .alert: return "Posible indicio de enfermedad"
+            case .alert: return "Posible inicio de enfermedad"
             }
         }
 
@@ -139,9 +139,9 @@ public enum HealthMonitor {
             let list = signals.map { $0.detail }.joined(separator: ", ")
             switch level {
             case .alert:
-                return "Varias constantes de anoche se salen a la vez de tu rango (\(list)). Suele preceder a un resfriado o una infección, aunque también lo provocan el alcohol, el calor o los viajes. Hoy conviene descansar, hidratarse y evitar el ejercicio intenso."
+                return "Varias constantes fuera de lo normal a la vez (\(list)). Suele adelantarse a resfriados o infecciones; también pasa con alcohol, calor o viajes. Descansa, hidrátate y evita entrenar fuerte hoy."
             case .watch:
-                return "Constantes fuera de tu rango: \(list). Conviene un día tranquilo."
+                return "Algo fuera de lo normal: \(list). Tómatelo con calma hoy."
             case .normal:
                 return list
             }
@@ -236,10 +236,10 @@ public enum DailyCoach {
         var notes: [String] = []
         var headline: String
         switch recovery.map(Recovery.band) {
-        case .green?: headline = "Recarga alta: buen día para exigirte."
-        case .yellow?: headline = "Recarga media: mejor un esfuerzo moderado."
-        case .red?: headline = "Recarga baja: hoy conviene priorizar el descanso."
-        case nil: headline = "Recarga aún sin calcular: guíate por cómo te encuentras."
+        case .green?: headline = "Tu cuerpo está listo para rendir."
+        case .yellow?: headline = "Recuperación moderada: esfuerzo razonable."
+        case .red?: headline = "Hoy toca priorizar el descanso."
+        case nil: headline = "Sin recuperación todavía: escucha a tu cuerpo."
         }
         func cap(_ hi: Double) {
             let upper = min(target.upperBound, hi)
@@ -258,7 +258,7 @@ public enum DailyCoach {
         if let h = health {
             if h.level == .alert {
                 target = 2...8
-                headline = "Tus constantes apuntan a que podrías estar incubando algo."
+                headline = "Tus constantes indican que podrías estar incubando algo."
                 notes.append("Descanso activo como mucho: paseo, movilidad.")
             } else if h.level == .watch {
                 cap(12)

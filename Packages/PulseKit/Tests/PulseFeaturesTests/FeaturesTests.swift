@@ -284,8 +284,8 @@ final class FeaturesTests: XCTestCase {
         let out = AlertEngine.evaluate(ctx, prefs: AlertPreferences(), sent: [])
         let morning = out.first { $0.kind == .morningReport }
         XCTAssertNotNil(morning)
-        XCTAssertTrue(morning!.body.contains("Recarga 31 %"), morning!.body)
-        XCTAssertTrue(morning!.body.contains("Sueño 6 h 42 min (82 %)"), morning!.body)
+        XCTAssertTrue(morning!.body.contains("Recuperación 31 %"), morning!.body)
+        XCTAssertTrue(morning!.body.contains("dormiste 6 h 42 min (82 %)"), morning!.body)
         XCTAssertNil(morning!.fireAt)
         let ill = out.first { $0.kind == .illness }
         XCTAssertNotNil(ill)

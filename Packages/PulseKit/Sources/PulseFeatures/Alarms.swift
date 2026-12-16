@@ -423,8 +423,8 @@ public final class WakeSession {
         var out: [Action] = []
         if planned.alarm.phoneBackup { out.append(.backup(at: until + Int(ringDuration) + planned.alarm.phoneBackupDelay * 60)) }
         let left = planned.alarm.maxSnoozes - snoozeCount
-        out.append(.alert(title: auto ? "Repetición automática" : "Alarma pospuesta",
-                          body: "Volverá a vibrar en \(planned.alarm.snoozeMinutes) min" + (left > 0 ? " (quedan \(left))." : " (es la última).")))
+        out.append(.alert(title: auto ? "Repetición automática" : "Pospuesta",
+                          body: "Vuelvo a vibrar en \(planned.alarm.snoozeMinutes) min" + (left > 0 ? " (quedan \(left))." : " (última).")))
         return out
     }
 

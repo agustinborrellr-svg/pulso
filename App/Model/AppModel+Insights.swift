@@ -87,7 +87,7 @@ extension AppModel {
             self.setLive(false, client: "tap-scan")
             guard let r = LiveMetrics.scan(self.beats(since: start), baseline: self.liveBaseline) else {
                 self.voice.say("No he recibido latidos suficientes")
-                NotificationService.shared.now("Escaneo sin datos", "No han llegado datos. Ajusta la pulsera y vuelve a intentarlo.", sound: false)
+                NotificationService.shared.now("Escaneo sin datos", "Ajusta la pulsera y repite.", sound: false)
                 return
             }
             self.saveLiveTest(LiveTestRecord(date: Date(), kind: .scan, value: Double(r.state ?? 0), hr: r.hr, rmssd: r.rmssd,
@@ -111,7 +111,7 @@ extension AppModel {
             DispatchQueue.main.async {
                 self?.strap.buzz(loops: ok ? 1 : 3)
                 self?.appendLog(ok ? "Doble toque: dirección web llamada" : "Doble toque: la dirección web falló \(error?.localizedDescription ?? "")")
-                if !ok { NotificationService.shared.now("Doble toque", "No se ha podido llamar a la dirección configurada.", sound: false) }
+                if !ok { NotificationService.shared.now("Doble toque", "No se pudo llamar a la dirección configurada.", sound: false) }
             }
         }.resume()
     }
