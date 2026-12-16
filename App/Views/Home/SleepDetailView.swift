@@ -103,9 +103,17 @@ struct SleepDetailView: View {
         return VStack(alignment: .leading, spacing: 12) {
             SuenoCardTitle(title: "Horas de sueño", note: u == nil ? nil : "vs. tus 30 días")
             HStack(alignment: .firstTextBaseline, spacing: 10) {
-                if let t = scrub, let hr = NightHRChart.hr(s, at: t) {
-                    HoyValue(value: "\(Int(hr.rounded()))", unit: "lpm", size: 34)
-                    Text(DSFmt.clock(t)).dsFont(14).foregroundStyle(DS.t2)
+                if let t = scrub, detailed {
+                    // Scrubbing: the stage under the finger, its time and the pulse there.
+                    if let st = StageRuns.stage(s, at: t) {
+                        Text(Theme.stageName(st)).dsFont(28, .bold, relativeTo: .title2)
+                            .foregroundStyle(st == .awake ? DS.t1 : DS.stage(st))
+                    }
+                    Text(DSFmt.clock(t)).dsFont(15, .semibold).foregroundStyle(DS.t2)
+                    Spacer(minLength: 0)
+                    if let hr = NightHRChart.hr(s, at: t) {
+                        HoyValue(value: "\(Int(hr.rounded()))", unit: "lpm", size: 22)
+                    }
                 } else {
                     let p = DSFmt.durationParts(slept)
                     HoyValue(value: p.0, unit: p.1, size: 34)
@@ -115,8 +123,13 @@ struct SleepDetailView: View {
                     }
                 }
             }
-            if detailed && s.trend.contains(where: { $0.hr != nil }) {
-                NightHRChart(session: s, highlight: stage, selected: $scrub).frame(height: 160)
+            if detailed && !s.stages.isEmpty {
+                NightHypnogram(session: s, highlight: stage, selected: $scrub)
+                    .frame(height: 118)
+                    .padding(.trailing, 30)
+                if s.trend.contains(where: { $0.hr != nil }) {
+                    NightHRChart(session: s, highlight: stage, selected: $scrub).frame(height: 104)
+                }
                 NightAxis(start: s.start, end: s.end).padding(.trailing, 30)
             }
             ForEach(items, id: \.0) { item in
@@ -152,6 +165,11 @@ struct SleepDetailView: View {
             }
         }
         .dsCard(padding: 16)
+        .onChange(of: scrub) { _, t in
+            // Dragging across the night selects whichever stage the finger is on.
+            guard let t, let st = StageRuns.stage(s, at: t), st != stage else { return }
+            withAnimation(.easeInOut(duration: 0.18)) { stage = st }
+        }
     }
 
     private func stageRow(_ st: SleepStage, _ minutes: Double, total: Double, s: SleepSession, detailed: Bool) -> some View {
@@ -282,6 +300,7 @@ struct NightHRChart: View {
             }
         }
         .chartScrub(selected)
+        .chartXScale(domain: Date(timeIntervalSince1970: TimeInterval(session.start))...Date(timeIntervalSince1970: TimeInterval(session.end)))
         .chartYScale(domain: .automatic(includesZero: false))
         .chartYAxis {
             AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { v in
@@ -291,6 +310,54 @@ struct NightHRChart: View {
         }
         .chartXAxis(.hidden)
         .accessibilityLabel("Pulso durante la noche")
+    }
+}
+
+/// Hypnogram: each stage on its own level (awake on top, deep at the bottom), joined by thin steps. The selected stage
+/// keeps its colour and the rest dim; dragging scrubs the night together with the pulse chart below.
+struct NightHypnogram: View {
+    let session: SleepSession
+    let highlight: SleepStage?
+    var selected: Binding<Date?> = .constant(nil)
+
+    static func level(_ st: SleepStage) -> Double {
+        switch st {
+        case .awake: return 3
+        case .rem: return 2
+        case .light: return 1
+        case .deep: return 0
+        }
+    }
+
+    var body: some View {
+        let runs = StageRuns.runs(session)
+        Chart {
+            ForEach(Array(zip(runs, runs.dropFirst())), id: \.0.id) { a, b in
+                RuleMark(x: .value("Hora", b.start), yStart: .value("a", Self.level(a.stage)), yEnd: .value("b", Self.level(b.stage)))
+                    .foregroundStyle(DS.t3.opacity(0.45))
+                    .lineStyle(StrokeStyle(lineWidth: 1))
+            }
+            ForEach(runs) { r in
+                let lv = Self.level(r.stage)
+                let on = highlight == nil || highlight == r.stage
+                RectangleMark(xStart: .value("a", r.start), xEnd: .value("b", r.end),
+                              yStart: .value("lo", lv - 0.34), yEnd: .value("hi", lv + 0.34))
+                    .foregroundStyle((r.stage == .awake ? DS.t2 : DS.stage(r.stage)).opacity(on ? 1 : 0.28))
+                    .cornerRadius(3)
+            }
+            if let t = selected.wrappedValue {
+                RuleMark(x: .value("Hora", t))
+                    .foregroundStyle(DS.t1.opacity(0.8))
+                    .lineStyle(StrokeStyle(lineWidth: 1.2))
+            }
+        }
+        .chartXScale(domain: Date(timeIntervalSince1970: TimeInterval(session.start))...Date(timeIntervalSince1970: TimeInterval(session.end)))
+        .chartYScale(domain: -0.5...3.5)
+        .chartYAxis(.hidden)
+        .chartXAxis(.hidden)
+        .chartScrub(selected)
+        .animation(.easeInOut(duration: 0.18), value: highlight)
+        .accessibilityLabel("Fases de la noche")
     }
 }
 
@@ -334,6 +401,12 @@ struct Hatch: Shape {
 
 /// Consecutive minutes of the same stage.
 enum StageRuns {
+    /// Stage of the minute that holds `t` (nil outside the night).
+    static func stage(_ s: SleepSession, at t: Date) -> SleepStage? {
+        let i = (Int(t.timeIntervalSince1970) - s.start) / 60
+        return s.stages.indices.contains(i) ? s.stages[i] : nil
+    }
+
     struct Run: Identifiable {
         let id: Int
         let index: Int
