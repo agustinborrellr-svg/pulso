@@ -17,6 +17,13 @@ struct HoyWorkoutView: View {
     @State private var files: [URL] = []
     @State private var confirmDelete = false
     @State private var selection: Date?
+    /// «¿Qué actividad era?»: the searchable picker, opened by itself for an activity Pulse couldn't name.
+    @State private var choosing = false
+    @State private var picked: String?
+    @State private var askedUnknown = false
+
+    /// The name Pulse gives a bout it detected but couldn't identify.
+    static let unknownSport = "Actividad"
 
     var body: some View {
         let w = workout
@@ -49,7 +56,21 @@ struct HoyWorkoutView: View {
                 }
             }
         }
-        .task(id: workout.start) { load() }
+        .task(id: workout.start) {
+            load()
+            if workout.sport == Self.unknownSport && !askedUnknown {
+                askedUnknown = true
+                choosing = true
+            }
+        }
+        .sheet(isPresented: $choosing) {
+            ActivityPickerView(selection: $picked, sportsOnly: true, title: "¿Qué actividad era?", asSheet: true)
+                .environmentObject(model)
+                .presentationDragIndicator(.visible)
+        }
+        .onChange(of: picked) { _, new in
+            if let new, new != workout.sport { workout.sport = new }
+        }
         .onChange(of: workout.sport) { _, _ in
             var x = workout
             if x.source == .auto { x.source = .manual }
@@ -214,14 +235,15 @@ struct HoyWorkoutView: View {
 
     private func share(_ w: Workout) -> some View {
         DSGroup {
-            Menu {
-                Picker("Deporte", selection: $workout.sport) {
-                    ForEach(SportCatalog.names, id: \.self) { Text($0) }
-                }
+            Button {
+                picked = w.sport == Self.unknownSport ? nil : w.sport
+                choosing = true
             } label: {
-                DSRow(icon: "arrow.left.arrow.right", label: "Deporte", value: w.sport, chevron: true)
+                DSRow(icon: "arrow.left.arrow.right", label: "Actividad",
+                      value: w.sport == Self.unknownSport ? "Sin identificar" : w.sport, chevron: true)
             }
             .buttonStyle(.plain)
+            .accessibilityHint("Abre el buscador de actividades")
             if w.externalID("strava") != nil {
                 DSRow(icon: "square.and.arrow.up", label: "Strava", value: "Subido")
             } else if w.source != .strava, model.strava.connected {

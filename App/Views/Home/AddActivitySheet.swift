@@ -125,6 +125,9 @@ struct ActivityPickerView: View {
     @Binding var selection: String?
     /// Only sports (starting an activity live: no sleep).
     var sportsOnly = false
+    var title = "Elegir actividad"
+    /// Presented on its own as a sheet (not pushed): the corner button closes instead of going back.
+    var asSheet = false
     @State private var query = ""
     @State private var tab = Tab.all
 
@@ -162,13 +165,13 @@ struct ActivityPickerView: View {
     var body: some View {
         let recent = tab == .all && query.isEmpty ? model.recentActivityNames() : []
         VStack(spacing: 0) {
-            DSSheetHeader("Elegir actividad") {
+            DSSheetHeader(title) {
                 Button { dismiss() } label: {
-                    Image(systemName: "chevron.left").font(.system(size: 14, weight: .bold)).foregroundStyle(DS.t2)
+                    Image(systemName: asSheet ? "xmark" : "chevron.left").font(.system(size: 14, weight: .bold)).foregroundStyle(DS.t2)
                         .frame(width: 32, height: 32).background(DS.fill, in: Circle())
                 }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Atrás")
+                    .accessibilityLabel(asSheet ? "Ahora no" : "Atrás")
             }
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 8) {
