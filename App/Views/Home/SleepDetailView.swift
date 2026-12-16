@@ -200,9 +200,9 @@ struct SleepDetailView: View {
         }
         .dsCard(padding: 16)
         .onChange(of: scrub) { _, t in
-            // Dragging across the night selects whichever stage the finger is on.
-            guard let t, let st = StageRuns.stage(s, at: t), st != stage else { return }
-            withAnimation(.easeInOut(duration: 0.18)) { stage = st }
+            // With a stage chosen, the finger only walks that stage's minutes: it snaps to the nearest one.
+            guard let t, let st = stage, let snapped = StageRuns.nearest(s, stage: st, to: t), snapped != t else { return }
+            scrub = snapped
         }
         .task(id: s.start) { await loadNightHR(s) }
     }
@@ -519,6 +519,17 @@ struct Hatch: Shape {
 
 /// Consecutive minutes of the same stage.
 enum StageRuns {
+    /// The minute of `stage` nearest to `t` (its middle), or nil if the night has none.
+    static func nearest(_ s: SleepSession, stage: SleepStage, to t: Date) -> Date? {
+        let ts = Int(t.timeIntervalSince1970)
+        var best: Int?
+        for (i, st) in s.stages.enumerated() where st == stage {
+            let mid = s.start + i * 60 + 30
+            if best == nil || abs(mid - ts) < abs(best! - ts) { best = mid }
+        }
+        return best.map { Date(timeIntervalSince1970: TimeInterval($0)) }
+    }
+
     /// Stage of the minute that holds `t` (nil outside the night).
     static func stage(_ s: SleepSession, at t: Date) -> SleepStage? {
         let i = (Int(t.timeIntervalSince1970) - s.start) / 60
