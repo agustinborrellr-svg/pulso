@@ -168,6 +168,26 @@ extension AppModel {
         return text
     }
 
+    /// The 21:00 notice, in one line: the day's high stress (the same number as Salud: awake, outside workouts and
+    /// sleep) against a normal day of yours. Where it happened stays in the app, not in the notification.
+    static func stressNotificationText(_ s: StressSummary.Split, usual: Int?) -> String {
+        guard s.counted > 0 else { return "Hoy no has tenido ratos de estrés alto." }
+        var text = "Hoy has tenido \(Fmt.hm(Double(s.counted))) de estrés alto"
+        if let usual, usual > 0 {
+            let diff = s.counted - usual
+            let how = abs(diff) <= 15 ? "como en un día normal" : (diff > 0 ? "más que en un día normal" : "menos que en un día normal")
+            text += ", \(how) (\(Fmt.hm(Double(usual))))"
+        }
+        return text + "."
+    }
+
+    /// Median high-stress minutes of your last 14 days (needs 5 with data).
+    func usualStressMinutes(before day: String) -> Int? {
+        let values = days.filter { $0.day < day }.suffix(14).compactMap { stressSplit(for: $0)?.counted }.sorted()
+        guard values.count >= 5 else { return nil }
+        return values[values.count / 2]
+    }
+
     /// The evening summary at 21:00, refreshed with every analysis so it carries the day's latest numbers.
     func scheduleStressSummary() {
         // Only the calendar day's own summary: before waking, Pulse's day is still yesterday's, and scheduling it
@@ -179,7 +199,7 @@ extension AppModel {
         guard let fire = Calendar.current.date(from: at), fire > Date() else { return }
         let content = UNMutableNotificationContent()
         content.title = "Tu estrés de hoy"
-        content.body = Self.stressSummaryText(s)
+        content.body = Self.stressNotificationText(s, usual: usualStressMinutes(before: calendarDay))
         let trigger = UNCalendarNotificationTrigger(dateMatching: at, repeats: false)
         let id = "stress-summary-\(calendarDay)"
         let center = UNUserNotificationCenter.current()
