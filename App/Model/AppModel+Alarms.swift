@@ -74,6 +74,8 @@ extension AppModel {
     /// Plans the next alarm: wake session, strap alarm and iPhone backup. Never disturbs an alarm
     /// that is monitoring, ringing or snoozed.
     func refreshAlarmSchedule() {
+        // The trial mode leaves tomorrow's real alarm exactly as it was.
+        guard !AppMode.demoSession else { return }
         // Let the current occurrence catch up first (ring late or end as missed): replacing a session that is
         // still waiting past its time with tomorrow's would skip it silently and leave a one-off alarm on.
         alarmTick(now: Date())

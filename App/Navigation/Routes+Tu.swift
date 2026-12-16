@@ -37,6 +37,8 @@ enum TuRoute: AreaRoute {
     case comoSeCalcula
     /// 21 Acerca de Pulso.
     case acerca
+    /// Privacidad (desde Acerca de).
+    case privacidad
 
     var presentation: RoutePresentation {
         switch self {
@@ -50,7 +52,7 @@ enum TuRoute: AreaRoute {
         ("emparejarTocar", .emparejar(step: 1)), ("emparejarElegir", .emparejar(step: 2)),
         ("registro", .registro), ("guiaEmparejamiento", .guiaEmparejamiento), ("avisos", .avisos), ("conexiones", .conexiones),
         ("importar", .importar), ("copias", .copias), ("diario", .diario), ("dobleToque", .dobleToque),
-        ("guia", .guia(page: 0)), ("guiaRecarga", .guia(page: 3)), ("comoSeCalcula", .comoSeCalcula), ("acerca", .acerca),
+        ("guia", .guia(page: 0)), ("guiaRecarga", .guia(page: 3)), ("comoSeCalcula", .comoSeCalcula), ("acerca", .acerca), ("privacidad", .privacidad),
     ]
 }
 
@@ -75,6 +77,7 @@ struct TuDestination: View {
         case .guia(let page): GuideView(startPage: page)
         case .comoSeCalcula: MethodologyView()
         case .acerca: TuAboutView()
+        case .privacidad: TuPrivacyView()
         }
     }
 }

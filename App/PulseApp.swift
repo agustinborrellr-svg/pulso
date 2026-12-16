@@ -89,6 +89,10 @@ struct RootView: View {
             showOnboarding = !model.hasOnboarded
             if model.hasOnboarded { model.connect() }
         }
+        .onChange(of: model.inDemoSession) { _, inDemo in
+            // Leaving the trial mode before setting Pulse up goes back to the welcome screens.
+            if !inDemo && !model.hasOnboarded { showOnboarding = true }
+        }
         .onOpenURL { url in
             // Fallback for the Strava OAuth redirect if it arrives outside the auth session.
             if url.scheme == "pulso", url.path.contains("strava") {

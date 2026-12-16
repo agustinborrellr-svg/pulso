@@ -242,6 +242,10 @@ extension AppModel {
 
     /// Validates a backup and stages it; it replaces the data the next time Pulso starts.
     func stageRestore(from url: URL) -> Bool {
+        guard !AppMode.demoSession else {
+            errorMessage = "Sal del modo de prueba para restaurar una copia."
+            return false
+        }
         let access = url.startAccessingSecurityScopedResource()
         defer { if access { url.stopAccessingSecurityScopedResource() } }
         let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("restore-check.sqlite")
@@ -279,6 +283,7 @@ extension AppModel {
     // MARK: - Widgets
 
     func updateWidget() {
+        guard !AppMode.demoSession else { return }
         let d = today ?? days.last
         var snap = WidgetSnapshot(updated: Date(), day: d?.day ?? "", recovery: d?.recovery, strain: d?.strain, strainTarget: nil,
                                   sleepPerformance: d?.sleepPerformance, sleepMinutes: d?.sleepMinutes, hrv: d?.hrv, rhr: d?.rhr,

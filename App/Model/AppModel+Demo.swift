@@ -45,8 +45,102 @@ extension AppModel {
         }
     }
 
-    /// Removes everything (the demo lives in the same database as real data).
+    /// Removes everything (the screenshot demo lives in the same database as real data).
     func clearDemo() {
         eraseEverything()
+    }
+
+    // MARK: - Trial mode (separate database)
+
+    /// `Pulso-demo.sqlite`, next to the real database. Only sample data ever goes in it.
+    private static var demoDatabasePath: String? {
+        guard let real = try? PulseDatabase.defaultPath() else { return nil }
+        return URL(fileURLWithPath: real).deletingLastPathComponent().appendingPathComponent("Pulso-demo.sqlite").path
+    }
+
+    /// Opens Pulse on five weeks of sample data kept in a database of its own: the real one is closed for the
+    /// app (nothing reads or writes it), the strap stays idle, nothing is confirmed to it, and no copy, alarm,
+    /// notification, widget or Apple Health export uses the sample numbers. `exitDemoSession` brings the real
+    /// data back exactly as it was.
+    func enterDemoSession(completion: (() -> Void)? = nil) {
+        guard !AppMode.demoSession, !AppMode.screenshots, !dbIsTemporary else { return }
+        guard !analyzing else {
+            errorMessage = "Pulse está analizando tus datos. Prueba el modo de prueba cuando termine."
+            return
+        }
+        guard let path = Self.demoDatabasePath else { return }
+        syncLive()
+        // Nothing arriving from the strap from here on is saved, so nothing is confirmed: it keeps its copy.
+        strap.persist = nil
+        strap.persistUndecoded = nil
+        AppMode.demoSession = true
+        for suffix in ["", "-wal", "-shm"] { try? FileManager.default.removeItem(atPath: path + suffix) }
+        let demo: PulseDatabase
+        do {
+            demo = try PulseDatabase(path: path)
+        } catch {
+            AppMode.demoSession = false
+            attachStrapStorage()
+            errorMessage = "No se pudo abrir el modo de prueba: \(Self.humanError(error))"
+            return
+        }
+        swapDatabase(to: demo)
+        inDemoSession = true
+        rawSampleCount = 0
+        loadDemo(days: 35, completion: completion)
+    }
+
+    /// Back to the real data: the sample database is dropped and the strap reconnects.
+    func exitDemoSession() {
+        guard AppMode.demoSession else { return }
+        guard !analyzing else {
+            errorMessage = "Espera a que terminen de prepararse los datos de ejemplo."
+            return
+        }
+        guard let path = try? PulseDatabase.defaultPath(), let real = try? PulseDatabase(path: path) else {
+            errorMessage = "No se pudo volver a abrir tus datos. Cierra Pulse del todo y vuelve a abrirla: siguen intactos."
+            return
+        }
+        syncLive()
+        AppMode.demoSession = false
+        swapDatabase(to: real)
+        inDemoSession = false
+        attachStrapStorage()
+        // Whatever was changed while trying the app (settings, alerts, alarms) is the real data's again.
+        alarms = db.getList(AlarmConfig.self, for: "alarms")
+        alertPrefs = db.get(AlertPreferences.self, for: "alertPrefs") ?? AlertPreferences()
+        saveSettings(db.get(FeatureSettings.self, for: "settings") ?? FeatureSettings())
+        refreshAlarmSchedule()
+        followCurrent = true
+        reload()
+        selectedDay = currentDayKey
+        refreshSampleCount()
+        refreshIntelligence()
+        updateWidget()
+        strap.connect()
+        strap.sync(force: true)
+        applyLive()
+    }
+
+    /// Every connection the app uses now points at `newDB` (the analysis gets its own, as at launch).
+    private func swapDatabase(to newDB: PulseDatabase) {
+        db = newDB
+        workDB = AppMode.demoSession ? newDB : ((try? newDB.reopen()) ?? newDB)
+        ingestDB = AppMode.demoSession ? newDB : ((try? newDB.reopen()) ?? newDB)
+        engine = DayEngine(db: workDB)
+        sleepQuestionsCache = nil
+        workoutsCache = [:]
+        behaviorCache = nil
+        profile = db.profile
+        lastSync = db.get(Date.self, for: "lastSync")
+        ecgRecordings = (try? db.ecgRecordings(withSamples: false)) ?? []
+    }
+
+    /// History from the strap is stored in the real database before anything is confirmed to it.
+    private func attachStrapStorage() {
+        guard !dbIsTemporary, !AppMode.demoSession else { return }
+        let database = ingestDB
+        strap.persist = { samples in try database.insert(samples) }
+        strap.persistUndecoded = { frames in try database.insertUndecoded(frames) }
     }
 }

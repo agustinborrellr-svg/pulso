@@ -30,6 +30,7 @@ struct HomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     HoyHeader()
+                    DemoSessionBanner()
                     if HoyConnectionNotice.shows(model) { HoyConnectionNotice() }
                     if model.days.isEmpty {
                         firstRun

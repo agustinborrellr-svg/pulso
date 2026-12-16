@@ -16,7 +16,7 @@ extension AppModel {
 
     /// Runs at launch and when the app comes back; does nothing if the copies are recent.
     func autoBackupIfDue() {
-        guard !AppMode.screenshots, !dbIsTemporary, let dir = Self.backupsFolder else { return }
+        guard !AppMode.screenshots, !AppMode.demoSession, !dbIsTemporary, let dir = Self.backupsFolder else { return }
         let db = self.workDB
         analysisQueue.async {
             let fm = FileManager.default
@@ -61,7 +61,8 @@ extension AppModel {
     /// Returns false when the copy could not be written: callers that delete data must then stop.
     @discardableResult
     func safetyBackup(reason: String, content: BackupPolicy.Content) -> Bool {
-        guard !AppMode.screenshots else { return true }
+        // Sample data has nothing to protect, and its copies would rotate the real ones out.
+        guard !AppMode.screenshots, !AppMode.demoSession else { return true }
         guard let dir = Self.backupsFolder else { return false }
         // A database with nothing but settings has no seconds to copy: a light copy holds all of it.
         var content = content

@@ -362,7 +362,7 @@ struct MethodologyView: View {
              text: "Cada segundo la pulsera guarda FC, intervalos R-R, gravedad y movimiento, temperatura de la piel, SpO₂ (de noche), pasos y su propio estado de sueño. Pulse lo descarga por Bluetooth con el protocolo documentado por la comunidad open source y lo guarda en el iPhone."),
         Item(icon: "lock.fill", color: DS.t2, title: "Privacidad", summary: "Sin cuentas, sin servidores",
              text: "Sin cuentas, sin servidores, sin analítica. Tus datos no salen del iPhone salvo que los exportes tú o conectes Strava (solo se envían los entrenos)."),
-    ]
+    ].filter { !AppMode.storeBuild || $0.title != "ECG" }
 
     var body: some View {
         DSScreen("Cómo se calcula", back: "Tú") {
@@ -470,6 +470,15 @@ struct OnboardingView: View {
                 .foregroundStyle(Theme.secondary)
                 .padding(.horizontal, 24)
             Spacer()
+            // Without a strap (or to look first): five weeks of sample data in a database of its own.
+            Button("Probar con datos de ejemplo") {
+                model.enterDemoSession()
+                onDone()
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(DS.t2)
+            .padding(.bottom, 8)
+            .accessibilityHint("Abre Pulse con datos simulados, sin pulsera. Tus datos no se tocan.")
         }
     }
 
@@ -610,7 +619,9 @@ struct StorageView: View {
             }
 
             DSGroup(footer: "Todo se guarda en tu iPhone y nunca se borra solo.") {
-                if model.demoActive {
+                if model.inDemoSession {
+                    DSButtonRow(icon: "xmark.circle", label: "Salir del modo de prueba") { model.exitDemoSession() }
+                } else if model.demoActive {
                     Button { confirmClearDemo = true } label: {
                         DSRow(icon: "sparkles", iconColor: DSLevel.baja.ink, label: "Quitar datos de ejemplo", destructive: true)
                     }
@@ -620,14 +631,16 @@ struct StorageView: View {
                         Button("Borrar todo", role: .destructive) { model.clearDemo() }
                     }
                 }
-                Button { confirmErase = true } label: {
-                    DSRow(icon: "trash", iconColor: DSLevel.baja.ink, label: "Borrar todos mis datos", destructive: true)
-                }
-                .buttonStyle(.plain)
-                .confirmationDialog("Se borrarán todos los datos del iPhone. No se puede deshacer.", isPresented: $confirmErase, titleVisibility: .visible) {
-                    Button("Borrar todo", role: .destructive) { model.eraseEverything() }
-                } message: {
-                    Text("Antes se hace una copia completa.")
+                if !model.inDemoSession {
+                    Button { confirmErase = true } label: {
+                        DSRow(icon: "trash", iconColor: DSLevel.baja.ink, label: "Borrar todos mis datos", destructive: true)
+                    }
+                    .buttonStyle(.plain)
+                    .confirmationDialog("Se borrarán todos los datos del iPhone. No se puede deshacer.", isPresented: $confirmErase, titleVisibility: .visible) {
+                        Button("Borrar todo", role: .destructive) { model.eraseEverything() }
+                    } message: {
+                        Text("Antes se hace una copia completa.")
+                    }
                 }
             }
             .padding(.top, 8)

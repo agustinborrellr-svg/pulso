@@ -214,7 +214,8 @@ final class StrapManager: NSObject {
     var hasSavedStrap: Bool { UserDefaults.standard.string(forKey: Self.savedPeripheralKey) != nil }
 
     /// False in screenshot mode (simulator, no Bluetooth): nothing touches CoreBluetooth then.
-    private let active = !AppMode.screenshots
+    /// Idle in screenshots and in the trial mode (its sample data must never meet a real strap).
+    private var active: Bool { !AppMode.screenshots && !AppMode.demoSession }
 
     override init() {
         super.init()

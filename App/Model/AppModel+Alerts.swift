@@ -19,6 +19,7 @@ extension AppModel {
 
     /// Runs the alert rules and delivers / schedules the result. Throttled unless `force`.
     func evaluateAlerts(force: Bool) {
+        guard !AppMode.demoSession else { return }
         if !force, let last = lastAlertEvaluation, Date().timeIntervalSince(last) < 120 { return }
         lastAlertEvaluation = Date()
         let now = Int(Date().timeIntervalSince1970)

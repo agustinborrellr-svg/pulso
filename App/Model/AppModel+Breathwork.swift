@@ -115,6 +115,7 @@ extension AppModel {
     }
 
     private func sendStressAlert(at now: Double, since: Int?) {
+        guard !AppMode.demoSession else { return }
         noteStressAlert(at: now)
         strap.buzz(loops: 2)
         let content = UNMutableNotificationContent()
@@ -172,7 +173,7 @@ extension AppModel {
         // Only the calendar day's own summary: before waking, Pulse's day is still yesterday's, and scheduling it
         // then sent a second 21:00 notice with yesterday's numbers.
         let calendarDay = DayKey.string(Date())
-        guard stressAlertEnabled, currentDayKey == calendarDay, let today = day(calendarDay), let s = stressSplit(for: today) else { return }
+        guard stressAlertEnabled, !AppMode.demoSession, currentDayKey == calendarDay, let today = day(calendarDay), let s = stressSplit(for: today) else { return }
         var at = Calendar.current.dateComponents([.year, .month, .day], from: Date())
         at.hour = 21
         guard let fire = Calendar.current.date(from: at), fire > Date() else { return }

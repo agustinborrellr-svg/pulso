@@ -1,0 +1,139 @@
+name: Pulse para la App Store
+
+# Manual only. Always checks that the store build (APPSTORE: no hidden developer tools) compiles.
+# With the App Store Connect secrets set it also archives, signs (automatic, cloud-managed certificates) and,
+# if asked, uploads to App Store Connect / TestFlight. Never publishes anything to Releases.
+#
+# Secrets (Settings → Secrets and variables → Actions), see docs/APPSTORE.md:
+#   APPLE_TEAM_ID       10-character team id
+#   ASC_KEY_ID          App Store Connect API key id (role Admin, needed for cloud signing)
+#   ASC_ISSUER_ID       issuer id of that key
+#   ASC_KEY_P8_BASE64   the .p8 file, base64
+
+on:
+  workflow_dispatch:
+    inputs:
+      subir:
+        description: "Subir a App Store Connect (TestFlight) al terminar"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: appstore
+  cancel-in-progress: false
+
+jobs:
+  store:
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Elegir Xcode (la versión estable más nueva)
+        run: |
+          XC=$(ls -d /Applications/Xcode_[0-9]*.app 2>/dev/null | grep -vi -e beta -e rc | sort -V | tail -1)
+          if [ -n "$XC" ]; then sudo xcode-select -s "$XC"; fi
+          xcodebuild -version
+
+      - name: Generar el proyecto (XcodeGen)
+        run: |
+          brew install xcodegen >/dev/null
+          xcodegen generate
+
+      - name: Comprobar los requisitos de la tienda
+        run: |
+          set -e
+          # Privacy manifests in the app and in the widget extension.
+          test -f App/Resources/PrivacyInfo.xcprivacy
+          test -f Widgets/PrivacyInfo.xcprivacy
+          plutil -lint App/Resources/PrivacyInfo.xcprivacy Widgets/PrivacyInfo.xcprivacy App/Resources/Info.plist
+          # 1024 px marketing icon without transparency.
+          ICON=$(ls App/Resources/Assets.xcassets/AppIcon.appiconset/*.png | head -1)
+          sips -g pixelWidth -g hasAlpha "$ICON"
+          sips -g hasAlpha "$ICON" | grep -q "hasAlpha: no" || { echo "::error::El icono tiene canal alfa"; exit 1; }
+          # The brand of the original band never appears in visible text.
+          if grep -rIl --include=*.swift -E '"[^"]*[Ww][Hh][Oo][Oo][Pp][^"]*"' App Widgets Shared | xargs -r grep -nE 'Text\("|label: "|title: "' | grep -i whoop; then
+            echo "::warning::Revisa textos visibles con el nombre de la marca"
+          fi
+
+      - name: Compilar la versión de tienda (sin firmar)
+        id: build
+        run: |
+          set -o pipefail
+          xcodebuild -project Pulse.xcodeproj -scheme Pulse -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) APPSTORE' \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build > store-build.log 2>&1 || true
+          grep -E "error:|BUILD (SUCCEEDED|FAILED)" store-build.log | head -80
+          grep -q "BUILD SUCCEEDED" store-build.log
+
+      - name: Archivar y firmar
+        id: archive
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_P8: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: |
+          set -eo pipefail
+          if [ -z "$TEAM" ] || [ -z "$KEY_ID" ] || [ -z "$ISSUER" ] || [ -z "$KEY_P8" ]; then
+            echo "Sin secretos de App Store Connect: solo se ha comprobado que compila."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          KEY="$RUNNER_TEMP/AuthKey_$KEY_ID.p8"
+          echo "$KEY_P8" | base64 --decode > "$KEY"
+          BUILD_NUMBER=$(date -u +%y%m%d%H%M)
+          xcodebuild archive -project Pulse.xcodeproj -scheme Pulse -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Pulse.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" \
+            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) APPSTORE' > archive.log 2>&1 \
+            || { grep -E "error:" archive.log | head -60; exit 1; }
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>destination</key><string>${{ inputs.subir && 'upload' || 'export' }}</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Pulse.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath export \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" > export.log 2>&1 \
+            || { grep -E "error:|Error" export.log | head -60; exit 1; }
+          rm -f "$KEY"
+          echo "Build $BUILD_NUMBER"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Guardar la compilación
+        if: steps.archive.outputs.signed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pulse-appstore
+          path: export/
+          retention-days: 14
+
+      - name: Registro
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: appstore-logs
+          path: |
+            store-build.log
+            archive.log
+            export.log
+          if-no-files-found: ignore
+          retention-days: 7

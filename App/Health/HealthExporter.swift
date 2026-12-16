@@ -30,7 +30,9 @@ final class HealthExporter {
     }
 
     private var readTypes: Set<HKObjectType> {
-        var set: Set<HKObjectType> = [HKObjectType.workoutType(), HKObjectType.electrocardiogramType()]
+        var set: Set<HKObjectType> = [HKObjectType.workoutType()]
+        // The store build has no ECG screen (a rhythm reading needs medical clearance): it doesn't ask for them.
+        if !AppMode.storeBuild { set.insert(HKObjectType.electrocardiogramType()) }
         for id in [HKQuantityTypeIdentifier.heartRate, .activeEnergyBurned, .distanceWalkingRunning, .distanceCycling, .distanceSwimming,
                    .stepCount, .restingHeartRate, .vo2Max, .respiratoryRate, .oxygenSaturation] {
             if let t = HKObjectType.quantityType(forIdentifier: id) { set.insert(t) }
@@ -449,7 +451,7 @@ final class HealthExporter {
 
     /// Apple Watch ECGs since `since` as Pulso recordings (millivolts, lead I-like).
     func importECGs(since: Date, completion: @escaping ([ECGRecording]) -> Void) {
-        guard isAvailable else { return completion([]) }
+        guard isAvailable, !AppMode.storeBuild else { return completion([]) }
         let predicate = HKQuery.predicateForSamples(withStart: since, end: Date(), options: [])
         let sort = [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: false)]
         let query = HKSampleQuery(sampleType: HKObjectType.electrocardiogramType(), predicate: predicate, limit: 30,

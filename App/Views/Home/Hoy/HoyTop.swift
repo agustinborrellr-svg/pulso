@@ -552,7 +552,7 @@ struct HoyNotice: View {
 struct HoyConnectionNotice: View {
     @EnvironmentObject var model: AppModel
 
-    static func shows(_ model: AppModel) -> Bool { model.strapState == .bluetoothOff || model.connectStuck }
+    static func shows(_ model: AppModel) -> Bool { !model.inDemoSession && (model.strapState == .bluetoothOff || model.connectStuck) }
 
     var body: some View {
         let off = model.strapState == .bluetoothOff

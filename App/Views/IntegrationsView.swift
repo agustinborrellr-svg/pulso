@@ -33,7 +33,7 @@ struct IntegrationsView: View {
                         model.importExternalIfDue(force: true)
                         model.importAppleWatchECGs()
                     } label: {
-                        DSRow(icon: "arrow.down.circle", label: "Importar ahora", subtitle: "Entrenos y ECG del Apple Watch")
+                        DSRow(icon: "arrow.down.circle", label: "Importar ahora", subtitle: AppMode.storeBuild ? "Entrenos de otras apps" : "Entrenos y ECG del Apple Watch")
                     }
                     .buttonStyle(.plain)
                 }

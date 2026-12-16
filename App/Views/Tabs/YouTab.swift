@@ -11,6 +11,7 @@ struct YouTab: View {
 
     var body: some View {
         DSTabScreen("Tú") {
+            DemoSessionBanner()
             RouteLink(.tu(.perfil)) { profileCard }
             RouteLink(.tu(.pulsera)) { DSSectionHeader("Pulsera", chevron: true) }
             RouteLink(.tu(.pulsera)) { TuStrapCard() }
@@ -27,8 +28,10 @@ struct YouTab: View {
                 RouteLink(.tu(.conexiones)) {
                     DSRow(icon: "link", label: "Conexiones", value: connectionsValue, chevron: true)
                 }
-                RouteLink(.salud(.ecg)) {
-                    DSRow(icon: "waveform.path.ecg", label: "Electrocardiograma", chevron: true)
+                if !AppMode.storeBuild {
+                    RouteLink(.salud(.ecg)) {
+                        DSRow(icon: "waveform.path.ecg", label: "Electrocardiograma", chevron: true)
+                    }
                 }
                 RouteLink(.tu(.dobleToque)) {
                     DSRow(icon: "hand.tap", label: "Doble toque", value: model.settings.doubleTap.label, chevron: true)
@@ -67,7 +70,7 @@ struct YouTab: View {
                 RouteLink(.tu(.guia(page: 0))) { DSRow(icon: "book.pages", label: "Guía de Pulse", chevron: true) }
                 RouteLink(.tu(.comoSeCalcula)) { DSRow(icon: "function", label: "Cómo se calcula cada métrica", chevron: true) }
                 RouteLink(.tu(.acerca)) { DSRow(icon: "info.circle", label: "Acerca de Pulse", chevron: true) }
-                if model.settings.labEnabled {
+                if model.settings.labEnabled && !AppMode.storeBuild {
                     RouteLink(.salud(.laboratorio)) { DSRow(icon: "testtube.2", label: "Laboratorio", chevron: true) }
                 }
             }

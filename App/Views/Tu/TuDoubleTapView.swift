@@ -157,7 +157,6 @@ struct TuAboutView: View {
                     .padding(.horizontal, 12).padding(.vertical, 4)
                     .contentShape(Rectangle())
                     .onTapGesture(perform: tapVersion)
-                    .accessibilityAddTraits(.isButton)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
@@ -171,10 +170,25 @@ struct TuAboutView: View {
             }
             DSGroup {
                 DSRow(icon: "stethoscope", label: "No es un dispositivo médico", subtitle: "Todas las métricas son estimaciones de bienestar.")
+                RouteLink(.tu(.privacidad)) {
+                    DSRow(icon: "hand.raised", label: "Privacidad", chevron: true)
+                }
+                if let support = AppInfo.support {
+                    Link(destination: support) { DSRow(icon: "questionmark.circle", label: "Soporte", chevron: true) }
+                        .buttonStyle(.plain)
+                }
             }
             .padding(.top, 8)
 
-            if model.settings.labEnabled {
+            if !model.inDemoSession {
+                DSGroup(footer: "Cinco semanas de datos simulados en una base aparte. Tus datos y tu pulsera no se tocan.") {
+                    DSButtonRow(icon: "sparkles", label: "Probar con datos de ejemplo") { model.enterDemoSession() }
+                        .disabled(model.analyzing)
+                }
+                .padding(.top, 8)
+            }
+
+            if model.settings.labEnabled && !AppMode.storeBuild {
                 DSGroupLabel("Desarrollo")
                 DSGroup(footer: "Graba los mensajes de la pulsera que Pulse aún no entiende y prueba vibraciones. No hace falta para usar la app.") {
                     RouteLink(.salud(.laboratorio)) { DSRow(icon: "testtube.2", label: "Laboratorio", chevron: true) }
@@ -189,6 +203,8 @@ struct TuAboutView: View {
     }
 
     private func tapVersion() {
+        // The store build has no hidden tools (App Review guideline 2.3.1).
+        guard !AppMode.storeBuild else { return }
         taps += 1
         guard taps >= 7 else { return }
         taps = 0

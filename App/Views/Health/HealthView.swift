@@ -224,10 +224,12 @@ struct HealthView: View {
         let last = model.ecgRecordings.max { $0.start < $1.start }
         let bp = BloodPressure.average(model.bloodPressure, days: 7)
         DSGroup {
-            RouteLink(.salud(.ecg)) {
-                SaludLinkRow(icon: "waveform.path.ecg", iconColor: DS.cor, title: "Electrocardiograma",
-                             subtitle: last.map { "Último: \(DSFmt.dayMonth(DayKey.string(ts: $0.start))) · \(SaludECG.title($0).lowercased())" }
-                                 ?? "Importa del Apple Watch o mira una demostración")
+            if !AppMode.storeBuild {
+                RouteLink(.salud(.ecg)) {
+                    SaludLinkRow(icon: "waveform.path.ecg", iconColor: DS.cor, title: "Electrocardiograma",
+                                 subtitle: last.map { "Último: \(DSFmt.dayMonth(DayKey.string(ts: $0.start))) · \(SaludECG.title($0).lowercased())" }
+                                     ?? "Importa del Apple Watch o mira una demostración")
+                }
             }
             RouteLink(.salud(.tension)) {
                 SaludLinkRow(icon: "gauge.with.needle", iconColor: DS.cor, title: "Tensión arterial",

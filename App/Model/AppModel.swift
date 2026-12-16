@@ -92,6 +92,8 @@ final class AppModel: ObservableObject {
     /// The real database couldn't open and the app runs on one in tmp: nothing is confirmed to the strap and no
     /// automatic copy is made (it would rotate the good ones out).
     private(set) var dbIsTemporary = false
+    /// The trial mode with sample data is open (mirrors `AppMode.demoSession` for the views).
+    @Published var inDemoSession = false
     @Published var rawSampleCount = 0
     @Published var trainingLoad: [TrainingLoad.Point] = [] { didSet { trainingLoadVersion &+= 1 } }
     private(set) var trainingLoadVersion = 0
@@ -144,7 +146,8 @@ final class AppModel: ObservableObject {
     /// Straps found by the last scan (nothing connects until one is chosen).
     @Published var discoveredStraps: [DiscoveredStrap] = []
 
-    let db: PulseDatabase
+    /// Swapped only when the trial mode opens or closes (`AppModel+Demo`).
+    var db: PulseDatabase
     let strap = StrapManager()
     let health = HealthExporter()
     let strava = StravaService()
@@ -922,6 +925,8 @@ final class AppModel: ObservableObject {
     }
 
     func eraseEverything() {
+        // In the trial mode «borrar» means leaving it: the sample database is thrown away, the real one untouched.
+        if AppMode.demoSession { exitDemoSession(); return }
         // Every month's seconds, the current one included, go to their archives first: the full safety copy
         // below is rotated out after a few more safety copies, the archives never are.
         if !AppMode.screenshots {
@@ -953,7 +958,7 @@ final class AppModel: ObservableObject {
 
     /// Exports the last three days to Apple Health. The heavy reads run off the main thread.
     func exportToHealthIfEnabled() {
-        guard profile.healthKitEnabled else { return }
+        guard profile.healthKitEnabled, !AppMode.demoSession else { return }
         let recent = Array(days.suffix(3))
         let db = self.db
         let health = self.health
