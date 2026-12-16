@@ -31,10 +31,13 @@ enum DS {
     static let bien = Color(hex: 0x90A3B8)
 
     // Sleep stages: Profundo / REM / Ligero / Despierto.
-    static let stDeep = Color(hex: 0x5A49D8)
-    static let stREM = Color(hex: 0x8F82F0)
-    static let stLight = Color(hex: 0xC3BBF7)
+    // Distinct hues so each stage reads at a glance (lavender light, pink deep, purple REM).
+    static let stDeep = Color(hex: 0xEC93E2)
+    static let stREM = Color(hex: 0xA066EE)
+    static let stLight = Color(hex: 0xAFA8F2)
     static let stAwake = Color(hex: 0x55535A)
+    /// Awake drawn as a light grey where it must stand out (selected rows, the night chart).
+    static let stAwakeInk = Color(hex: 0xD6D5DB)
 
     static func stage(_ s: SleepStage) -> Color {
         switch s {
@@ -44,6 +47,9 @@ enum DS {
         case .awake: return stAwake
         }
     }
+
+    /// The stage colour for text, bars and lines on the dark card (awake in light grey).
+    static func stageInk(_ s: SleepStage) -> Color { s == .awake ? stAwakeInk : stage(s) }
 
     /// Band label / tint opacity of the "tu normal" motif.
     static let bandOpacity = 0.13

@@ -11,7 +11,8 @@ struct SleepDetailView: View {
     var day: String?
     /// Name of the parent for the back pill (nil = chevron only).
     var back: String?
-    @State private var stage: SleepStage? = .light
+    @State private var stage: SleepStage?
+    @State private var nightHR: [NightMinute] = []
     @State private var scrub: Date?
     @State private var editing: SleepSession?
     @State private var adding = false
@@ -95,23 +96,49 @@ struct SleepDetailView: View {
 
     // MARK: Hours + stages
 
+    /// Order of the stage rows (as the night is usually read).
+    private static let stageOrder: [SleepStage] = [.awake, .light, .deep, .rem]
+
+    private func minutes(_ st: SleepStage, _ s: SleepSession) -> Double {
+        switch st {
+        case .awake: return s.minutesAwake
+        case .light: return s.minutesLight
+        case .deep: return s.minutesDeep
+        case .rem: return s.minutesREM
+        }
+    }
+
+    /// Your typical share of each stage: mean ± 1 SD of the 30 nights before (needs 5 with stages).
+    private func typicalShare(_ st: SleepStage, _ d: DaySummary) -> ClosedRange<Double>? {
+        let from = DayKey.shift(d.day, days: -30)
+        let shares: [Double] = model.days.filter { $0.day < d.day && $0.day >= from }.compactMap { x in
+            guard let a = x.awakeMinutes, let l = x.lightMinutes, let dp = x.deepMinutes, let r = x.remMinutes else { return nil }
+            let total = a + l + dp + r
+            guard total > 60 else { return nil }
+            let v: Double = st == .awake ? a : (st == .light ? l : (st == .deep ? dp : r))
+            return v / total
+        }
+        guard shares.count >= 5 else { return nil }
+        let mean = shares.reduce(0, +) / Double(shares.count)
+        let sd = (shares.map { ($0 - mean) * ($0 - mean) }.reduce(0, +) / Double(shares.count - 1)).squareRoot()
+        return max(0, mean - sd)...min(1, mean + sd)
+    }
+
     private func hoursCard(_ d: DaySummary, _ s: SleepSession, detailed: Bool) -> some View {
         let slept = d.sleepMinutes ?? s.asleepMinutes
         let u = usual(.sleepHours, d)
-        let items: [(SleepStage, Double)] = [(.light, s.minutesLight), (.deep, s.minutesDeep), (.rem, s.minutesREM), (.awake, s.minutesAwake)]
-        let total = max(1, items.reduce(0) { $0 + $1.1 })
+        let total = max(1, Self.stageOrder.reduce(0) { $0 + minutes($1, s) })
         return VStack(alignment: .leading, spacing: 12) {
             SuenoCardTitle(title: "Horas de sueño", note: u == nil ? nil : "vs. tus 30 días")
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 if let t = scrub, detailed {
                     // Scrubbing: the stage under the finger, its time and the pulse there.
                     if let st = StageRuns.stage(s, at: t) {
-                        Text(Theme.stageName(st)).dsFont(28, .bold, relativeTo: .title2)
-                            .foregroundStyle(st == .awake ? DS.t1 : DS.stage(st))
+                        Text(Theme.stageName(st)).dsFont(28, .bold, relativeTo: .title2).foregroundStyle(DS.stageInk(st))
                     }
                     Text(DSFmt.clock(t)).dsFont(15, .semibold).foregroundStyle(DS.t2)
                     Spacer(minLength: 0)
-                    if let hr = NightHRChart.hr(s, at: t) {
+                    if let hr = NightHRChart.hr(at: t, minutes: nightHR, session: s) {
                         HoyValue(value: "\(Int(hr.rounded()))", unit: "lpm", size: 22)
                     }
                 } else {
@@ -123,22 +150,30 @@ struct SleepDetailView: View {
                     }
                 }
             }
-            if detailed && !s.stages.isEmpty {
-                NightHypnogram(session: s, highlight: stage, selected: $scrub)
-                    .frame(height: 118)
-                if s.trend.contains(where: { $0.hr != nil }) {
-                    NightHRChart(session: s, highlight: stage, selected: $scrub).frame(height: 104)
-                }
-                NightAxis(start: s.start, end: s.end).padding(.trailing, 30)
+            if detailed && (!nightHR.isEmpty || s.trend.contains(where: { $0.hr != nil })) {
+                NightHRChart(session: s, minutes: nightHR, highlight: stage, selected: $scrub)
+                    .frame(height: 190)
+                    .padding(.bottom, 22)
             }
-            ForEach(items, id: \.0) { item in
-                DSDivider()
-                stageRow(item.0, item.1, total: total, s: s, detailed: detailed)
+            DSDivider()
+            HStack(spacing: 8) {
+                RoundedRectangle(cornerRadius: 2).strokeBorder(DS.t2, style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
+                    .frame(width: 12, height: 16)
+                Text("RANGO TÍPICO").dsFont(12, .semibold).tracking(1.2).foregroundStyle(DS.t2)
+                Spacer()
+                Text("DURACIÓN").dsFont(12, .semibold).tracking(1.2).foregroundStyle(DS.t2)
+                Text(DSFmt.duration(total)).dsFont(17, .bold).foregroundStyle(DS.t1)
+            }
+            .opacity(stage == nil ? 1 : 0.55)
+            ForEach(Self.stageOrder, id: \.self) { st in
+                stageRow(st, minutes(st, s), total: total, s: s, detailed: detailed, typical: typicalShare(st, d))
             }
             DSDivider()
             RouteLink(.metric(.reparador)) {
                 HStack(spacing: 10) {
-                    RoundedRectangle(cornerRadius: 2).fill(DS.stDeep).frame(width: 10, height: 10)
+                    RoundedRectangle(cornerRadius: 2)
+                        .fill(LinearGradient(colors: [DS.stDeep, DS.stREM], startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .frame(width: 12, height: 12)
                     Text("Sueño reparador").dsFont(16).foregroundStyle(DS.t1)
                     Spacer()
                     Text(DSFmt.duration(s.restorativeMinutes)).dsFont(16, .semibold).foregroundStyle(DS.t1)
@@ -169,45 +204,67 @@ struct SleepDetailView: View {
             guard let t, let st = StageRuns.stage(s, at: t), st != stage else { return }
             withAnimation(.easeInOut(duration: 0.18)) { stage = st }
         }
+        .task(id: s.start) { await loadNightHR(s) }
     }
 
-    private func stageRow(_ st: SleepStage, _ minutes: Double, total: Double, s: SleepSession, detailed: Bool) -> some View {
+    /// The night's pulse minute by minute (30 min either side, drawn dimmed), read off the main thread.
+    private func loadNightHR(_ s: SleepSession) async {
+        let db = model.workDB
+        let from = s.start - 30 * 60, to = s.end + 30 * 60
+        let pts: [NightMinute] = await Task.detached(priority: .userInitiated) {
+            let samples = (try? db.samples(from: from, to: to)) ?? []
+            var sum: [Int: (Double, Int)] = [:]
+            for x in samples {
+                guard let hr = x.hr, hr > 25, hr < 230 else { continue }
+                let m = x.ts / 60
+                let c = sum[m] ?? (0, 0)
+                sum[m] = (c.0 + Double(hr), c.1 + 1)
+            }
+            return sum.keys.sorted().compactMap { m in
+                guard let c = sum[m], c.1 >= 10 else { return nil }
+                return NightMinute(date: Date(timeIntervalSince1970: TimeInterval(m * 60 + 30)), hr: c.0 / Double(c.1))
+            }
+        }.value
+        nightHR = pts
+    }
+
+    private func stageRow(_ st: SleepStage, _ minutes: Double, total: Double, s: SleepSession, detailed: Bool,
+                          typical: ClosedRange<Double>?) -> some View {
         let on = stage == st
-        let color = st == .awake ? DS.t2 : DS.stage(st)
+        let share = minutes / total
+        let color = DS.stageInk(st)
         return VStack(alignment: .leading, spacing: 9) {
             HStack(spacing: 10) {
                 Button {
                     withAnimation(.easeInOut(duration: 0.2)) { stage = on ? nil : st }
                 } label: {
-                    HStack(spacing: 10) {
+                    HStack(spacing: 12) {
                         ZStack {
-                            Circle().strokeBorder(on ? DS.t1 : DS.t3, lineWidth: 1.5).frame(width: 22, height: 22)
-                            if on { Circle().fill(DS.t1).frame(width: 10, height: 10) }
+                            Circle().fill(on ? DS.t1 : .clear).frame(width: 24, height: 24)
+                            Circle().strokeBorder(on ? DS.t1 : DS.t2, lineWidth: 1.5).frame(width: 24, height: 24)
+                            if on { Circle().fill(DS.bg).frame(width: 9, height: 9) }
                         }
-                        Text(Theme.stageName(st)).dsFont(17, .semibold).foregroundStyle(DS.t1)
-                        Text("\(Int((minutes / total * 100).rounded())) %").dsFont(15, .semibold).foregroundStyle(on ? color : DS.t3)
+                        Text(Theme.stageName(st).uppercased()).dsFont(14, .semibold).tracking(1.4).foregroundStyle(DS.t1)
+                            .lineLimit(1).minimumScaleFactor(0.8)
+                        Text("\(Int((share * 100).rounded())) %").dsFont(14, .semibold)
+                            .foregroundStyle(on || stage == nil ? color : DS.t3)
                         Spacer()
-                        Text(DSFmt.duration(minutes)).dsFont(17, .semibold).foregroundStyle(DS.t1)
+                        Text(DSFmt.duration(minutes)).dsFont(17, .bold).foregroundStyle(DS.t1)
                     }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
-                RouteLink(.metric(.fase(st))) { DSChevron().frame(width: 22, height: 30).contentShape(Rectangle()) }
+                RouteLink(.metric(.fase(st))) { DSChevron().frame(width: 18, height: 30).contentShape(Rectangle()) }
                     .accessibilityLabel("Ver \(Theme.stageName(st))")
             }
-            if detailed {
-                SuenoStageStrip(session: s, filled: { $0 == st }, color: on ? color : DS.fill2, height: 16)
+            if stage == nil || !detailed {
+                ShareRangeBar(share: share, typical: typical, color: color)
             } else {
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(DS.fill)
-                        Capsule().fill(on ? color : DS.fill2).frame(width: geo.size.width * min(1, minutes / total))
-                    }
-                }
-                .frame(height: 8)
+                SuenoStageStrip(session: s, filled: { $0 == st }, color: on ? color : Color.white.opacity(0.42), height: 16)
             }
         }
+        .padding(.vertical, 2)
     }
 
     // MARK: Night metrics
@@ -263,111 +320,162 @@ struct SleepDetailView: View {
 
 // MARK: - Night pieces
 
-/// Heart rate through the night, with the selected stage shaded behind it.
+/// One minute of the night's pulse.
+struct NightMinute: Identifiable {
+    let date: Date
+    let hr: Double
+    var id: Date { date }
+}
+
+/// The night's pulse minute by minute: grey, with the selected stage's minutes in its colour over a soft fill; with no
+/// stage chosen, the whole night is filled. Dashed lines mark falling asleep and waking, and a finger scrubs it.
 struct NightHRChart: View {
     let session: SleepSession
+    let minutes: [NightMinute]
     let highlight: SleepStage?
     var selected: Binding<Date?> = .constant(nil)
 
-    /// Width of the y labels, shared with the hypnogram so their plots line up.
-    static let labelWidth: CGFloat = 24
+    /// Neutral tone of the line and fill when no stage is chosen.
+    static let neutral = Color(hex: 0x8FA9C9)
 
-    /// Heart rate of the 5-minute point nearest to `t`.
-    static func hr(_ s: SleepSession, at t: Date) -> Double? {
+    /// Pulse at `t`: the minute series when there is one, else the session's 5-minute trend.
+    static func hr(at t: Date, minutes: [NightMinute], session s: SleepSession) -> Double? {
+        if !minutes.isEmpty {
+            return minutes.min { abs($0.date.timeIntervalSince(t)) < abs($1.date.timeIntervalSince(t)) }?.hr
+        }
         let ts = Int(t.timeIntervalSince1970)
         return s.trend.filter { $0.hr != nil }.min { abs($0.ts - ts) < abs($1.ts - ts) }?.hr ?? nil
     }
 
+    private var points: [NightMinute] {
+        if !minutes.isEmpty { return minutes }
+        return session.trend.compactMap { p in p.hr.map { NightMinute(date: Date(timeIntervalSince1970: TimeInterval(p.ts)), hr: $0) } }
+    }
+
     var body: some View {
-        let pts = session.trend.compactMap { p -> (Date, Double)? in p.hr.map { (Date(timeIntervalSince1970: TimeInterval(p.ts)), $0) } }
-        let segs = StageRuns.runs(session).filter { $0.stage == highlight }
-        let shade = highlight.map { $0 == .awake ? DS.t2 : DS.stage($0) } ?? DS.sueno
+        let pts = points
+        let start = Date(timeIntervalSince1970: TimeInterval(session.start))
+        let end = Date(timeIntervalSince1970: TimeInterval(session.end))
+        let inNight = pts.filter { $0.date >= start && $0.date <= end }
+        let vals = (inNight.isEmpty ? pts : inNight).map(\.hr)
+        let lo = max(20, (((vals.min() ?? 50) - 10) / 10).rounded(.down) * 10)
+        let hi = (((pts.map(\.hr).max() ?? 90) + 5) / 10).rounded(.up) * 10
+        let runs = highlight.map { h in StageRuns.runs(session).filter { $0.stage == h } } ?? []
+        let tint = highlight.map(DS.stageInk) ?? Self.neutral
+        let domainStart = min(pts.first?.date ?? start, start)
+        let domainEnd = max(pts.last?.date ?? end, end)
         Chart {
-            ForEach(segs) { seg in
-                RectangleMark(xStart: .value("a", seg.start), xEnd: .value("b", seg.end))
-                    .foregroundStyle(shade.opacity(0.2))
+            // Fill: the whole night, or only the chosen stage's stretches.
+            if highlight == nil {
+                ForEach(inNight) { p in
+                    AreaMark(x: .value("Hora", p.date), y: .value("FC", p.hr), series: .value("s", "fill"), stacking: .unstacked)
+                        .foregroundStyle(LinearGradient(colors: [tint.opacity(0.30), tint.opacity(0.0)], startPoint: .top, endPoint: .bottom))
+                }
+            } else {
+                ForEach(runs) { r in
+                    ForEach(pts.filter { $0.date >= r.start && $0.date <= r.end }) { p in
+                        AreaMark(x: .value("Hora", p.date), y: .value("FC", p.hr), series: .value("s", "f\(r.id)"), stacking: .unstacked)
+                            .foregroundStyle(LinearGradient(colors: [tint.opacity(0.34), tint.opacity(0.0)], startPoint: .top, endPoint: .bottom))
+                    }
+                }
             }
-            ForEach(pts, id: \.0) { p in
-                LineMark(x: .value("Hora", p.0), y: .value("FC", p.1))
-                    .interpolationMethod(.catmullRom)
-                    .foregroundStyle(DS.stLight)
-                    .lineStyle(StrokeStyle(lineWidth: 1.6, lineCap: .round))
+            // The pulse.
+            ForEach(pts) { p in
+                let night = p.date >= start && p.date <= end
+                LineMark(x: .value("Hora", p.date), y: .value("FC", p.hr), series: .value("s", "line"))
+                    .foregroundStyle(highlight == nil && night ? tint : Color.white.opacity(night ? 0.38 : 0.22))
+                    .lineStyle(StrokeStyle(lineWidth: 1.1, lineJoin: .round))
             }
-            if let t = selected.wrappedValue, let hr = Self.hr(session, at: t) {
+            if highlight != nil {
+                ForEach(runs) { r in
+                    ForEach(pts.filter { $0.date >= r.start && $0.date <= r.end }) { p in
+                        LineMark(x: .value("Hora", p.date), y: .value("FC", p.hr), series: .value("s", "l\(r.id)"))
+                            .foregroundStyle(tint)
+                            .lineStyle(StrokeStyle(lineWidth: 1.5, lineJoin: .round))
+                    }
+                }
+            }
+            // Asleep → awake.
+            ForEach([start, end], id: \.self) { t in
                 RuleMark(x: .value("Hora", t))
-                    .foregroundStyle(DS.t2.opacity(0.7))
+                    .foregroundStyle(DS.t2.opacity(0.8))
+                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                PointMark(x: .value("Hora", t), y: .value("FC", lo))
+                    .symbolSize(28)
+                    .foregroundStyle(DS.t1)
+            }
+            if let t = selected.wrappedValue, let hr = Self.hr(at: t, minutes: minutes, session: session) {
+                let st = StageRuns.stage(session, at: t)
+                RuleMark(x: .value("Hora", t))
+                    .foregroundStyle(DS.t1.opacity(0.7))
                     .lineStyle(StrokeStyle(lineWidth: 1))
                 PointMark(x: .value("Hora", t), y: .value("FC", hr))
-                    .symbol { Circle().strokeBorder(DS.sueno, lineWidth: 2.5).background(Circle().fill(DS.card)).frame(width: 13, height: 13) }
+                    .symbol {
+                        Circle().strokeBorder(st.map(DS.stageInk) ?? Self.neutral, lineWidth: 2.5)
+                            .background(Circle().fill(DS.card)).frame(width: 13, height: 13)
+                    }
             }
         }
-        .chartScrub(selected)
-        .chartXScale(domain: Date(timeIntervalSince1970: TimeInterval(session.start))...Date(timeIntervalSince1970: TimeInterval(session.end)))
-        .chartYScale(domain: .automatic(includesZero: false))
+        .chartXScale(domain: domainStart...domainEnd)
+        .chartYScale(domain: lo...hi)
+        .chartPlotStyle { $0.clipped() }
         .chartYAxis {
-            AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { v in
-                AxisGridLine().foregroundStyle(DS.sep)
-                AxisValueLabel {
-                    Text("\(v.as(Int.self) ?? 0)").dsFont(11, .medium, maxScale: 1.0).foregroundStyle(DS.t3)
-                        .frame(width: Self.labelWidth, alignment: .leading)
-                }
+            AxisMarks(position: .leading, values: .stride(by: 20)) { v in
+                AxisValueLabel { Text("\(v.as(Int.self) ?? 0)").dsFont(11, .semibold, maxScale: 1.0).foregroundStyle(DS.t2) }
             }
         }
         .chartXAxis(.hidden)
+        .chartScrub(selected)
+        .chartOverlay { proxy in
+            GeometryReader { geo in
+                if let frame = proxy.plotFrame {
+                    let plot = geo[frame]
+                    ForEach([start, end], id: \.self) { t in
+                        if let x = proxy.position(forX: t) {
+                            Text(DSFmt.clock(t)).dsFont(13, .bold, maxScale: 1.0).foregroundStyle(DS.t1)
+                                .fixedSize()
+                                .position(x: plot.minX + x, y: plot.maxY + 14)
+                        }
+                    }
+                }
+            }
+            .allowsHitTesting(false)
+        }
+        .animation(.easeInOut(duration: 0.2), value: highlight)
         .accessibilityLabel("Pulso durante la noche")
     }
 }
 
-/// Hypnogram: each stage on its own level (awake on top, deep at the bottom), joined by thin steps. The selected stage
-/// keeps its colour and the rest dim; dragging scrubs the night together with the pulse chart below.
-struct NightHypnogram: View {
-    let session: SleepSession
-    let highlight: SleepStage?
-    var selected: Binding<Date?> = .constant(nil)
-
-    static func level(_ st: SleepStage) -> Double {
-        switch st {
-        case .awake: return 3
-        case .rem: return 2
-        case .light: return 1
-        case .deep: return 0
-        }
-    }
+/// A stage's share of the night against your typical share (dashed box), on a hatched track.
+struct ShareRangeBar: View {
+    let share: Double
+    let typical: ClosedRange<Double>?
+    let color: Color
 
     var body: some View {
-        let runs = StageRuns.runs(session)
-        Chart {
-            ForEach(Array(zip(runs, runs.dropFirst())), id: \.0.id) { a, b in
-                RuleMark(x: .value("Hora", b.start), yStart: .value("a", Self.level(a.stage)), yEnd: .value("b", Self.level(b.stage)))
-                    .foregroundStyle(DS.t3.opacity(0.45))
-                    .lineStyle(StrokeStyle(lineWidth: 1))
+        GeometryReader { g in
+            let w = g.size.width
+            ZStack(alignment: .leading) {
+                Hatch().fill(Color.white.opacity(0.10))
+                    .clipShape(RoundedRectangle(cornerRadius: 4))
+                    .frame(height: 16)
+                RoundedRectangle(cornerRadius: 4).fill(color)
+                    .frame(width: max(4, w * CGFloat(min(1, share))), height: 16)
+                if let typical {
+                    let x0 = w * CGFloat(typical.lowerBound), x1 = w * CGFloat(typical.upperBound)
+                    RoundedRectangle(cornerRadius: 3)
+                        .fill(Color.white.opacity(0.08))
+                        .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Color.white.opacity(0.75), style: StrokeStyle(lineWidth: 1, dash: [3, 2])))
+                        .frame(width: max(6, x1 - x0), height: 24)
+                        .offset(x: x0)
+                }
             }
-            ForEach(runs) { r in
-                let lv = Self.level(r.stage)
-                let on = highlight == nil || highlight == r.stage
-                RectangleMark(xStart: .value("a", r.start), xEnd: .value("b", r.end),
-                              yStart: .value("lo", lv - 0.34), yEnd: .value("hi", lv + 0.34))
-                    .foregroundStyle((r.stage == .awake ? DS.t2 : DS.stage(r.stage)).opacity(on ? 1 : 0.28))
-                    .cornerRadius(3)
-            }
-            if let t = selected.wrappedValue {
-                RuleMark(x: .value("Hora", t))
-                    .foregroundStyle(DS.t1.opacity(0.8))
-                    .lineStyle(StrokeStyle(lineWidth: 1.2))
-            }
+            .frame(height: 24)
         }
-        .chartXScale(domain: Date(timeIntervalSince1970: TimeInterval(session.start))...Date(timeIntervalSince1970: TimeInterval(session.end)))
-        .chartYScale(domain: -0.5...3.5)
-        // Same label column as the pulse chart (empty here), so both plots span exactly the same width.
-        .chartYAxis {
-            AxisMarks(position: .trailing, values: [0.0]) { _ in
-                AxisValueLabel { Color.clear.frame(width: NightHRChart.labelWidth, height: 1) }
-            }
-        }
-        .chartXAxis(.hidden)
-        .chartScrub(selected)
-        .animation(.easeInOut(duration: 0.18), value: highlight)
-        .accessibilityLabel("Fases de la noche")
+        .frame(height: 24)
+        .accessibilityElement()
+        .accessibilityLabel(typical.map { "\(Int((share * 100).rounded())) %, típico de \(Int(($0.lowerBound * 100).rounded())) a \(Int(($0.upperBound * 100).rounded())) %" }
+                            ?? "\(Int((share * 100).rounded())) %")
     }
 }
 
