@@ -2,6 +2,7 @@ import Foundation
 import PulseStore
 import PulseAnalytics
 import PulseECG
+import PulseFeatures
 
 extension AppModel {
     var demoActive: Bool { DemoData.isActive(db) }
