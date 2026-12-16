@@ -126,7 +126,6 @@ struct SleepDetailView: View {
             if detailed && !s.stages.isEmpty {
                 NightHypnogram(session: s, highlight: stage, selected: $scrub)
                     .frame(height: 118)
-                    .padding(.trailing, 30)
                 if s.trend.contains(where: { $0.hr != nil }) {
                     NightHRChart(session: s, highlight: stage, selected: $scrub).frame(height: 104)
                 }
@@ -270,6 +269,9 @@ struct NightHRChart: View {
     let highlight: SleepStage?
     var selected: Binding<Date?> = .constant(nil)
 
+    /// Width of the y labels, shared with the hypnogram so their plots line up.
+    static let labelWidth: CGFloat = 24
+
     /// Heart rate of the 5-minute point nearest to `t`.
     static func hr(_ s: SleepSession, at t: Date) -> Double? {
         let ts = Int(t.timeIntervalSince1970)
@@ -305,7 +307,10 @@ struct NightHRChart: View {
         .chartYAxis {
             AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { v in
                 AxisGridLine().foregroundStyle(DS.sep)
-                AxisValueLabel { Text("\(v.as(Int.self) ?? 0)").dsFont(11, .medium).foregroundStyle(DS.t3) }
+                AxisValueLabel {
+                    Text("\(v.as(Int.self) ?? 0)").dsFont(11, .medium, maxScale: 1.0).foregroundStyle(DS.t3)
+                        .frame(width: Self.labelWidth, alignment: .leading)
+                }
             }
         }
         .chartXAxis(.hidden)
@@ -353,7 +358,12 @@ struct NightHypnogram: View {
         }
         .chartXScale(domain: Date(timeIntervalSince1970: TimeInterval(session.start))...Date(timeIntervalSince1970: TimeInterval(session.end)))
         .chartYScale(domain: -0.5...3.5)
-        .chartYAxis(.hidden)
+        // Same label column as the pulse chart (empty here), so both plots span exactly the same width.
+        .chartYAxis {
+            AxisMarks(position: .trailing, values: [0.0]) { _ in
+                AxisValueLabel { Color.clear.frame(width: NightHRChart.labelWidth, height: 1) }
+            }
+        }
         .chartXAxis(.hidden)
         .chartScrub(selected)
         .animation(.easeInOut(duration: 0.18), value: highlight)
