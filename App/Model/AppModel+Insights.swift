@@ -87,7 +87,7 @@ extension AppModel {
             self.setLive(false, client: "tap-scan")
             guard let r = LiveMetrics.scan(self.beats(since: start), baseline: self.liveBaseline) else {
                 self.voice.say("No he recibido latidos suficientes")
-                NotificationService.shared.now("Escaneo sin datos", "Ajusta la pulsera y repite.", sound: false)
+                NotificationService.shared.now("Escaneo sin datos", "No han llegado datos. Ajusta la pulsera y vuelve a intentarlo.", sound: false)
                 return
             }
             self.saveLiveTest(LiveTestRecord(date: Date(), kind: .scan, value: Double(r.state ?? 0), hr: r.hr, rmssd: r.rmssd,
@@ -102,7 +102,7 @@ extension AppModel {
     /// Calls the configured address. One vibration if it worked, three if not.
     func fireTapWebhook() {
         guard let req = DoubleTapWebhook.request(url: settings.tapURL, method: settings.tapMethod, heartRate: liveHR, at: Date()) else {
-            NotificationService.shared.now("Doble toque", "Configura la dirección web en Más → Doble toque.", sound: false)
+            NotificationService.shared.now("Doble toque", "Configura la dirección web en Tú → Doble toque.", sound: false)
             strap.buzz(loops: 3)
             return
         }
@@ -111,7 +111,7 @@ extension AppModel {
             DispatchQueue.main.async {
                 self?.strap.buzz(loops: ok ? 1 : 3)
                 self?.appendLog(ok ? "Doble toque: dirección web llamada" : "Doble toque: la dirección web falló \(error?.localizedDescription ?? "")")
-                if !ok { NotificationService.shared.now("Doble toque", "No se pudo llamar a la dirección configurada.", sound: false) }
+                if !ok { NotificationService.shared.now("Doble toque", "No se ha podido llamar a la dirección configurada.", sound: false) }
             }
         }.resume()
     }
@@ -119,7 +119,7 @@ extension AppModel {
     /// iOS only runs Shortcuts with Pulso in front: open it now if we are, otherwise a notification does it on tap.
     func runTapShortcut() {
         guard let url = DoubleTapWebhook.shortcutURL(name: settings.tapShortcut) else {
-            NotificationService.shared.now("Doble toque", "Elige el atajo en Más → Doble toque.", sound: false)
+            NotificationService.shared.now("Doble toque", "Elige el atajo en Tú → Doble toque.", sound: false)
             return
         }
         if UIApplication.shared.applicationState == .active {

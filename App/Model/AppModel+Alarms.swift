@@ -365,8 +365,8 @@ extension AppModel {
         let content = UNMutableNotificationContent()
         content.title = "Pulse se ha cerrado"
         content.body = alarmSoon
-            ? "La alarma no podrá hacer vibrar la pulsera. Ábrela otra vez y déjala en segundo plano, sin cerrarla."
-            : "Ábrela otra vez para que siga descargando los datos de la pulsera."
+            ? "La alarma no podrá hacer vibrar la pulsera. Abre Pulse y déjala en segundo plano, sin cerrarla."
+            : "Ábrela de nuevo para seguir descargando los datos de la pulsera."
         content.sound = .default
         content.interruptionLevel = alarmSoon ? .timeSensitive : .active
         // The process is about to end: give the request a moment to reach the notification centre.
@@ -433,8 +433,8 @@ extension AppModel {
             wakeCallTest = .confirmed(at)
         case (.armed, true), (.confirmed, true):
             wakeCallTest = .worked(Date())
-            NotificationService.shared.now("La pulsera ha despertado a Pulse",
-                                           "Funciona: las alarmas ya no necesitan el pulso en directo de noche.", id: "pulso.wakecall.test")
+            NotificationService.shared.now("Prueba del despertador superada",
+                                           "La pulsera puede activar Pulse de noche: las alarmas ya no necesitan el pulso en directo.", id: "pulso.wakecall.test")
             armStrapAlarm()
         default:
             break

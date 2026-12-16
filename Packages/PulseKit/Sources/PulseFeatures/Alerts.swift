@@ -185,6 +185,11 @@ public struct AlertContext {
 }
 
 public enum AlertEngine {
+    /// "12,4": one decimal with the Spanish comma.
+    static func one(_ v: Double) -> String {
+        String(format: "%.1f", v).replacingOccurrences(of: ".", with: ",")
+    }
+
     static func hm(_ minutes: Double) -> String {
         let t = Int(minutes.rounded())
         return "\(t / 60) h \(String(format: "%02d", t % 60)) min"
@@ -235,18 +240,18 @@ public enum AlertEngine {
         if let d = today, let wake = d.sleepEnd, ctx.now - wake < 6 * 3600, ctx.now >= wake,
            (ctx.lastDataTs ?? Int.max) >= wake + 15 * 60 {
             var parts: [String] = []
-            if let r = d.recovery { parts.append("Recuperación \(Int(r)) %") }
-            else if d.calibrating { parts.append("Recuperación calibrando") }
+            if let r = d.recovery { parts.append("Recarga \(Int(r)) %") }
+            else if d.calibrating { parts.append("Recarga en calibración") }
             if let s = d.sleepMinutes {
-                parts.append("dormiste \(hm(s))" + (d.sleepPerformance.map { " (\(Int(($0 * 100).rounded())) %)" } ?? ""))
+                parts.append("Sueño \(hm(s))" + (d.sleepPerformance.map { " (\(Int(($0 * 100).rounded())) %)" } ?? ""))
             }
             if d.recovery != nil {
-                parts.append("esfuerzo recomendado \(Int(advice.strainTarget.lowerBound))–\(Int(advice.strainTarget.upperBound))")
+                parts.append("Esfuerzo recomendado \(Int(advice.strainTarget.lowerBound))–\(Int(advice.strainTarget.upperBound))")
             }
             var body = parts.joined(separator: " · ")
             if let h = health, h.level == .watch { body += ". " + h.message }
             if !parts.isEmpty {
-                add(.morningReport, "morning.\(d.day)", advice.headline, body)
+                add(.morningReport, "morning.\(d.day)", advice.headline.trimmingCharacters(in: CharacterSet(charactersIn: ".")), body)
             }
         }
 
@@ -258,7 +263,7 @@ public enum AlertEngine {
         // Multi-day trends, in the morning.
         if minuteOfDay >= 6 * 60, minuteOfDay < 13 * 60 {
             for s in HealthMonitor.trends(days) {
-                add(.trend, "trend.\(s.key).\(todayKey)", "Ojo con la tendencia", s.detail.prefix(1).uppercased() + s.detail.dropFirst() + ".")
+                add(.trend, "trend.\(s.key).\(todayKey)", "Tendencia a vigilar", s.detail.prefix(1).uppercased() + s.detail.dropFirst() + ".")
             }
         }
 
@@ -274,44 +279,44 @@ public enum AlertEngine {
                 if let b = ctx.battery, b < 35, ctx.charging != true {
                     body += " Carga antes la pulsera (\(Int(b)) %)."
                 }
-                add(.bedtime, "bedtime.\(bedKey)", "Prepárate para dormir", body, at: remind)
+                add(.bedtime, "bedtime.\(bedKey)", "Hora de prepararte para dormir", body, at: remind)
             }
             let caffeine = Int(plan.caffeineCutoff.timeIntervalSince1970)
             if caffeine > ctx.now, caffeine - ctx.now < 20 * 3600 {
-                add(.caffeine, "caffeine.\(bedKey)", "Última cafeína",
-                    "Si quieres acostarte a las \(clock(bed, cal)), mejor no tomes más cafeína a partir de ahora.", at: caffeine)
+                add(.caffeine, "caffeine.\(bedKey)", "Límite de cafeína",
+                    "Para acostarte a las \(clock(bed, cal)), evita la cafeína a partir de ahora.", at: caffeine)
             }
         }
 
         // Battery.
         if let b = ctx.battery, ctx.charging != true, Int(b) < prefs.batteryThreshold {
             let bucket = b < 5 ? 5 : (b < 10 ? 10 : prefs.batteryThreshold)
-            add(.batteryLow, "battery.\(todayKey).\(bucket)", "Batería baja de la pulsera",
-                "Queda un \(Int(b)) %. Conecta el cargador para no perder datos.")
+            add(.batteryLow, "battery.\(todayKey).\(bucket)", "Batería baja en la pulsera",
+                "Queda un \(Int(b)) %. Cárgala para no perder datos.")
         }
 
         // Off the wrist for a while (scheduled when it was taken off; the app cancels it on wrist-on).
         if let since = ctx.offWristSince, ctx.charging != true {
-            add(.offWrist, "offwrist.\(since)", "La pulsera no está en tu muñeca",
-                "Lleva \(prefs.offWristMinutes) min sin datos. Póntela para no perder tu esfuerzo y tu sueño.",
+            add(.offWrist, "offwrist.\(since)", "Pulsera sin contacto",
+                "No hay datos desde hace \(prefs.offWristMinutes) min. Póntela para seguir registrando tu esfuerzo y tu sueño.",
                 at: max(ctx.now, since + prefs.offWristMinutes * 60))
         }
 
         // No sync for a day (scheduled from the last sync; rescheduled on every sync).
         if let last = ctx.lastSync {
-            add(.syncStale, "stale.\(last)", "Pulse no sincroniza desde hace un día",
-                "Abre la app con la pulsera cerca para descargar tus datos.", at: max(ctx.now, last + 24 * 3600))
+            add(.syncStale, "stale.\(last)", "Sin sincronizar desde hace 24 h",
+                "Abre Pulse con la pulsera cerca para descargar tus datos.", at: max(ctx.now, last + 24 * 3600))
         }
 
         // Strain target reached / overreaching (only with a recovery to compare against).
         if let d = today, d.recovery != nil, let strain = d.strain, minuteOfDay < 22 * 60 {
             if strain >= advice.strainTarget.upperBound + 1.5, let r = d.recovery, r < 67 {
-                add(.overreaching, "over.\(d.day)", "Te estás pasando hoy",
-                    String(format: "Esfuerzo %.1f con una recuperación del %d %%. Mejor parar aquí.", strain, Int(r)))
+                add(.overreaching, "over.\(d.day)", "Esfuerzo por encima de lo recomendado",
+                    "Llevas \(one(strain)) de esfuerzo con una recarga del \(Int(r)) %. Conviene parar por hoy.")
             } else if strain >= advice.strainTarget.lowerBound, advice.strainTarget.lowerBound >= 8 {
                 // Only for a real training target: a rest-day target (4–10) is reached just by living.
-                add(.strainReached, "strain.\(d.day)", "Objetivo de esfuerzo conseguido",
-                    String(format: "Llevas %.1f (objetivo %d–%d).", strain, Int(advice.strainTarget.lowerBound), Int(advice.strainTarget.upperBound)))
+                add(.strainReached, "strain.\(d.day)", "Objetivo de esfuerzo alcanzado",
+                    "Llevas \(one(strain)) de esfuerzo; tu objetivo de hoy es \(Int(advice.strainTarget.lowerBound))–\(Int(advice.strainTarget.upperBound)).")
             }
         }
 
@@ -328,8 +333,8 @@ public enum AlertEngine {
                 let moving = worn.filter { ($0.dyn ?? 0) > 0.12 }.count
                 if stepDelta < 30, moving < worn.count / 20 {
                     let hourKey = "\(todayKey).\(Int(minuteOfDay) / 60)"
-                    add(.inactivity, "inactive.\(hourKey)", "Llevas \(prefs.inactivityMinutes) min quieto",
-                        "Levántate y camina un par de minutos.")
+                    add(.inactivity, "inactive.\(hourKey)", "Tiempo sin moverte",
+                        "Llevas \(prefs.inactivityMinutes) min sin moverte. Levántate y camina un par de minutos.")
                 }
             }
         }
@@ -338,8 +343,8 @@ public enum AlertEngine {
         if let d = today, d.stressHourly.count == 24 {
             let h = Int(minuteOfDay) / 60
             if h >= 1, let a = d.stressHourly[h - 1], let b = d.stressHourly[h], a >= 2, b >= 2 {
-                add(.stress, "stress.\(d.day).\(h)", "Estrés alto un buen rato",
-                    "Tu pulso y tu VFC llevan más de una hora en modo estrés. Prueba 2 minutos de respiración guiada.")
+                add(.stress, "stress.\(d.day).\(h)", "Estrés alto sostenido",
+                    "Tu pulso y tu VFC llevan más de una hora en niveles de estrés. Dos minutos de respiración guiada pueden ayudarte.")
             }
         }
 
@@ -347,7 +352,7 @@ public enum AlertEngine {
         if cal.component(.weekday, from: nowDate) == 2, minuteOfDay >= 8 * 60, minuteOfDay < 14 * 60 {
             let s = WeeklySummary.compute(days, endDay: DayKey.shift(todayKey, days: -1, calendar: cal), calendar: cal)
             if s.recovery != nil || s.sleepMinutes != nil {
-                add(.weekly, "weekly.\(todayKey)", "Tu semana", s.text.prefix(1).uppercased() + s.text.dropFirst() + ".")
+                add(.weekly, "weekly.\(todayKey)", "Resumen de la semana", s.text.prefix(1).uppercased() + s.text.dropFirst() + ".")
             }
         }
         return out
