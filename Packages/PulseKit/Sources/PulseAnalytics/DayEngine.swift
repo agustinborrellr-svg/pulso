@@ -461,7 +461,7 @@ public final class DayEngine {
             // The day's numbers from those same minutes, awake and outside workouts and the 90 minutes after them,
             // with the same sessions the app reads back for the 21:00 summary (`StressSummary.split`): the workouts
             // of the cycle without breathing sessions, and the naps and daytime sleeps starting 10:00–22:00.
-            let daytime = try db.sleeps(from: dayStart, to: dayStart + 86_400).filter { s in
+            let daytime = try db.sleeps(from: dayStart, to: ts(day, hour: 24)).filter { s in
                 guard s.id != main?.id || s.isNap else { return false }
                 return (10..<22).contains(calendar.component(.hour, from: Date(timeIntervalSince1970: TimeInterval(s.start))))
             }

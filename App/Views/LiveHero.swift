@@ -51,14 +51,17 @@ struct LiveHeroMonitor: View {
             }
             .padding(16)
         }
-        if fullBleed {
-            monitor.frame(height: 190).padding(.horizontal, -16)
-        } else {
-            monitor
-                .frame(height: 250)
-                .clipShape(RoundedRectangle(cornerRadius: 20))
-                .overlay(RoundedRectangle(cornerRadius: 20).stroke(Theme.hairline))
+        Group {
+            if fullBleed {
+                monitor.frame(height: 190).padding(.horizontal, -16)
+            } else {
+                monitor
+                    .frame(height: 250)
+                    .clipShape(RoundedRectangle(cornerRadius: 20))
+                    .overlay(RoundedRectangle(cornerRadius: 20).stroke(Theme.hairline))
+            }
         }
+        .liveWhileVisible("pulseHero")
     }
 
     private var statusText: String {

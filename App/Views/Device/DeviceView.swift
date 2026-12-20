@@ -18,6 +18,10 @@ struct DeviceView: View {
     }
 
     var body: some View {
+        screen.liveWhileVisible("device")
+    }
+
+    private var screen: some View {
         DSScreen("Pulsera", back: "Tú") {
             RouteLink(.tu(.guiaEmparejamiento)) { DSCircleButton(icon: "info") }
                 .accessibilityLabel("Guía de emparejamiento")

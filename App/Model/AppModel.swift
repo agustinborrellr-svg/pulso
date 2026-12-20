@@ -449,6 +449,7 @@ final class AppModel: ObservableObject {
         refreshSampleCount()
         updateWidget()
         scheduleStressSummary()
+        refreshWakeNeed()
     }
 
     func refreshPulseAge() {
@@ -496,9 +497,8 @@ final class AppModel: ObservableObject {
     }
 
     func naps(on day: String) -> [SleepSession] {
-        guard let d = DayKey.date(day) else { return [] }
-        let a = Int(d.timeIntervalSince1970)
-        return ((try? db.sleeps(from: a, to: a + 86400)) ?? []).filter { $0.isNap }
+        guard let b = DayKey.bounds(day) else { return [] }
+        return ((try? db.sleeps(from: b.start, to: b.end)) ?? []).filter { $0.isNap }
     }
 
     /// Every daytime sleep of a day (naps and real sleep), excluding the night.
@@ -510,10 +510,9 @@ final class AppModel: ObservableObject {
     }
 
     private func loadDaytimeSleeps(on day: String) -> [SleepSession] {
-        guard let d = DayKey.date(day) else { return [] }
-        let a = Int(d.timeIntervalSince1970)
+        guard let b = DayKey.bounds(day) else { return [] }
         let main = self.day(day)?.sleepId
-        return ((try? db.sleeps(from: a, to: a + 86400)) ?? []).filter { s in
+        return ((try? db.sleeps(from: b.start, to: b.end)) ?? []).filter { s in
             guard s.id != main || s.isNap else { return false }
             let hour = Calendar.current.component(.hour, from: Date(timeIntervalSince1970: TimeInterval(s.start)))
             return (10..<22).contains(hour)
@@ -647,7 +646,7 @@ final class AppModel: ObservableObject {
     private(set) var liveStreamOn = false
     /// Clients that only show the pulse on screen. With the app in the background they don't count: the stream costs
     /// the strap a notification a second, and a screen left open on Live used to keep it going all day and night.
-    private static let screenOnlyLiveClients: Set<String> = ["app", "view", "monitor", "scan", "poincare", "breathing", "orthostatic", "hrr", "maxhr"]
+    private static let screenOnlyLiveClients: Set<String> = ["app", "hoy", "pulseHero", "device", "view", "monitor", "scan", "poincare", "breathing", "orthostatic", "hrr", "maxhr"]
 
     /// When each client asked for the stream: anything but a workout, the alarm or the broadcast lets go on its own
     /// after `liveClientLimit`. A client whose "off" never came (a screen that didn't disappear, a session cut short)
@@ -713,9 +712,9 @@ final class AppModel: ObservableObject {
         strap.connect()
         // Opening the app always brings the latest seconds (sleep, stress and health monitor recompute after it).
         strap.sync(force: true)
-        // With the app on screen the pulse is live (Hoy shows it at once); it stops the moment the app leaves the
-        // screen ("app" is screen-only), so it costs nothing in the background.
-        if hasOnboarded && !AppMode.screenshots { setLive(true, client: "app") } else { applyLive() }
+        // The pulse is live only while a screen that shows it is open (Hoy, the health monitor, the band): each one
+        // registers itself with `.liveWhileVisible`. Those clients are screen-only, so leaving the app stops it.
+        applyLive()
         let stale = lastRecompute.map { Date().timeIntervalSince($0) > 15 * 60 } ?? true
         // Connected, the download that just started recomputes when it brings anything new: a second pass here
         // would analyse the same days twice in a row.
@@ -730,7 +729,7 @@ final class AppModel: ObservableObject {
     func appEnteredBackground() {
         flushLive()
         refreshAlarmSchedule()
-        setLive(false, client: "app")
+        applyLive()
         updateWidget()
     }
 

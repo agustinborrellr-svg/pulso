@@ -307,7 +307,9 @@ public final class WakeSession {
     private var lastSyncRequest: Int?
     private var lastPlayedIndex = -1
     private var ringSteps: [HapticStep]
-    private let needMinutes: Double?
+    /// Tonight's sleep need for the «sleep goal» mode. Refreshed while the session waits: the day's strain (and so
+    /// the need) keeps growing until you go to bed, and the value from the morning would wake you too early.
+    public var needMinutes: Double?
 
     /// Seconds of continuous ringing before an automatic snooze.
     public var ringDuration: Double = 180

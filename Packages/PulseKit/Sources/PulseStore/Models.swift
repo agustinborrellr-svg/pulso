@@ -484,6 +484,12 @@ public enum DayKey {
         return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
     }
 
+    /// The day's [00:00, next 00:00) in seconds: 23 or 25 hours on the days the clocks change.
+    public static func bounds(_ key: String, calendar: Calendar = .current) -> (start: Int, end: Int)? {
+        guard let d = date(key, calendar: calendar), let n = calendar.date(byAdding: .day, value: 1, to: d) else { return nil }
+        return (Int(d.timeIntervalSince1970), Int(n.timeIntervalSince1970))
+    }
+
     public static func shift(_ key: String, days: Int, calendar: Calendar = .current) -> String {
         guard let d = date(key, calendar: calendar), let n = calendar.date(byAdding: .day, value: days, to: d) else { return key }
         return string(n, calendar: calendar)

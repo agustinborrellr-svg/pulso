@@ -69,6 +69,7 @@ final class HealthExporter {
         guard isAvailable else { return }
         exportVersion = Int(Date().timeIntervalSince1970)
         var objects: [HKObject] = []
+        var sleepObjects: [HKObject] = []
         let bpm = HKUnit.count().unitDivided(by: .minute())
 
         for d in days {
@@ -88,7 +89,7 @@ final class HealthExporter {
             let inBed = HKCategorySample(type: type, value: HKCategoryValueSleepAnalysis.inBed.rawValue,
                                          start: Date(timeIntervalSince1970: TimeInterval(s.start)),
                                          end: Date(timeIntervalSince1970: TimeInterval(s.end)), metadata: meta("\(key).inbed"))
-            objects.append(inBed)
+            sleepObjects.append(inBed)
             // Contiguous stage segments.
             var i = 0
             while i < s.stages.count {
@@ -105,8 +106,8 @@ final class HealthExporter {
                 let a = Date(timeIntervalSince1970: TimeInterval(s.start + i * 60))
                 let b = Date(timeIntervalSince1970: TimeInterval(min(s.end, s.start + (j + 1) * 60)))
                 if b > a {
-                    objects.append(HKCategorySample(type: type, value: value.rawValue, start: a, end: b,
-                                                    metadata: meta("\(key).\(i)")))
+                    sleepObjects.append(HKCategorySample(type: type, value: value.rawValue, start: a, end: b,
+                                                         metadata: meta("\(key).\(i)")))
                 }
                 i = j + 1
             }
@@ -136,8 +137,12 @@ final class HealthExporter {
             }
         }
 
-        guard !objects.isEmpty else { return }
-        // Save in batches to keep each call small.
+        save(objects)
+        replaceSleep(sleeps, with: sleepObjects)
+    }
+
+    /// Saves in batches to keep each call small.
+    private func save(_ objects: [HKObject]) {
         var batch: [HKObject] = []
         for o in objects {
             batch.append(o)
@@ -147,6 +152,25 @@ final class HealthExporter {
             }
         }
         if !batch.isEmpty { store.save(batch) { _, _ in } }
+    }
+
+    /// A recomputed night changes its stages (and sometimes its start): the segments keyed by the old minute
+    /// offsets would stay in Health next to the new ones, stacking two versions of the night. Pulse's own sleep
+    /// samples around each exported night are removed first (only the ones this app wrote; Pulse's database is
+    /// untouched), then the night is written again.
+    private func replaceSleep(_ sleeps: [SleepSession], with objects: [HKObject]) {
+        guard !objects.isEmpty, let type = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) else { return }
+        let windows = sleeps.map { s in
+            HKQuery.predicateForSamples(withStart: Date(timeIntervalSince1970: TimeInterval(s.start - 3600)),
+                                        end: Date(timeIntervalSince1970: TimeInterval(s.end + 3600)), options: [])
+        }
+        let mine = NSCompoundPredicate(andPredicateWithSubpredicates: [
+            HKQuery.predicateForObjects(from: HKSource.default()),
+            NSCompoundPredicate(orPredicateWithSubpredicates: windows),
+        ])
+        store.deleteObjects(of: type, predicate: mine) { [weak self] _, _, _ in
+            self?.save(objects)
+        }
     }
 
     // MARK: - Workouts out

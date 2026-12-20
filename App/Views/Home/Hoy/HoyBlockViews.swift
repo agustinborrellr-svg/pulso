@@ -224,8 +224,7 @@ struct StageCurve: View {
 extension AppModel {
     /// The calendar day of a cycle (00:00 to 24:00 of its date).
     func hoyStressWindow(for day: DaySummary) -> (start: Int, end: Int) {
-        let start = DayKey.date(day.day).map { Int(Calendar.current.startOfDay(for: $0).timeIntervalSince1970) } ?? 0
-        return (start, start + 86_400)
+        DayKey.bounds(day.day) ?? (0, 86_400)
     }
 
     func hoyStressPoints(for day: DaySummary) -> [(ts: Int, v: Double)] {

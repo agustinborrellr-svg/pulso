@@ -150,6 +150,12 @@ extension AppModel {
                         try? db.set(earliest, for: Self.restoreMergeEarliestKey)
                     }
                     if source.isAside {
+                        // What you wrote after the copy was made (journal, workouts and sleeps by hand, ECG,
+                        // blood pressure, sleep decisions…) comes back too, not only the seconds.
+                        if let changed = try db.mergeUserData(from: source.path) {
+                            let earliest = min(db.get(Int.self, for: Self.restoreMergeEarliestKey) ?? changed, changed)
+                            try? db.set(earliest, for: Self.restoreMergeEarliestKey)
+                        }
                         for suffix in ["", "-wal", "-shm"] { try? FileManager.default.removeItem(atPath: source.path + suffix) }
                     }
                 } catch {

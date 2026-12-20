@@ -97,6 +97,8 @@ extension AppModel {
         if wakeSession?.planned != next {
             let need = SleepPlanner.tonightNeed(profile: profile, today: today, recent: days)
             wakeSession = WakeSession(planned: next, needMinutes: need)
+        } else {
+            refreshWakeNeed()
         }
         // iPhone backup a little after the latest time (only rescheduled when it changes).
         let backupAt = next.latest.addingTimeInterval(Double(next.alarm.phoneBackupDelay) * 60)
@@ -124,6 +126,14 @@ extension AppModel {
         armStrapAlarm()
         updateAlarmStatus()
         updateAlarmStream()
+    }
+
+    /// Planned in the morning with the strain so far, the session's sleep need would be the morning's: it follows
+    /// the day (each reload) until the window opens.
+    func refreshWakeNeed() {
+        guard wakeSession?.state == .waiting else { return }
+        let need = SleepPlanner.tonightNeed(profile: profile, today: today, recent: days)
+        if wakeSession?.needMinutes != need { wakeSession?.needMinutes = need }
     }
 
     /// How long before the window (or the set time) the strap's silent alarm wakes the app.

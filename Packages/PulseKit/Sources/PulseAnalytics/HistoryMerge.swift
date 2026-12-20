@@ -29,7 +29,7 @@ public enum HistoryMerge {
         guard estimates.count >= 3 else { return days }
         return days.map { d in
             var d = d
-            let end = Int((DayKey.date(d.day, calendar: calendar) ?? Date()).timeIntervalSince1970) + 86400
+            let end = DayKey.bounds(d.day, calendar: calendar)?.end ?? Int(Date().timeIntervalSince1970)
             if let v = Fitness.vo2maxFromRuns(estimates, through: end) { d.vo2max = (v * 10).rounded() / 10 }
             return d
         }

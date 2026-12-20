@@ -84,6 +84,7 @@ struct HomeView: View {
                 }
             }
             .task { await screenshotSetup() }
+            .liveWhileVisible("hoy")
             .task {
                 while !Task.isCancelled {
                     recentPulse = model.recentPulse()

@@ -147,6 +147,33 @@ final class BackupArchiveTests: XCTestCase {
         XCTAssertNil(try restored.mergeSeconds(from: live.sql.path), "merging again changes nothing")
     }
 
+    func testRestoreMergeBringsBackWhatYouWroteAfterTheCopy() throws {
+        let live = try populated()
+        let copyPath = NSTemporaryDirectory() + "pulso-usercopy-\(UUID().uuidString).sqlite"
+        try live.setJournal(day: "2026-11-01", key: "alcohol", value: 1)
+        try live.set([1, 2], for: "bp.readings")
+        try live.backupLight(to: copyPath)
+        // After the copy: a journal entry, a workout by hand, a reading and an automatic workout.
+        try live.setJournal(day: "2026-11-02", key: "sauna", value: 1)
+        _ = try live.save(Workout(start: ts(2026, 11, 2, 18), end: ts(2026, 11, 2, 19), sport: "Correr", source: .manual))
+        _ = try live.save(Workout(start: ts(2026, 11, 3, 18), end: ts(2026, 11, 3, 19), sport: "Actividad", source: .auto))
+        try live.set([1, 2, 3], for: "bp.readings")
+
+        let restored = try PulseDatabase(path: copyPath)
+        // The copy also has its own automatic workout where the hand-made one goes, and a journal value that wins.
+        _ = try restored.save(Workout(start: ts(2026, 11, 2, 18), end: ts(2026, 11, 2, 19), sport: "Actividad", source: .auto))
+        try restored.setJournal(day: "2026-11-02", key: "sauna", value: 0)
+        let changed = try restored.mergeUserData(from: live.sql.path)
+        XCTAssertEqual(changed, ts(2026, 11, 2, 18))
+        XCTAssertEqual(try restored.journal(day: "2026-11-01")["alcohol"], 1)
+        XCTAssertEqual(try restored.journal(day: "2026-11-02")["sauna"], 0, "the copy's value wins")
+        let w = try restored.workouts(from: 0, to: Int.max)
+        XCTAssertEqual(w.map(\.sport), ["Correr"], "the hand-made workout replaces the automatic one; automatic ones aren't copied")
+        XCTAssertEqual(restored.get([Int].self, for: "bp.readings"), [1, 2, 3])
+        XCTAssertNil(try restored.mergeUserData(from: live.sql.path), "merging again changes nothing")
+        XCTAssertEqual(try restored.workouts(from: 0, to: Int.max).count, 1)
+    }
+
     func testPolicyParsesNewAndOldNames() {
         let date = Date(timeIntervalSince1970: 1_790_000_000)
         let weekly = BackupPolicy.parse(BackupPolicy.fileName(.weekly, at: date))
