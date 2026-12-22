@@ -325,7 +325,7 @@ struct HowCalculated: View {
                         Text(g.kind.label).font(.caption2.weight(.bold))
                             .padding(.horizontal, 6).padding(.vertical, 2)
                             .background(Theme.link.opacity(0.18), in: Capsule()).foregroundStyle(Theme.link)
-                        Text(g.kind.explanation).font(.caption2).foregroundStyle(Theme.tertiary)
+                        Text(g.kind.explanation).dsFont(11, relativeTo: .caption2).foregroundStyle(DS.t3)
                     }
                     row("Definición", g.definition)
                 }
@@ -344,15 +344,15 @@ struct HowCalculated: View {
             }
             .padding(.top, 6)
         } label: {
-            Text("Cómo se calcula").font(.caption.weight(.semibold)).foregroundStyle(Theme.link)
+            Text("Cómo se calcula").dsFont(12, .semibold, relativeTo: .caption1).foregroundStyle(Theme.link)
         }
         .tint(Theme.link)
     }
 
     private func row(_ k: String, _ v: String, mono: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Caps(k, size: 9, color: Theme.tertiary, weight: .semibold)
-            Text(v).font(mono ? .caption2.monospaced() : .caption).foregroundStyle(Theme.secondary)
+            Caps(k, size: 9, color: DS.t3, weight: .semibold)
+            Text(v).font(mono ? .caption2.monospaced() : .caption).foregroundStyle(DS.t2)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

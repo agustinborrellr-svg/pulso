@@ -35,9 +35,11 @@ struct SuenoPhaseDetail: View {
     var body: some View {
         let st = stage
         let pairs = SuenoSpec.pairs(model) { Self.minutes($0, st) }
-        let spec = SuenoSpec.make(model: model, pairs: pairs, title: Theme.stageName(st), subtitle: "Fases · anoche",
+        var spec = SuenoSpec.make(model: model, pairs: pairs, title: Theme.stageName(st), subtitle: "Fases · anoche",
                                   format: { DSFmt.duration($0) }, higherIsBetter: st == .awake ? false : (st == .light ? nil : true),
                                   whatIs: Self.whatIs(st))
+        // Each stage in its own colour, as on the night card (pink deep, purple REM, lavender light, grey awake).
+        spec.color = DS.stageInk(st)
         let day = model.selected
         let session = day.flatMap { model.sleep(for: $0) }
         let total = day.map { [$0.deepMinutes, $0.remMinutes, $0.lightMinutes, $0.awakeMinutes].compactMap { $0 }.reduce(0, +) } ?? 0
@@ -50,7 +52,7 @@ struct SuenoPhaseDetail: View {
             if let s = session, !s.stages.isEmpty, s.stages.contains(st) {
                 VStack(alignment: .leading, spacing: 10) {
                     SuenoCardTitle(title: "Anoche, cuándo", note: halfNote(s, st))
-                    SuenoStageStrip(session: s, filled: { $0 == st }, color: st == .awake ? DS.t1 : DS.stage(st), height: 18)
+                    SuenoStageStrip(session: s, filled: { $0 == st }, color: DS.stageInk(st), height: 18)
                     NightAxis(start: s.start, end: s.end)
                 }
                 .dsCard(padding: 16)
@@ -543,7 +545,10 @@ struct SuenoRestorativeDetail: View {
 
     private func part(_ c: Color, _ name: String, _ m: Double) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            HStack(spacing: 6) { HoyDot(color: c); Text(name).dsFont(13).foregroundStyle(DS.t2) }
+            HStack(spacing: 6) {
+                HoyDot(color: c)
+                Text(name.uppercased()).dsFont(12, .semibold).tracking(1.2).foregroundStyle(c)
+            }
             Text(DSFmt.duration(m)).dsFont(19, .semibold).foregroundStyle(DS.t1)
         }
     }

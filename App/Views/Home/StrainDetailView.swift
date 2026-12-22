@@ -41,7 +41,7 @@ struct StrainDetailView: View {
                         .padding(-17)
                 }
                 VStack(spacing: 6) {
-                    Text(Fmt.dec(d.strain)).scaledFont(64, weight: .heavy, relativeTo: .largeTitle, maxScale: 1.3).monospacedDigit().foregroundStyle(.white)
+                    Text(Fmt.dec(d.strain)).scaledFont(64, weight: .heavy, relativeTo: .largeTitle, maxScale: 1.3).monospacedDigit().foregroundStyle(DS.t1)
                     Caps("Esfuerzo del día", size: 13)
                 }
             }
@@ -49,10 +49,10 @@ struct StrainDetailView: View {
             .padding(.vertical, 18)
             Text(justified ? "Objetivo de hoy según tu recuperación: \(Int(advice.strainTarget.lowerBound))–\(Int(advice.strainTarget.upperBound))"
                  : "Sin objetivo: hace falta una recuperación calculada.")
-                .font(.subheadline)
-                .foregroundStyle(Theme.secondary)
+                .dsFont(15, relativeTo: .subheadline)
+                .foregroundStyle(DS.t2)
             if let running = model.inProgressText(d) {
-                Caps(running, size: 10, color: Theme.secondary, weight: .semibold)
+                Caps(running, size: 10, color: DS.t2, weight: .semibold)
             }
         }
         .frame(maxWidth: .infinity)
@@ -89,8 +89,8 @@ struct StrainDetailView: View {
                         ForEach(0..<5, id: \.self) { i in
                             HStack(spacing: 8) {
                                 Rectangle().fill(Theme.zoneColor(i + 1)).frame(width: 9, height: 9)
-                                Text(Fmt.hmm(z[i])).scaledFont(15, weight: .bold, relativeTo: .body).monospacedDigit().foregroundStyle(.white)
-                                Text("Zona \(i + 1)").scaledFont(15, relativeTo: .body).foregroundStyle(.white)
+                                Text(Fmt.hmm(z[i])).scaledFont(15, weight: .bold, relativeTo: .body).monospacedDigit().foregroundStyle(DS.t1)
+                                Text("Zona \(i + 1)").scaledFont(15, relativeTo: .body).foregroundStyle(DS.t1)
                             }
                         }
                     }
@@ -105,7 +105,7 @@ struct StrainDetailView: View {
             SectionHeading(text: "Actividades")
             if list.isEmpty {
                 Text("Hoy no hay actividades. Los entrenos se detectan solos; también puedes grabar uno en Live.")
-                    .font(.subheadline).foregroundStyle(Theme.secondary)
+                    .dsFont(15, relativeTo: .subheadline).foregroundStyle(DS.t2)
             }
             Button { adding = true } label: {
                 ActionRow(icon: "plus", title: "Agregar actividad")
@@ -118,24 +118,24 @@ struct StrainDetailView: View {
                     HStack(spacing: 12) {
                         ZStack {
                             Dial(progress: w.strain / 21, color: Theme.strain, lineWidth: 4)
-                            Text(Fmt.dec(w.strain)).scaledFont(13, weight: .bold, relativeTo: .caption1).foregroundStyle(.white)
+                            Text(Fmt.dec(w.strain)).scaledFont(13, weight: .bold, relativeTo: .caption1).foregroundStyle(DS.t1)
                         }
                         .frame(width: 46, height: 46)
                         VStack(alignment: .leading, spacing: 3) {
                             Caps(w.sport, size: 13)
                             Text("\(Fmt.time(w.start)) – \(Fmt.time(w.end)) · \(Fmt.hmm(w.durationMinutes)) · \(Int(w.kcal)) kcal")
-                                .font(.caption).foregroundStyle(Theme.secondary)
+                                .dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t2)
                         }
                         Spacer()
                         if w.source == .auto || w.source == .whoop {
-                            Caps(w.source == .auto ? "Auto" : "Importado", size: 9, color: Theme.secondary)
+                            Caps(w.source == .auto ? "Auto" : "Importado", size: 9, color: DS.t2)
                                 .padding(.horizontal, 6).padding(.vertical, 3)
-                                .background(Theme.cardHighlight, in: RoundedRectangle(cornerRadius: 4))
+                                .background(DS.fill, in: RoundedRectangle(cornerRadius: 4))
                         }
-                        Image(systemName: "chevron.right").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.secondary)
+                        Image(systemName: "chevron.right").dsFont(15, .semibold, relativeTo: .subheadline).foregroundStyle(DS.t2)
                     }
                     .padding(14)
-                    .background(Theme.card, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .background(DS.card, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 }
                 .buttonStyle(.plain)
             }
@@ -155,15 +155,15 @@ struct StressMonitorView: View {
                 let window = model.stressWindow(for: day)
                 gauge(window)
                 PCard {
-                    Caps("Últimas 24 horas", size: 10, color: Theme.secondary, weight: .semibold)
+                    Caps("Últimas 24 horas", size: 10, color: DS.t2, weight: .semibold)
                     StressLine(points: window.points, start: window.start, workouts: model.stressWorkouts(for: day), selected: $minute)
                         .frame(height: 170)
-                    Text("Un valor por minuto, también andando o durmiendo: cuenta el pulso que el movimiento no explica. En las franjas de entreno la curva es esfuerzo físico. Desliza el dedo para ver cada momento.").font(.caption2).foregroundStyle(Theme.tertiary)
+                    Text("Un valor por minuto, también andando o durmiendo: cuenta el pulso que el movimiento no explica. En las franjas de entreno la curva es esfuerzo físico. Desliza el dedo para ver cada momento.").dsFont(11, relativeTo: .caption2).foregroundStyle(DS.t3)
                 }
                 if let split = model.stressSplit(for: day), split.total > 0 {
                     PCard {
                         Caps("De dónde vino el estrés alto", size: 11)
-                        Text(AppModel.stressSummaryText(split)).font(.subheadline).foregroundStyle(.white)
+                        Text(AppModel.stressSummaryText(split)).dsFont(15, relativeTo: .subheadline).foregroundStyle(DS.t1)
                         GeometryReader { g in
                             HStack(spacing: 3) {
                                 ForEach(Array([(split.other, Theme.stressHigh), (split.waking, Theme.sleep.opacity(0.55)), (split.activity, Theme.strain),
@@ -197,7 +197,7 @@ struct StressMonitorView: View {
     private func legend(_ t: String, _ c: Color) -> some View {
         HStack(spacing: 4) {
             Circle().fill(c).frame(width: 7, height: 7)
-            Text(t).font(.caption2).foregroundStyle(Theme.secondary)
+            Text(t).dsFont(11, relativeTo: .caption2).foregroundStyle(DS.t2)
         }
     }
 
@@ -230,20 +230,20 @@ struct StressMonitorView: View {
             }
             VStack(spacing: 4) {
                 if let v {
-                    Text(Fmt.dec(v)).scaledFont(52, weight: .bold, relativeTo: .largeTitle, maxScale: 1.3).monospacedDigit().foregroundStyle(.white)
+                    Text(Fmt.dec(v)).scaledFont(52, weight: .bold, relativeTo: .largeTitle, maxScale: 1.3).monospacedDigit().foregroundStyle(DS.t1)
                         .contentTransition(.numericText(value: v))
                         .animation(.snappy, value: v)
                 }
                 Caps(v == nil ? (minute == nil ? "Calculando" : "Sin lectura") : Theme.stressLevel(v), size: 15, color: v == nil ? .white : Theme.stressColor(v))
                 if let k = minute {
-                    Text(Fmt.time(w.start + k * 60)).font(.subheadline.monospacedDigit()).foregroundStyle(.white)
+                    Text(Fmt.time(w.start + k * 60)).dsFont(15, relativeTo: .subheadline).foregroundStyle(DS.t1)
                 }
             }
             .offset(y: -20)
             HStack {
                 Text("0,0"); Spacer(); Text("3,0")
             }
-            .font(.caption).foregroundStyle(Theme.secondary)
+            .dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t2)
             .offset(y: 22)
         }
         .frame(width: 250, height: 250)
@@ -268,16 +268,16 @@ private struct StressLevelsCard: View {
         let names = ["Bajo", "Medio", "Alto"]
         PCard {
             HStack {
-                Image(systemName: "gauge.with.dots.needle.33percent").foregroundStyle(Theme.secondary)
+                Image(systemName: "gauge.with.dots.needle.33percent").foregroundStyle(DS.t2)
                 Caps("Día total", size: 12)
             }
-            Caps("\(Fmt.dayTitle(day.day)): tiempo por nivel\(usual == nil ? "" : " vs. un día habitual")", size: 10, color: Theme.secondary, weight: .semibold)
+            Caps("\(Fmt.dayTitle(day.day)): tiempo por nivel\(usual == nil ? "" : " vs. un día habitual")", size: 10, color: DS.t2, weight: .semibold)
             levelBar(now, colors)
             if let usual { levelBar(usual, colors.map { $0.opacity(0.45) }).frame(height: 6) }
             HStack(alignment: .top) {
                 ForEach(0..<3, id: \.self) { i in
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(Fmt.hm(now[i])).scaledFont(20, weight: .bold, relativeTo: .body).monospacedDigit().foregroundStyle(.white)
+                        Text(Fmt.hm(now[i])).scaledFont(20, weight: .bold, relativeTo: .body).monospacedDigit().foregroundStyle(DS.t1)
                             .lineLimit(1).minimumScaleFactor(0.7)
                         if let usual, usual[i] > 0 {
                             DeltaChip(text: "\(Int(abs(now[i] - usual[i]) / usual[i] * 100)) %",
@@ -285,14 +285,14 @@ private struct StressLevelsCard: View {
                         }
                         HStack(spacing: 4) {
                             Rectangle().fill(colors[i]).frame(width: 8, height: 8)
-                            Caps(names[i], size: 10, color: Theme.secondary)
+                            Caps(names[i], size: 10, color: DS.t2)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
             Text("Cada minuto despierto con la pulsera puesta, sin contar entrenos, la hora y media después ni el sueño. «Alto» es tu estrés alto del día.")
-                .font(.subheadline).foregroundStyle(Theme.secondary)
+                .dsFont(15, relativeTo: .subheadline).foregroundStyle(DS.t2)
         }
     }
 

@@ -17,9 +17,9 @@ struct RecoveryBreakdown: View {
                 SectionTitle(title: "Por qué", subtitle: day.calibrating ? "Calibrando tus líneas base (4 noches)" : "Comparado con tus últimas 2–4 semanas")
                 ForEach(day.contributors) { c in
                     HStack {
-                        Text(c.label).font(.subheadline).foregroundStyle(.white)
+                        Text(c.label).dsFont(15, relativeTo: .subheadline).foregroundStyle(DS.t1)
                         Spacer()
-                        Text(valueText(c)).font(.subheadline.monospacedDigit()).foregroundStyle(Theme.secondary)
+                        Text(valueText(c)).dsFont(15, relativeTo: .subheadline).foregroundStyle(DS.t2)
                         ImpactBar(impact: c.impact).frame(width: 70, height: 8)
                     }
                 }
@@ -67,7 +67,7 @@ struct AlarmBanner: View {
                         .font(.title3)
                         .foregroundStyle(model.alarmRinging ? Theme.yellow : Theme.sleep)
                         .symbolEffect(.pulse, isActive: model.alarmRinging)
-                    Text(status).font(.footnote).foregroundStyle(.white)
+                    Text(status).dsFont(13, relativeTo: .footnote).foregroundStyle(DS.t1)
                     Spacer(minLength: 0)
                 }
                 if model.alarmRinging {

@@ -538,13 +538,13 @@ struct HabitRangeBar: View {
                 .offset(y: 26)
                 if let p = item.position(item.longTerm) {
                     VStack(spacing: 2) {
-                        Text(text).scaledFont(13, weight: .bold, relativeTo: .caption1).monospacedDigit().foregroundStyle(.white).fixedSize()
-                        Image(systemName: "arrowtriangle.down.fill").scaledFont(11, relativeTo: .caption1).foregroundStyle(.white)
+                        Text(text).scaledFont(13, weight: .bold, relativeTo: .caption1).monospacedDigit().foregroundStyle(DS.t1).fixedSize()
+                        Image(systemName: "arrowtriangle.down.fill").scaledFont(11, relativeTo: .caption1).foregroundStyle(DS.t1)
                     }
                     .position(x: min(max(p * w, 40), w - 40), y: 12)
                 }
                 if let p = item.position(item.recent) {
-                    Image(systemName: "arrowtriangle.up").scaledFont(11, relativeTo: .caption1).foregroundStyle(Theme.secondary)
+                    Image(systemName: "arrowtriangle.up").scaledFont(11, relativeTo: .caption1).foregroundStyle(DS.t2)
                         .position(x: p * w, y: 40)
                 }
                 // What each end of the scale means: the value that adds years (orange) and the one that takes them off (green).

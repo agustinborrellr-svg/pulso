@@ -35,12 +35,12 @@ struct RecoveryDetailView: View {
             ZStack {
                 Dial(progress: (d.recovery ?? 0) / 100, color: color, lineWidth: 22)
                 VStack(spacing: 6) {
-                    Text("PULSO").scaledFont(18, weight: .light, relativeTo: .body).tracking(4).foregroundStyle(Theme.secondary)
+                    Text("PULSO").scaledFont(18, weight: .light, relativeTo: .body).tracking(4).foregroundStyle(DS.t2)
                     HStack(alignment: .firstTextBaseline, spacing: 2) {
                         Text(d.recovery.map { "\(Int($0))" } ?? "–").scaledFont(64, weight: .heavy, relativeTo: .largeTitle, maxScale: 1.3).monospacedDigit()
                         if d.recovery != nil { Text("%").scaledFont(30, weight: .heavy, relativeTo: .title1) }
                     }
-                    .foregroundStyle(.white)
+                    .foregroundStyle(DS.t1)
                     Caps(d.calibrating && d.recovery == nil ? "Calibrando" : "Recuperación", size: 13)
                 }
             }
@@ -63,16 +63,16 @@ struct RecoveryDetailView: View {
                 } label: {
                     let v = m.value(d), u = usual(m)
                     HStack(spacing: 12) {
-                        Image(systemName: m.icon).foregroundStyle(Theme.secondary).frame(width: 24)
+                        Image(systemName: m.icon).foregroundStyle(DS.t2).frame(width: 24)
                         Caps(m.title, size: 12, weight: .semibold).lineLimit(2).multilineTextAlignment(.leading)
                         Spacer()
                         VStack(alignment: .trailing, spacing: 1) {
                             HStack(spacing: 5) {
                                 Text(v.map { m.label($0) } ?? "–")
-                                    .scaledFont(22, weight: .bold, relativeTo: .title1).monospacedDigit().foregroundStyle(.white)
+                                    .scaledFont(22, weight: .bold, relativeTo: .title1).monospacedDigit().foregroundStyle(DS.t1)
                                 if v != nil { DeltaMark(delta: Delta(v, u, higherIsBetter: m.higherIsBetter)) }
                             }
-                            if let u { Text(m.label(u)).scaledFont(11, relativeTo: .caption1).monospacedDigit().foregroundStyle(Theme.secondary) }
+                            if let u { Text(m.label(u)).scaledFont(11, relativeTo: .caption1).monospacedDigit().foregroundStyle(DS.t2) }
                         }
                     }
                     .padding(.horizontal, 16)
@@ -84,7 +84,7 @@ struct RecoveryDetailView: View {
             HStack(spacing: 6) {
                 Image(systemName: "arrowtriangle.up.fill").foregroundStyle(Theme.better)
                 Image(systemName: "arrowtriangle.down.fill").foregroundStyle(Theme.worse)
-                Text("\(model.cycleTitle(d.day).capitalized) vs. los últimos 30 días").font(.caption).foregroundStyle(Theme.secondary)
+                Text("\(model.cycleTitle(d.day).capitalized) vs. los últimos 30 días").dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t2)
             }
             .scaledFont(11, relativeTo: .caption1)
             .padding(12)
@@ -104,12 +104,12 @@ struct RecoveryDetailView: View {
                 Spacer()
                 if justified {
                     Text("\(Int(advice.strainTarget.lowerBound))–\(Int(advice.strainTarget.upperBound))")
-                        .font(.headline.monospacedDigit()).foregroundStyle(.white)
+                        .dsFont(17, .semibold, relativeTo: .headline).foregroundStyle(DS.t1)
                 }
             }
             Text(justified ? advice.headline
                  : "Sin recomendación: hace falta una recuperación calculada con tus líneas base. Mientras tanto, guíate por cómo te encuentras.")
-                .font(.caption).foregroundStyle(Theme.secondary)
+                .dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t2)
         }
     }
 
@@ -133,26 +133,26 @@ struct RecoveryDetailView: View {
                 let on = used.contains(i.0)
                 HStack(spacing: 10) {
                     Image(systemName: on ? "checkmark.circle.fill" : "minus.circle")
-                        .foregroundStyle(on ? Theme.better : Theme.secondary)
-                    Text(i.1).font(.subheadline).foregroundStyle(.white)
+                        .foregroundStyle(on ? Theme.better : DS.t2)
+                    Text(i.1).dsFont(15, relativeTo: .subheadline).foregroundStyle(DS.t1)
                     Spacer()
                     Text(on ? "en el cálculo" : (i.2 ? (i.3.isEmpty ? "sin efecto hoy" : i.3) : "sin lectura"))
-                        .font(.caption).foregroundStyle(Theme.secondary)
+                        .dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t2)
                 }
             }
             HStack(spacing: 10) {
-                Image(systemName: "minus.circle").foregroundStyle(Theme.secondary)
-                Text("SpO₂").font(.subheadline).foregroundStyle(.white)
+                Image(systemName: "minus.circle").foregroundStyle(DS.t2)
+                Text("SpO₂").dsFont(15, relativeTo: .subheadline).foregroundStyle(DS.t1)
                 Spacer()
-                Text("fuera (experimental)").font(.caption).foregroundStyle(Theme.secondary)
+                Text("fuera (experimental)").dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t2)
             }
             Divider().overlay(Theme.hairline)
             Text(hrvNights.isEmpty ? "Aún no hay noches anteriores con VFC: la recuperación aparece tras 4."
                  : "Líneas base: \(hrvNights.count) noches con VFC\(imported > 0 ? ", \(imported) importadas" : "")\(d.calibrating ? " · calibrando (hacen falta 4)" : "").")
-                .font(.caption).foregroundStyle(Theme.secondary)
+                .dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t2)
             if d.source != "strap" {
                 Text("Este día es importado: sus valores vienen del archivo, no de la pulsera.")
-                    .font(.caption).foregroundStyle(Theme.secondary)
+                    .dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t2)
             }
         }
     }
@@ -171,14 +171,14 @@ struct RecoveryDetailView: View {
             if !all.isEmpty {
                 PCard {
                     HStack {
-                        Image(systemName: "lightbulb").foregroundStyle(Theme.secondary)
+                        Image(systemName: "lightbulb").foregroundStyle(DS.t2)
                         Caps("Información sobre comportamientos", size: 12)
                     }
                     Text("Esto es lo que más ha movido tu recuperación de hoy (y lo que apuntaste ayer en el diario).")
-                        .font(.subheadline).foregroundStyle(Theme.secondary)
+                        .dsFont(15, relativeTo: .subheadline).foregroundStyle(DS.t2)
                     if !journal.isEmpty {
                         Text("Asociación, no causa: lo del diario coincide con el día, no demuestra que lo haya provocado.")
-                            .font(.caption).foregroundStyle(Theme.tertiary)
+                            .dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t3)
                     }
                     let shown = showAllChips ? all : Array(all.prefix(2))
                     FlowLayout(spacing: 8) {
@@ -189,9 +189,9 @@ struct RecoveryDetailView: View {
                             Button {
                                 withAnimation { showAllChips = true }
                             } label: {
-                                Text("+\(all.count - 2) más").scaledFont(13, weight: .semibold, relativeTo: .caption1).foregroundStyle(.white)
+                                Text("+\(all.count - 2) más").scaledFont(13, weight: .semibold, relativeTo: .caption1).foregroundStyle(DS.t1)
                                     .padding(.horizontal, 10).padding(.vertical, 8)
-                                    .background(Theme.cardHighlight, in: RoundedRectangle(cornerRadius: 6))
+                                    .background(DS.fill, in: RoundedRectangle(cornerRadius: 6))
                             }
                             .buttonStyle(.plain)
                         }
@@ -250,7 +250,7 @@ struct HRVTrendCard: View {
                 CardHeader(title: "Tendencia de tu VFC", subtitle: "Media de 7 noches frente a tu rango normal")
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     BigValue(value: "\(Int(last.rolling.rounded()))", unit: "ms", size: 30)
-                    Text(text(last.status)).font(.subheadline.weight(.semibold)).foregroundStyle(color(last.status))
+                    Text(text(last.status)).dsFont(15, .semibold, relativeTo: .subheadline).foregroundStyle(color(last.status))
                 }
                 Chart {
                     ForEach(s) { p in
@@ -269,7 +269,7 @@ struct HRVTrendCard: View {
                 .chartYScale(domain: .automatic(includesZero: false))
                 .frame(height: 150)
                 Text("Una noche suelta dice poco; lo que importa es si tu media de 7 noches sale de la banda gris.")
-                    .font(.caption).foregroundStyle(Theme.secondary)
+                    .dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t2)
             }
         }
     }

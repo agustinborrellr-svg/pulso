@@ -43,7 +43,7 @@ struct VitalReading: Identifiable {
         case .green: return Theme.better
         case .orange: return Theme.worse
         case .red: return Theme.red
-        case .none: return Theme.secondary
+        case .none: return DS.t2
         }
     }
 
@@ -235,10 +235,10 @@ struct VitalsView: View {
                     Image(systemName: s.icon).font(.system(size: 34)).foregroundStyle(s.color)
                     VStack(alignment: .leading, spacing: 2) {
                         Caps(s.word, size: 22, color: s.color)
-                        if !s.count.isEmpty { Text(s.count).font(.subheadline).foregroundStyle(.white) }
+                        if !s.count.isEmpty { Text(s.count).dsFont(15, relativeTo: .subheadline).foregroundStyle(DS.t1) }
                     }
                 }
-                Text(s.sentence).font(.subheadline).foregroundStyle(Theme.secondary)
+                Text(s.sentence).dsFont(15, relativeTo: .subheadline).foregroundStyle(DS.t2)
                 HStack(spacing: 12) {
                     legend(.green, "En tu rango")
                     legend(.orange, "Algo fuera")
@@ -250,14 +250,14 @@ struct VitalsView: View {
             }
             HealthReportButton()
             Text("Cada constante se compara solo contigo: tu rango son tus 30 noches anteriores. Pulse no es un dispositivo médico.")
-                .font(.caption2).foregroundStyle(Theme.tertiary)
+                .dsFont(11, relativeTo: .caption2).foregroundStyle(DS.t3)
         }
     }
 
     private func legend(_ l: VitalReading.Level, _ t: String) -> some View {
         HStack(spacing: 4) {
             Circle().fill(VitalReading.color(l)).frame(width: 7, height: 7)
-            Text(t).font(.caption2).foregroundStyle(Theme.secondary)
+            Text(t).dsFont(11, relativeTo: .caption2).foregroundStyle(DS.t2)
         }
     }
 }
@@ -269,16 +269,16 @@ struct VitalRow: View {
     var body: some View {
         PCard {
             HStack(alignment: .top) {
-                Image(systemName: reading.icon).foregroundStyle(Theme.secondary)
-                Caps(reading.title, size: 11, color: Theme.secondary, weight: .semibold)
+                Image(systemName: reading.icon).foregroundStyle(DS.t2)
+                Caps(reading.title, size: 11, color: DS.t2, weight: .semibold)
                 Spacer()
-                Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(Theme.tertiary)
+                Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(DS.t3)
             }
             HStack(alignment: .bottom) {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text(reading.value).scaledFont(34, weight: .bold, design: .rounded, relativeTo: .title1).monospacedDigit().foregroundStyle(.white)
-                        Text(reading.unit).font(.subheadline).foregroundStyle(.white.opacity(0.8))
+                        Text(reading.value).scaledFont(34, weight: .bold, design: .rounded, relativeTo: .title1).monospacedDigit().foregroundStyle(DS.t1)
+                        Text(reading.unit).dsFont(15, relativeTo: .subheadline).foregroundStyle(.white.opacity(0.8))
                     }
                     VitalChip(reading: reading)
                 }
@@ -296,7 +296,7 @@ struct VitalChip: View {
     var body: some View {
         HStack(spacing: 5) {
             Image(systemName: reading.level == .green || reading.level == .none ? "checkmark" : "exclamationmark").font(.caption2.bold())
-            Text(reading.chip).font(.caption.weight(.semibold)).lineLimit(1)
+            Text(reading.chip).dsFont(12, .semibold, relativeTo: .caption1).lineLimit(1)
         }
         .foregroundStyle(reading.color)
         .padding(.horizontal, 8).padding(.vertical, 5)
@@ -342,14 +342,14 @@ struct VitalDetailView: View {
             DetailScreen(title: r.short) {
                 PCard {
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text(r.value).scaledFont(52, weight: .bold, design: .rounded, relativeTo: .largeTitle).monospacedDigit().foregroundStyle(.white)
+                        Text(r.value).scaledFont(52, weight: .bold, design: .rounded, relativeTo: .largeTitle).monospacedDigit().foregroundStyle(DS.t1)
                         Text(r.unit).font(.title3).foregroundStyle(.white.opacity(0.8))
                         Spacer()
-                        Text(r.when).font(.caption).foregroundStyle(Theme.secondary)
+                        Text(r.when).dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t2)
                     }
                     VitalChip(reading: r)
                     VitalRangeBar(reading: r, height: 10)
-                    if !r.detail.isEmpty { Text(r.detail).font(.subheadline).foregroundStyle(.white) }
+                    if !r.detail.isEmpty { Text(r.detail).dsFont(15, relativeTo: .subheadline).foregroundStyle(DS.t1) }
                 }
                 PCard {
                     CardHeader(title: "Últimas 30 noches", subtitle: "Franja verde: tu rango. Desliza el dedo para leer cada noche.")
@@ -357,13 +357,13 @@ struct VitalDetailView: View {
                 }
                 PCard {
                     CardHeader(title: "Qué significa")
-                    Text(r.explanation).font(.subheadline).foregroundStyle(.white)
+                    Text(r.explanation).dsFont(15, relativeTo: .subheadline).foregroundStyle(DS.t1)
                     if !r.limits.isEmpty {
-                        Text("Tus límites, con tus 30 noches anteriores:").font(.caption).foregroundStyle(Theme.secondary)
+                        Text("Tus límites, con tus 30 noches anteriores:").dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t2)
                         ForEach(Array(r.limits.enumerated()), id: \.offset) { _, l in
                             HStack(spacing: 8) {
                                 Circle().fill(VitalReading.color(l.0)).frame(width: 8, height: 8)
-                                Text(l.1).font(.subheadline).foregroundStyle(.white)
+                                Text(l.1).dsFont(15, relativeTo: .subheadline).foregroundStyle(DS.t1)
                             }
                         }
                     }
@@ -371,16 +371,16 @@ struct VitalDetailView: View {
                 NavigationLink { TrendDetailView(metric: r.metric) } label: {
                     HStack {
                         Image(systemName: "chart.xyaxis.line").foregroundStyle(Theme.link)
-                        Text("Ver toda la tendencia").font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                        Text("Ver toda la tendencia").dsFont(15, .semibold, relativeTo: .subheadline).foregroundStyle(DS.t1)
                         Spacer()
-                        Image(systemName: "chevron.right").foregroundStyle(Theme.tertiary)
+                        Image(systemName: "chevron.right").foregroundStyle(DS.t3)
                     }
                     .padding(14)
-                    .background(Theme.card, in: RoundedRectangle(cornerRadius: 14))
+                    .background(DS.card, in: RoundedRectangle(cornerRadius: 14))
                 }
                 .buttonStyle(.plain)
                 Text("Pulse no es un dispositivo médico. Consulta a un profesional antes de tomar decisiones de salud.")
-                    .font(.caption2).foregroundStyle(Theme.tertiary)
+                    .dsFont(11, relativeTo: .caption2).foregroundStyle(DS.t3)
             }
         } else {
             DetailScreen(title: "Constantes") {
@@ -411,13 +411,13 @@ struct VitalDetailView: View {
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
                     .annotation(position: .top, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
                         VStack(spacing: 1) {
-                            Text("\(r.format(s.value)) \(r.unit)").font(.caption.bold().monospacedDigit()).foregroundStyle(.white)
-                            Text(s.date.formatted(.dateTime.day().month(.abbreviated))).font(.caption2).foregroundStyle(Theme.secondary)
+                            Text("\(r.format(s.value)) \(r.unit)").font(.caption.bold().monospacedDigit()).foregroundStyle(DS.t1)
+                            Text(s.date.formatted(.dateTime.day().month(.abbreviated))).dsFont(11, relativeTo: .caption2).foregroundStyle(DS.t2)
                         }
                         .padding(6)
-                        .background(Theme.cardHighlight, in: RoundedRectangle(cornerRadius: 6))
+                        .background(DS.fill, in: RoundedRectangle(cornerRadius: 6))
                     }
-                PointMark(x: .value("Noche", s.date), y: .value("v", s.value)).foregroundStyle(.white).symbolSize(70)
+                PointMark(x: .value("Noche", s.date), y: .value("v", s.value)).foregroundStyle(DS.t1).symbolSize(70)
             }
         }
         .chartScrub($selected)

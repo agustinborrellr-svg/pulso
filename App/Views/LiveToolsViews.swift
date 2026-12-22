@@ -29,12 +29,12 @@ struct BeatingHeart: View {
 
 private func row(_ k: String, _ v: String, _ note: String? = nil) -> some View {
     HStack {
-        Text(k).foregroundStyle(Theme.secondary)
+        Text(k).foregroundStyle(DS.t2)
         Spacer()
-        if let note { Text(note).font(.caption).foregroundStyle(Theme.tertiary) }
-        Text(v).font(.headline.monospacedDigit()).foregroundStyle(.white)
+        if let note { Text(note).dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t3) }
+        Text(v).dsFont(17, .semibold, relativeTo: .headline).foregroundStyle(DS.t1)
     }
-    .font(.subheadline)
+    .dsFont(15, relativeTo: .subheadline)
 }
 
 private func signed(_ v: Double?, _ unit: String) -> String? {
@@ -60,9 +60,9 @@ private func history(_ records: [LiveTestRecord], format: @escaping (LiveTestRec
             SectionHeading(text: "Historial")
             ForEach(records.suffix(12).reversed()) { r in
                 HStack {
-                    Text(r.date.formatted(.dateTime.day().month(.abbreviated).hour().minute())).font(.caption).foregroundStyle(Theme.secondary)
+                    Text(r.date.formatted(.dateTime.day().month(.abbreviated).hour().minute())).dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t2)
                     Spacer()
-                    Text(format(r)).font(.subheadline.monospacedDigit()).foregroundStyle(.white)
+                    Text(format(r)).dsFont(15, relativeTo: .subheadline).foregroundStyle(DS.t1)
                 }
                 .padding(.vertical, 4)
                 .overlay(alignment: .bottom) { Divider().overlay(Theme.hairline) }
@@ -84,7 +84,7 @@ private struct StartTestButton: View {
             .disabled(model.liveToolBlocker != nil || other != nil)
         if let other {
             Label("Hay otro test en curso: \(other.kind.title). Termínalo o cancélalo primero.", systemImage: "hourglass")
-                .font(.caption).foregroundStyle(Theme.secondary)
+                .dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t2)
                 .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             LiveBlockerNote()
@@ -96,7 +96,7 @@ private func failure(_ outcome: LiveOutcome?) -> some View {
     Group {
         if case .failed(let why)? = outcome {
             Label(why, systemImage: "exclamationmark.triangle")
-                .font(.footnote).foregroundStyle(Theme.yellow)
+                .dsFont(13, relativeTo: .footnote).foregroundStyle(Theme.yellow)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
@@ -122,16 +122,16 @@ struct LiveRunBanner: View {
                     HStack(spacing: 10) {
                         Image(systemName: "record.circle").foregroundStyle(Theme.red)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Test en curso: \(r.kind.title)").font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                            Text("Test en curso: \(r.kind.title)").dsFont(15, .semibold, relativeTo: .subheadline).foregroundStyle(DS.t1)
                             Text(r.remaining(at: ctx.date).map { "\(r.phase.title) · quedan \(LiveView.duration($0.rounded(.up)))" }
                                  ?? "\(r.phase.title) · \(LiveView.duration(ctx.date.timeIntervalSince(r.phaseStart)))")
-                                .font(.caption.monospacedDigit()).foregroundStyle(Theme.secondary)
+                                .dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t2)
                         }
                         Spacer()
-                        Image(systemName: "chevron.right").foregroundStyle(Theme.secondary)
+                        Image(systemName: "chevron.right").foregroundStyle(DS.t2)
                     }
                     .padding(12)
-                    .background(Theme.cardHighlight, in: RoundedRectangle(cornerRadius: 12))
+                    .background(DS.fill, in: RoundedRectangle(cornerRadius: 12))
                 }
             }
             .buttonStyle(.plain)
@@ -437,12 +437,12 @@ struct BreathingView: View {
                     if run.scores.count > 1 { coherenceChart(run.scores.map(\.hr)) }
                     if let c = run.coherence {
                         Text("Tu pulso oscila a \(Fmt.dec(c.peakPerMinute)) ciclos por minuto; tú respiras a \(Fmt.dec(run.pace)). Cuanto más se parezcan y más regular sea la ola, más coherencia.")
-                            .font(.caption).foregroundStyle(Theme.secondary)
+                            .dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t2)
                     } else {
                         Text(run.beats.isEmpty && run.samplesInPhase() >= 15
                              ? "Llega pulso pero sin intervalos R-R: la coherencia no se puede medir. El ritmo guiado sigue sirviendo."
                              : "La coherencia aparece tras ~1 minuto de latidos con R-R.")
-                            .font(.caption).foregroundStyle(run.beats.isEmpty ? Theme.yellow : Theme.secondary)
+                            .dsFont(12, relativeTo: .caption1).foregroundStyle(run.beats.isEmpty ? Theme.yellow : DS.t2)
                     }
                     Button("Terminar ya") { model.finishLiveTestNow() }
                         .buttonStyle(PrimaryCapsuleStyle())
@@ -483,21 +483,21 @@ struct BreathingView: View {
                     Circle().fill(c.opacity(0.12)).frame(width: 240, height: 240)
                     Circle().fill(c.opacity(0.55)).frame(width: 240 * s, height: 240 * s)
                     VStack(spacing: 0) {
-                        Text(run.coherence.map { "\($0.score)" } ?? "–").scaledFont(46, weight: .bold, design: .rounded, relativeTo: .largeTitle, maxScale: 1.3).foregroundStyle(.white)
+                        Text(run.coherence.map { "\($0.score)" } ?? "–").scaledFont(46, weight: .bold, design: .rounded, relativeTo: .largeTitle, maxScale: 1.3).foregroundStyle(DS.t1)
                         Caps(run.coherence.map { "Coherencia \($0.level)" } ?? "Midiendo", size: 10, color: .white.opacity(0.8))
                     }
                 }
-                Text(inhale ? "Inspira" : "Espira").font(.title2.bold()).foregroundStyle(.white)
-                Text("Quedan \(LiveView.duration(left.rounded(.up)))").font(.headline.monospacedDigit()).foregroundStyle(Theme.secondary)
+                Text(inhale ? "Inspira" : "Espira").font(.title2.bold()).foregroundStyle(DS.t1)
+                Text("Quedan \(LiveView.duration(left.rounded(.up)))").dsFont(17, .semibold, relativeTo: .headline).foregroundStyle(DS.t2)
             }
         }
     }
 
     private func paceStepper(_ value: Binding<Double>) -> some View {
         Stepper("Ritmo: \(Fmt.dec(value.wrappedValue)) resp/min", value: value, in: 4.5...8, step: 0.5)
-            .foregroundStyle(.white)
+            .foregroundStyle(DS.t1)
             .padding(12)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
+            .background(DS.card, in: RoundedRectangle(cornerRadius: 12))
     }
 
     private func coherenceChart(_ scores: [Double]) -> some View {
@@ -516,19 +516,19 @@ struct BreathingView: View {
         PCard {
             CardHeader(title: "Respiración guiada y coherencia")
             Text("Respira por la nariz siguiendo el círculo: crece al inspirar y se encoge al espirar (espirar un poco más largo calma).")
-                .font(.subheadline).foregroundStyle(Color(white: 0.82))
+                .dsFont(15, relativeTo: .subheadline).foregroundStyle(Color(white: 0.82))
             DisclosureGroup(isExpanded: $explain) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Coherencia (resonancia): al inspirar el pulso sube y al espirar baja. Respirando lento y regular, esa subida y bajada se convierte en una ola grande y limpia, porque el reflejo que regula la tensión arterial entra en resonancia con tu respiración. La puntuación (0–100) mide cuánta de tu variabilidad está en esa única ola.")
                     Text("Por qué ~6 por minuto: es la frecuencia de resonancia típica de un adulto (entre 4,5 y 7 según la persona).")
                     Text("Si lo subes a 7 u 8: es más cómodo si 6 te deja sin aire, pero la ola suele ser algo menor. Prueba varios ritmos en días distintos: el que te dé más coherencia es el tuyo.")
                     Text("Es una medida de este rato. No garantiza mejora y no sustituye a la VFC nocturna.")
-                        .foregroundStyle(Theme.secondary)
+                        .foregroundStyle(DS.t2)
                 }
-                .font(.caption).foregroundStyle(Color(white: 0.82))
+                .dsFont(12, relativeTo: .caption1).foregroundStyle(Color(white: 0.82))
                 .padding(.top, 6)
             } label: {
-                Text("Qué es y por qué 6 por minuto").font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                Text("Qué es y por qué 6 por minuto").dsFont(15, .semibold, relativeTo: .subheadline).foregroundStyle(DS.t1)
             }
             .tint(.white)
         }
@@ -544,9 +544,9 @@ struct BreathingView: View {
                 row("Coherencia al principio → al final", "\(Int(a.rounded())) → \(Int(b.rounded()))")
             }
             if r.scores.count > 1 { coherenceChart(r.scores) }
-            Text(note(r)).font(.caption).foregroundStyle(Theme.secondary)
+            Text(note(r)).dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t2)
             Text("Calculado con \(r.beats) latidos con R-R. Un cambio en una sesión no garantiza mejora: lo que cuenta es la tendencia con el tiempo.")
-                .font(.caption2).foregroundStyle(Theme.tertiary)
+                .dsFont(11, relativeTo: .caption2).foregroundStyle(DS.t3)
         }
     }
 
@@ -567,10 +567,10 @@ struct BreathingView: View {
                 SectionHeading(text: "Historial")
                 ForEach(all.suffix(12).reversed()) { r in
                     HStack {
-                        Text(r.date.formatted(.dateTime.day().month(.abbreviated).hour().minute())).font(.caption).foregroundStyle(Theme.secondary)
+                        Text(r.date.formatted(.dateTime.day().month(.abbreviated).hour().minute())).dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t2)
                         Spacer()
                         Text("\(LiveView.duration(r.seconds)) · \(Fmt.dec(r.pace)) rpm · coh. \(Fmt.int(r.coherenceMean))")
-                            .font(.subheadline.monospacedDigit()).foregroundStyle(.white)
+                            .dsFont(15, relativeTo: .subheadline).foregroundStyle(DS.t1)
                     }
                     .padding(.vertical, 4)
                     .overlay(alignment: .bottom) { Divider().overlay(Theme.hairline) }
@@ -942,8 +942,8 @@ struct LiveBlockerNote: View {
     var body: some View {
         if let why = model.liveToolBlocker {
             Label(why, systemImage: "exclamationmark.circle")
-                .font(.caption)
-                .foregroundStyle(Theme.secondary)
+                .dsFont(12, relativeTo: .caption1)
+                .foregroundStyle(DS.t2)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
     }

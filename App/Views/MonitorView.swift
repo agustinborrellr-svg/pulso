@@ -23,7 +23,7 @@ struct MonitorView: View {
                 }
                 chartCard
                 Text("Noche = calculado por Pulse con los datos por segundo de tu sueño. Puntual = medido con el pulso en directo (escaneo de 60 s). Lo que no se mide en tiempo real no se muestra como si lo fuera.")
-                    .font(.caption2).foregroundStyle(Theme.tertiary)
+                    .dsFont(11, relativeTo: .caption2).foregroundStyle(DS.t3)
             }
             .padding(16)
         }
@@ -67,23 +67,23 @@ struct MonitorView: View {
                 let age = model.lastLiveAt.map { ctx.date.timeIntervalSince($0) }
                 let fresh = model.liveToolBlocker == nil
                 HStack(spacing: 14) {
-                    BeatingHeart(bpm: fresh ? model.liveHR : nil, color: fresh ? Theme.red : Theme.secondary)
+                    BeatingHeart(bpm: fresh ? model.liveHR : nil, color: fresh ? Theme.red : DS.t2)
                         .frame(width: 46, height: 46)
                     VStack(alignment: .leading, spacing: 2) {
-                        Caps("Frecuencia cardiaca", size: 11, color: Theme.secondary, weight: .semibold)
+                        Caps("Frecuencia cardiaca", size: 11, color: DS.t2, weight: .semibold)
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
                             Text(fresh ? model.liveHR.map(String.init) ?? "--" : "--")
                                 .scaledFont(48, weight: .bold, design: .rounded, relativeTo: .largeTitle, maxScale: 1.3).monospacedDigit()
-                                .foregroundStyle(fresh ? .white : Theme.secondary)
-                            Text("lpm").foregroundStyle(Theme.secondary)
+                                .foregroundStyle(fresh ? .white : DS.t2)
+                            Text("lpm").foregroundStyle(DS.t2)
                         }
                         if fresh {
-                            Text("Ahora · pulsera en directo").font(.caption).foregroundStyle(Theme.secondary)
+                            Text("Ahora · pulsera en directo").dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t2)
                         } else if let age, let last = model.lastLiveAt {
                             Text("Sin señal: última lectura a las \(Fmt.clock(last)) (hace \(Self.ago(age)))")
-                                .font(.caption).foregroundStyle(Theme.yellow)
+                                .dsFont(12, relativeTo: .caption1).foregroundStyle(Theme.yellow)
                         } else if let why = model.liveToolBlocker {
-                            Text(why).font(.caption).foregroundStyle(Theme.secondary)
+                            Text(why).dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t2)
                         }
                     }
                     Spacer()
@@ -241,15 +241,15 @@ struct MonitorView: View {
                 }
                 if s.points.isEmpty {
                     Text("Sin datos en este periodo. El historial llega al sincronizar la pulsera; el pulso en directo se guarda mientras está abierto.")
-                        .font(.footnote).foregroundStyle(Theme.secondary)
+                        .dsFont(13, relativeTo: .footnote).foregroundStyle(DS.t2)
                         .frame(maxWidth: .infinity, minHeight: 120)
                 } else {
                     HRHistoryChart(series: s)
                         .frame(height: 190)
                     if !s.enoughData {
-                        Text("Menos de 5 minutos con datos: sin media, mínimo ni máximo.").font(.caption).foregroundStyle(Theme.secondary)
+                        Text("Menos de 5 minutos con datos: sin media, mínimo ni máximo.").dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t2)
                     }
-                    Text(legend(s)).font(.caption2).foregroundStyle(Theme.tertiary)
+                    Text(legend(s)).dsFont(11, relativeTo: .caption2).foregroundStyle(DS.t3)
                 }
             } else {
                 ProgressView().tint(.white).frame(maxWidth: .infinity, minHeight: 190)
@@ -264,8 +264,8 @@ struct MonitorView: View {
 
     private func stat(_ k: String, _ v: String) -> some View {
         VStack(spacing: 2) {
-            Text(v).font(.headline.monospacedDigit()).foregroundStyle(.white)
-            Text(k).font(.caption2).foregroundStyle(Theme.secondary)
+            Text(v).dsFont(17, .semibold, relativeTo: .headline).foregroundStyle(DS.t1)
+            Text(k).dsFont(11, relativeTo: .caption2).foregroundStyle(DS.t2)
         }
         .frame(maxWidth: .infinity)
     }
@@ -288,7 +288,7 @@ struct HRHistoryChart: View {
                     .foregroundStyle(Color.white.opacity(0.05))
                     .annotation(position: .overlay) {
                         if g.duration >= bigGap {
-                            Text("sin datos").scaledFont(11, relativeTo: .caption1).foregroundStyle(Theme.tertiary)
+                            Text("sin datos").scaledFont(11, relativeTo: .caption1).foregroundStyle(DS.t3)
                         }
                     }
             }
@@ -315,14 +315,14 @@ struct HRHistoryChart: View {
         .chartYAxis {
             AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { v in
                 AxisGridLine().foregroundStyle(Theme.hairline)
-                AxisValueLabel { Text("\(v.as(Int.self) ?? 0)").scaledFont(11, relativeTo: .caption1).foregroundStyle(Theme.tertiary) }
+                AxisValueLabel { Text("\(v.as(Int.self) ?? 0)").scaledFont(11, relativeTo: .caption1).foregroundStyle(DS.t3) }
             }
         }
         .chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 4)) { v in
                 AxisValueLabel {
                     if let d = v.as(Date.self) {
-                        Text(axisLabel(d)).scaledFont(11, relativeTo: .caption1).foregroundStyle(Theme.tertiary)
+                        Text(axisLabel(d)).scaledFont(11, relativeTo: .caption1).foregroundStyle(DS.t3)
                     }
                 }
             }
@@ -385,7 +385,7 @@ struct MonitorTileView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Caps(tile.title, size: 10, color: Theme.secondary, weight: .semibold)
+                Caps(tile.title, size: 10, color: DS.t2, weight: .semibold)
                 Spacer(minLength: 4)
                 if let b = tile.badge {
                     Text(b).scaledFont(11, weight: .semibold, relativeTo: .caption1).foregroundStyle(Theme.yellow)
@@ -393,25 +393,25 @@ struct MonitorTileView: View {
             }
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(tile.value ?? "–").scaledFont(28, weight: .bold, design: .rounded, relativeTo: .title1).monospacedDigit()
-                    .foregroundStyle(isFresh ? tile.color : Theme.secondary)
+                    .foregroundStyle(isFresh ? tile.color : DS.t2)
                     .lineLimit(1).minimumScaleFactor(0.6)
                 if tile.value != nil && !tile.unit.isEmpty {
-                    Text(tile.unit).font(.caption).foregroundStyle(Theme.tertiary)
+                    Text(tile.unit).dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t3)
                 }
             }
-            if let w = tile.when { Text(w).font(.caption2).foregroundStyle(.white.opacity(0.85)) }
-            if let s = tile.source { Text(s).font(.caption2).foregroundStyle(Theme.tertiary) }
-            ForEach(tile.extra, id: \.self) { Text($0).font(.caption2).foregroundStyle(Theme.secondary) }
+            if let w = tile.when { Text(w).dsFont(11, relativeTo: .caption2).foregroundStyle(.white.opacity(0.85)) }
+            if let s = tile.source { Text(s).dsFont(11, relativeTo: .caption2).foregroundStyle(DS.t3) }
+            ForEach(tile.extra, id: \.self) { Text($0).dsFont(11, relativeTo: .caption2).foregroundStyle(DS.t2) }
             switch tile.state {
             case .fresh: EmptyView()
-            case .stale(let why): Label(why, systemImage: "clock.badge.exclamationmark").font(.caption2).foregroundStyle(Theme.yellow)
-            case .absent(let why): Text(why).font(.caption2).foregroundStyle(Theme.secondary)
+            case .stale(let why): Label(why, systemImage: "clock.badge.exclamationmark").dsFont(11, relativeTo: .caption2).foregroundStyle(Theme.yellow)
+            case .absent(let why): Text(why).dsFont(11, relativeTo: .caption2).foregroundStyle(DS.t2)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, minHeight: 130, alignment: .topLeading)
         .padding(12)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 14))
+        .background(DS.card, in: RoundedRectangle(cornerRadius: 14))
     }
 
     private var isFresh: Bool {

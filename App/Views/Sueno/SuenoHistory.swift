@@ -110,8 +110,8 @@ struct SuenoHistoryView: View {
             HStack(spacing: 14) {
                 ForEach([SleepStage.deep, .rem, .light, .awake], id: \.self) { st in
                     HStack(spacing: 5) {
-                        RoundedRectangle(cornerRadius: 2).fill(DS.stage(st)).frame(width: 9, height: 9)
-                        Text(Theme.stageName(st)).dsFont(13).foregroundStyle(DS.t2)
+                        RoundedRectangle(cornerRadius: 2).fill(DS.stageInk(st)).frame(width: 9, height: 9)
+                        Text(Theme.stageName(st).uppercased()).dsFont(11, .semibold).tracking(1.1).foregroundStyle(DS.stageInk(st))
                     }
                 }
             }
@@ -243,7 +243,7 @@ private struct NightRibbon: View {
                 let sx = x0 + CGFloat(s.start - a) / 60 * perMin
                 for r in StageRuns.runs(s) {
                     let rect = CGRect(x: sx + CGFloat(r.index) * perMin, y: 0, width: max(1, CGFloat(r.minutes) * perMin), height: size.height)
-                    ctx.fill(Path(rect), with: .color(DS.stage(r.stage)))
+                    ctx.fill(Path(rect), with: .color(DS.stageInk(r.stage)))
                 }
             } else {
                 ctx.fill(clip, with: .color(DS.sueno.opacity(0.7)))

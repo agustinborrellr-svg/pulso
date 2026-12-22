@@ -17,7 +17,7 @@ struct WorkoutCardiacCard: View {
                 Text(workout.source.isExternal
                      ? "Sin datos de pulso: entreno importado sin la pulsera puesta. No entra en la recuperación del pulso."
                      : "Sin datos de pulso de la pulsera en este entreno.")
-                    .font(.caption).foregroundStyle(Theme.secondary)
+                    .dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t2)
             } else if let r = result {
                 if let rec = r.recovery {
                     HStack {
@@ -35,10 +35,10 @@ struct WorkoutCardiacCard: View {
                         .frame(height: 110)
                     }
                     Text("Cuánto baja tu pulso al terminar. Más bajada y τ más pequeño = mejor recuperación cardíaca.")
-                        .font(.caption2).foregroundStyle(Theme.tertiary)
+                        .dsFont(11, relativeTo: .caption2).foregroundStyle(DS.t3)
                 } else {
                     Text("Sin curva de recuperación: el esfuerzo final no fue intenso o faltan datos justo al terminar.")
-                        .font(.caption).foregroundStyle(Theme.secondary)
+                        .dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t2)
                 }
                 Divider().overlay(Color.white.opacity(0.1))
                 if let d = r.drift.percent {
@@ -46,27 +46,27 @@ struct WorkoutCardiacCard: View {
                 } else {
                     LabeledContent("Deriva cardíaca", value: "–")
                 }
-                Text(r.drift.note).font(.caption2).foregroundStyle(Theme.tertiary)
+                Text(r.drift.note).dsFont(11, relativeTo: .caption2).foregroundStyle(DS.t3)
                 if let res = r.reserve {
                     LabeledContent("Reserva cardíaca media", value: "\(Int((res.mean * 100).rounded())) %")
                     LabeledContent("Mejor minuto", value: "\(Int((res.peak * 100).rounded())) %")
                     if res.minutesAbove90 >= 0.5 { LabeledContent("Por encima del 90 %", value: Fmt.hm(res.minutesAbove90)) }
                     if res.approximate {
-                        Text("Aproximado: tu FC máxima es estimada. Fíjala en Perfil si la conoces.").font(.caption2).foregroundStyle(Theme.tertiary)
+                        Text("Aproximado: tu FC máxima es estimada. Fíjala en Perfil si la conoces.").dsFont(11, relativeTo: .caption2).foregroundStyle(DS.t3)
                     }
                 }
                 if let e = model.loadEvent(for: workout) {
                     Divider().overlay(Color.white.opacity(0.1))
                     LabeledContent("Noches hasta normalizarte", value: e.recoveryNights.map { Fmt.dec($0) } ?? (e.censored ? "≥ 5" : "sin medir"))
                     if let h = e.hrvChangePct { LabeledContent("VFC la noche siguiente", value: String(format: "%+.0f %%", h)) }
-                    if e.chained { Text("Hubo otro día exigente antes de recuperarte: carga encadenada.").font(.caption2).foregroundStyle(Theme.yellow) }
+                    if e.chained { Text("Hubo otro día exigente antes de recuperarte: carga encadenada.").dsFont(11, relativeTo: .caption2).foregroundStyle(Theme.yellow) }
                 }
             } else {
                 ProgressView()
             }
             if hasHeart { HowCalculated(id: "hrr60", formula: "FCR60 = FC al terminar (media de los últimos 30 s) − FC 60 s después; τ por ajuste log-lineal de los 2 primeros minutos") }
         }
-        .font(.subheadline)
+        .dsFont(15, relativeTo: .subheadline)
         .task {
             let w = workout
             hasHeart = model.workoutHasHeartData(w)
@@ -77,10 +77,10 @@ struct WorkoutCardiacCard: View {
     private func stat(_ k: String, _ v: String, _ u: String) -> some View {
         VStack(spacing: 2) {
             HStack(alignment: .firstTextBaseline, spacing: 2) {
-                Text(v).font(.headline.monospacedDigit())
-                Text(u).font(.caption2).foregroundStyle(Theme.secondary)
+                Text(v).dsFont(17, .semibold, relativeTo: .headline)
+                Text(u).dsFont(11, relativeTo: .caption2).foregroundStyle(DS.t2)
             }
-            Text(k).font(.caption2).foregroundStyle(Theme.tertiary)
+            Text(k).dsFont(11, relativeTo: .caption2).foregroundStyle(DS.t3)
         }
         .frame(maxWidth: .infinity)
     }

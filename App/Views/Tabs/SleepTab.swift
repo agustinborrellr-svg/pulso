@@ -185,8 +185,9 @@ struct SleepTab: View {
                         VStack(alignment: .leading, spacing: 0) {
                             ForEach([SleepStage.awake, .rem, .light, .deep], id: \.self) { st in
                                 HStack(spacing: 5) {
-                                    HoyDot(color: st == .awake ? DS.t3 : DS.stage(st))
-                                    Text(Theme.stageName(st)).dsFont(11, .medium, relativeTo: .caption2).foregroundStyle(DS.t2)
+                                    HoyDot(color: DS.stageInk(st))
+                                    Text(Theme.stageName(st).uppercased()).dsFont(10, .semibold, relativeTo: .caption2).tracking(1)
+                                        .foregroundStyle(DS.stageInk(st))
                                 }
                                 .frame(maxHeight: .infinity)
                             }
@@ -201,9 +202,10 @@ struct SleepTab: View {
                         RouteLink(.metric(.fase(st))) {
                             VStack(alignment: .leading, spacing: 3) {
                                 HStack(spacing: 5) {
-                                    HoyDot(color: st == .awake ? DS.t3 : DS.stage(st))
-                                    Text(Theme.stageName(st)).dsFont(13, relativeTo: .footnote).foregroundStyle(DS.t2)
-                                        .lineLimit(1).minimumScaleFactor(0.8)
+                                    HoyDot(color: DS.stageInk(st))
+                                    Text(Theme.stageName(st).uppercased()).dsFont(11, .semibold, relativeTo: .footnote).tracking(1.1)
+                                        .foregroundStyle(DS.stageInk(st))
+                                        .lineLimit(1).minimumScaleFactor(0.7)
                                 }
                                 let p = DSFmt.durationParts(m)
                                 HoyValue(value: p.0, unit: p.1, size: 18)

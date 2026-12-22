@@ -266,14 +266,14 @@ struct MonthlyReportPage: View {
     let light: Bool
 
     private var fg: Color { light ? .black : .white }
-    private var sub: Color { light ? Color(white: 0.4) : Theme.secondary }
+    private var sub: Color { light ? Color(white: 0.4) : DS.t2 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("PULSO · INFORME MENSUAL").scaledFont(11, weight: .bold, relativeTo: .caption1).tracking(2).foregroundStyle(sub)
                 Text(title).scaledFont(26, weight: .bold, relativeTo: .title1).foregroundStyle(fg)
-                Text("\(report.daysWithData) días con datos").font(.caption).foregroundStyle(sub)
+                Text("\(report.daysWithData) días con datos").dsFont(12, relativeTo: .caption1).foregroundStyle(sub)
             }
             HStack(spacing: 10) {
                 pill("\(report.greenDays)", "días en verde", .green)
@@ -294,19 +294,19 @@ struct MonthlyReportPage: View {
                         Text(fmt(l.value, l.unit)).frame(width: 80, alignment: .trailing).monospacedDigit()
                         Text(delta(l)).frame(width: 90, alignment: .trailing).monospacedDigit().foregroundStyle(deltaColor(l))
                     }
-                    .font(.subheadline).foregroundStyle(fg)
+                    .dsFont(15, relativeTo: .subheadline).foregroundStyle(fg)
                     .padding(.vertical, 6)
                     .overlay(alignment: .bottom) { Rectangle().fill(sub.opacity(0.2)).frame(height: 0.5) }
                 }
             }
             if !report.topSports.isEmpty {
                 Text("Deportes: " + report.topSports.map { "\($0.name) (\($0.count))" }.joined(separator: ", "))
-                    .font(.subheadline).foregroundStyle(fg)
+                    .dsFont(15, relativeTo: .subheadline).foregroundStyle(fg)
             }
             if let b = report.bestDay, let w = report.worstDay {
-                Text("Mejor día: \(Fmt.shortDay(b)) · Peor día: \(Fmt.shortDay(w))").font(.subheadline).foregroundStyle(fg)
+                Text("Mejor día: \(Fmt.shortDay(b)) · Peor día: \(Fmt.shortDay(w))").dsFont(15, relativeTo: .subheadline).foregroundStyle(fg)
             }
-            Text("Generado por Pulse con tus propios datos. No es un informe médico.").font(.caption2).foregroundStyle(sub)
+            Text("Generado por Pulse con tus propios datos. No es un informe médico.").dsFont(11, relativeTo: .caption2).foregroundStyle(sub)
         }
         .padding(24)
     }
@@ -319,7 +319,7 @@ struct MonthlyReportPage: View {
 
     private func pill(_ v: String, _ k: String, _ c: Color) -> some View {
         VStack(spacing: 2) {
-            Text(v).font(.headline.monospacedDigit()).foregroundStyle(fg)
+            Text(v).dsFont(17, .semibold, relativeTo: .headline).foregroundStyle(fg)
             Text(k).scaledFont(11, relativeTo: .caption1).foregroundStyle(sub)
         }
         .frame(maxWidth: .infinity)

@@ -30,7 +30,7 @@ struct TrendDetailView: View {
 
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Caps(metric.summaryLabel(period), size: 11, color: Theme.secondary, weight: .semibold)
+                    Caps(metric.summaryLabel(period), size: 11, color: DS.t2, weight: .semibold)
                     BigValue(value: metric.format(w.summary), unit: metric.unit, size: 38)
                     if let now = w.summary, let before = w.previous {
                         DeltaChip(text: metric.deltaText(now, before, period: period),
@@ -42,24 +42,24 @@ struct TrendDetailView: View {
                     PeriodPicker(period: $period)
                         .onChange(of: period) { _, _ in offset = 0 }
                     HStack(spacing: 10) {
-                        Button { offset += 1 } label: { Image(systemName: "chevron.left").font(.headline) }
+                        Button { offset += 1 } label: { Image(systemName: "chevron.left").dsFont(17, .semibold, relativeTo: .headline) }
                             .accessibilityLabel("Periodo anterior")
                         Caps(rangeText(w), size: 11)
                             .multilineTextAlignment(.center)
                             .frame(minWidth: 96)
-                        Button { offset = max(0, offset - 1) } label: { Image(systemName: "chevron.right").font(.headline) }
+                        Button { offset = max(0, offset - 1) } label: { Image(systemName: "chevron.right").dsFont(17, .semibold, relativeTo: .headline) }
                             .accessibilityLabel("Periodo siguiente")
                             .disabled(offset == 0)
                             .opacity(offset == 0 ? 0.3 : 1)
                     }
                     .buttonStyle(.plain)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(DS.t1)
                 }
             }
 
             Text(metric.narrative(w, period: period))
-                .font(.body)
-                .foregroundStyle(.white)
+                .dsFont(16)
+                .foregroundStyle(DS.t1)
                 .fixedSize(horizontal: false, vertical: true)
 
             MetricChart(metric: metric, points: w.points, period: period, highlightLast: offset == 0)
@@ -73,8 +73,8 @@ struct TrendDetailView: View {
 
             if metric.aggregate == .total {
                 Label("El tiempo en zonas sale de tu pulso a lo largo del día y de tus entrenos.", systemImage: "info.circle")
-                    .font(.caption)
-                    .foregroundStyle(Theme.secondary)
+                    .dsFont(12, relativeTo: .caption1)
+                    .foregroundStyle(DS.t2)
             }
 
             if let b = metric.breakdown(w, days: model.days), b.buckets.contains(where: { $0.value > 0 }) {
@@ -113,16 +113,16 @@ struct MetricPicker: View {
             }
         } label: {
             HStack(spacing: 14) {
-                Image(systemName: metric.icon).scaledFont(18, relativeTo: .body).foregroundStyle(Theme.secondary).frame(width: 24)
+                Image(systemName: metric.icon).scaledFont(18, relativeTo: .body).foregroundStyle(DS.t2).frame(width: 24)
                 Caps(metric.title, size: 13)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Spacer()
-                Image(systemName: "chevron.down").font(.subheadline.weight(.bold)).foregroundStyle(.white)
+                Image(systemName: "chevron.down").font(.subheadline.weight(.bold)).foregroundStyle(DS.t1)
             }
             .padding(.horizontal, 18)
             .padding(.vertical, 18)
-            .background(Theme.cardHighlight, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(DS.fill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
     }
 }
@@ -138,9 +138,9 @@ struct PeriodPicker: View {
                 Button {
                     period = p
                 } label: {
-                    Caps(p.label, size: 11, color: period == p ? .white : Theme.secondary, weight: .semibold)
+                    Caps(p.label, size: 11, color: period == p ? .white : DS.t2, weight: .semibold)
                         .frame(width: 52, height: 34)
-                        .background(period == p ? Theme.cardHighlight : Color.clear, in: RoundedRectangle(cornerRadius: 8))
+                        .background(period == p ? DS.fill : Color.clear, in: RoundedRectangle(cornerRadius: 8))
                 }
                 .buttonStyle(.plain)
             }
@@ -197,7 +197,7 @@ struct MetricChart: View {
                         PointMark(x: .value("Día", p.day), y: .value(metric.title, v))
                             .symbol {
                                 Circle().strokeBorder(metric.color(v), lineWidth: 2)
-                                    .background(Circle().fill(Theme.card))
+                                    .background(Circle().fill(DS.card))
                                     .frame(width: 10, height: 10)
                             }
                             .annotation(position: .top, spacing: 6) {
@@ -218,13 +218,13 @@ struct MetricChart: View {
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
                     .annotation(position: .top, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
                         VStack(spacing: 2) {
-                            Text(metric.label(sv)).font(.headline.monospacedDigit())
-                            Text(Fmt.dayTitle(s)).font(.caption2)
+                            Text(metric.label(sv)).dsFont(17, .semibold, relativeTo: .headline)
+                            Text(Fmt.dayTitle(s)).dsFont(11, relativeTo: .caption2)
                         }
-                        .foregroundStyle(.white)
+                        .foregroundStyle(DS.t1)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
-                        .background(Theme.cardHighlight, in: RoundedRectangle(cornerRadius: 8))
+                        .background(DS.fill, in: RoundedRectangle(cornerRadius: 8))
                     }
             }
         }
@@ -238,7 +238,7 @@ struct MetricChart: View {
                 if !compact {
                     AxisValueLabel {
                         if let d = v.as(Double.self) {
-                            Text(metric.isDuration ? Fmt.hmm(d) : axisNumber(d)).scaledFont(11, relativeTo: .caption1).foregroundStyle(Theme.secondary)
+                            Text(metric.isDuration ? Fmt.hmm(d) : axisNumber(d)).scaledFont(11, relativeTo: .caption1).foregroundStyle(DS.t2)
                         }
                     }
                 }
@@ -251,14 +251,14 @@ struct MetricChart: View {
                         let (wd, d) = Fmt.weekdayAndDay(key)
                         let isLast = highlightLast && key == points.last?.day
                         if period == .halfYear {
-                            Text(monthLabel(key)).scaledFont(11, relativeTo: .caption1).foregroundStyle(Theme.secondary)
+                            Text(monthLabel(key)).scaledFont(11, relativeTo: .caption1).foregroundStyle(DS.t2)
                         } else {
                             VStack(spacing: 1) {
                                 if period == .week { Text(wd) }
                                 Text(d)
                             }
                             .font(.system(size: 11, weight: isLast ? .bold : .regular))
-                            .foregroundStyle(isLast ? Color.white : Theme.secondary)
+                            .foregroundStyle(isLast ? Color.white : DS.t2)
                         }
                     }
                 }
@@ -309,9 +309,9 @@ struct BreakdownView: View {
             ForEach(buckets) { b in
                 HStack(spacing: 10) {
                     Rectangle().fill(b.color).frame(width: 9, height: 9)
-                    Text(b.text).font(.subheadline.weight(.bold)).monospacedDigit().foregroundStyle(.white)
+                    Text(b.text).font(.subheadline.weight(.bold)).monospacedDigit().foregroundStyle(DS.t1)
                         .frame(minWidth: 34, alignment: .leading)
-                    Text(b.label).font(.subheadline).foregroundStyle(.white)
+                    Text(b.label).dsFont(15, relativeTo: .subheadline).foregroundStyle(DS.t1)
                 }
             }
         }

@@ -522,7 +522,7 @@ struct PeriodAveragesChart: View {
                             .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
                             .annotation(position: .top, alignment: .leading, spacing: 4) {
                                 VStack(alignment: .leading, spacing: 0) {
-                                    Text(metric.format(s.mean)).font(.caption.bold().monospacedDigit()).foregroundStyle(.white)
+                                    Text(metric.format(s.mean)).font(.caption.bold().monospacedDigit()).foregroundStyle(DS.t1)
                                     if let c = s.changePct {
                                         Text((c >= 0 ? "+" : "−") + "\(Int(abs(c).rounded())) %").font(.caption2.bold()).foregroundStyle(color)
                                     }
@@ -534,7 +534,7 @@ struct PeriodAveragesChart: View {
                 .chartXAxis {
                     AxisMarks(values: .stride(by: .month)) { v in
                         AxisValueLabel(format: .dateTime.month(.abbreviated), centered: true)
-                            .foregroundStyle(Theme.secondary)
+                            .foregroundStyle(DS.t2)
                     }
                 }
                 .frame(height: 220)
@@ -590,7 +590,7 @@ struct DoubleTapView: View {
                         model.fireTapWebhook()
                         testResult = "Enviado: la pulsera vibra 1 vez si ha ido bien y 3 si ha fallado."
                     }
-                    if let testResult { Text(testResult).font(.caption).foregroundStyle(Theme.secondary) }
+                    if let testResult { Text(testResult).dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t2) }
                 } header: {
                     Text("Dirección web")
                 } footer: {

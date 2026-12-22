@@ -64,10 +64,10 @@ struct DayActivityButtons: View {
     private func button(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                Image(systemName: icon).font(.subheadline.weight(.semibold))
+                Image(systemName: icon).dsFont(15, .semibold, relativeTo: .subheadline)
                 Caps(title, size: 11).lineLimit(1).minimumScaleFactor(0.7)
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(DS.t1)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 13)
             .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -83,11 +83,11 @@ struct DayActivityRow: View {
     var body: some View {
         HStack(spacing: 12) {
             HStack(spacing: 8) {
-                Image(systemName: activity.icon).font(.headline)
+                Image(systemName: activity.icon).dsFont(17, .semibold, relativeTo: .headline)
                 Text(activity.badge).scaledFont(19, weight: .bold, relativeTo: .title3).monospacedDigit()
                     .lineLimit(1).minimumScaleFactor(0.7)
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(DS.t1)
             .frame(width: 100, height: 46)
             .background(activity.color.opacity(0.9), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             Caps(activity.title, size: activity.title.count > 14 ? 10 : 12).lineLimit(3).minimumScaleFactor(0.7)
@@ -96,7 +96,7 @@ struct DayActivityRow: View {
                 Text(Fmt.time(activity.start))
                 Text(Fmt.time(activity.end))
             }
-            .font(.footnote.weight(.semibold)).monospacedDigit().foregroundStyle(Theme.secondary)
+            .dsFont(13, .semibold, relativeTo: .footnote).monospacedDigit().foregroundStyle(DS.t2)
             VStack(spacing: 0) {
                 Circle().fill(.white).frame(width: 4, height: 4)
                 Capsule().fill(activity.color).frame(width: 3)
@@ -163,8 +163,8 @@ struct DayActivitiesView: View {
 
     private func total(_ title: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Caps(title, size: 9.5, color: Theme.secondary, weight: .semibold).lineLimit(1).minimumScaleFactor(0.7)
-            Text(value).scaledFont(20, weight: .bold, relativeTo: .body).monospacedDigit().foregroundStyle(.white)
+            Caps(title, size: 9.5, color: DS.t2, weight: .semibold).lineLimit(1).minimumScaleFactor(0.7)
+            Text(value).scaledFont(20, weight: .bold, relativeTo: .body).monospacedDigit().foregroundStyle(DS.t1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

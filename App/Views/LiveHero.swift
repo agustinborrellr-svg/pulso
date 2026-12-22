@@ -32,17 +32,17 @@ struct LiveHeroMonitor: View {
             .padding(.leading, fullBleed ? 100 : 120)
             VStack(alignment: .leading, spacing: fullBleed ? 4 : 6) {
                 Caps("Frecuencia cardíaca", size: 12, color: .white)
-                BeatingHeart(bpm: hr, color: hr == nil ? Theme.secondary : Theme.red)
+                BeatingHeart(bpm: hr, color: hr == nil ? DS.t2 : Theme.red)
                     .frame(width: fullBleed ? 22 : 28, height: fullBleed ? 22 : 28)
                 Text(hr.map(String.init) ?? "--")
                     .scaledFont(fullBleed ? 44 : 56, weight: .bold, design: .rounded)
                     .monospacedDigit()
-                    .foregroundStyle(.white)
+                    .foregroundStyle(DS.t1)
                     .contentTransition(.numericText(value: Double(hr ?? 0)))
                     .animation(.snappy, value: hr)
-                Caps("lpm", size: 11, color: Theme.secondary)
+                Caps("lpm", size: 11, color: DS.t2)
                 Text(hr == nil ? statusText : (zone == 0 ? "Zona 0 · reposo" : "Zona \(zone)"))
-                    .font(.subheadline).foregroundStyle(hr == nil ? Theme.yellow : .white)
+                    .dsFont(15, relativeTo: .subheadline).foregroundStyle(hr == nil ? Theme.yellow : .white)
                 HStack(spacing: 4) {
                     ForEach(1...5, id: \.self) { z in
                         Capsule().fill(z <= zone ? Theme.zoneColor(z) : Color.white.opacity(0.15)).frame(width: 18, height: 4)
@@ -128,7 +128,7 @@ struct MonitorGrid: View {
             g.stroke(path, with: .color(Color.white.opacity(0.05)), lineWidth: 1)
         }
         // Closure form: a gradient is both a View and a ShapeStyle, and Xcode 27 finds `.opacity` ambiguous otherwise.
-        .background { LinearGradient(colors: [Theme.card, Theme.card.opacity(0.6)], startPoint: .top, endPoint: .bottom).opacity(plain ? 0 : 1) }
+        .background { LinearGradient(colors: [DS.card, DS.card.opacity(0.6)], startPoint: .top, endPoint: .bottom).opacity(plain ? 0 : 1) }
     }
 }
 

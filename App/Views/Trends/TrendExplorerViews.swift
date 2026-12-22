@@ -95,12 +95,12 @@ struct RangeChart: View {
                         VStack(spacing: 2) {
                             Text(metric.label(pick.value)).font(.subheadline.weight(.bold)).monospacedDigit()
                             Text(range == .year ? "Semana del \(Fmt.shortDay(pick.day).lowercased())" : Fmt.dayTitle(pick.day))
-                                .font(.caption2)
+                                .dsFont(11, relativeTo: .caption2)
                         }
-                        .foregroundStyle(.white)
+                        .foregroundStyle(DS.t1)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 5)
-                        .background(Theme.cardHighlight, in: RoundedRectangle(cornerRadius: 8))
+                        .background(DS.fill, in: RoundedRectangle(cornerRadius: 8))
                     }
             }
         }
@@ -113,7 +113,7 @@ struct RangeChart: View {
                 AxisValueLabel {
                     if let d = v.as(Double.self) {
                         Text(metric.isDuration ? Fmt.hmm(d) : (abs(d) >= 1000 ? Fmt.thousands(d) : Fmt.dec(d, d == d.rounded() ? 0 : 1)))
-                            .font(.caption2).foregroundStyle(Theme.secondary)
+                            .dsFont(11, relativeTo: .caption2).foregroundStyle(DS.t2)
                     }
                 }
             }
@@ -122,7 +122,7 @@ struct RangeChart: View {
             AxisMarks(values: .automatic(desiredCount: range == .week ? 7 : 4)) { _ in
                 AxisGridLine().foregroundStyle(Theme.hairline)
                 AxisValueLabel(format: range == .year ? .dateTime.month(.abbreviated) : .dateTime.day().month(.abbreviated))
-                    .foregroundStyle(Theme.secondary)
+                    .foregroundStyle(DS.t2)
             }
         }
         .accessibilityLabel("\(metric.title), \(range.title)")
@@ -165,17 +165,17 @@ struct CompareTrendsCard: View {
             }
             .pickerStyle(.segmented)
             if a == b {
-                Text("Elige dos métricas distintas.").font(.subheadline).foregroundStyle(Theme.secondary)
+                Text("Elige dos métricas distintas.").dsFont(15, relativeTo: .subheadline).foregroundStyle(DS.t2)
                     .frame(maxWidth: .infinity, minHeight: 80, alignment: .leading)
             } else if wa.values.count < 2 || wb.values.count < 2 {
                 Text("Hacen falta al menos 2 días con datos de cada métrica en este periodo.")
-                    .font(.subheadline).foregroundStyle(Theme.secondary)
+                    .dsFont(15, relativeTo: .subheadline).foregroundStyle(DS.t2)
                     .frame(maxWidth: .infinity, minHeight: 80, alignment: .leading)
             } else if overlay {
                 overlayChart(TrendExplorer.standardized(wa.points), TrendExplorer.standardized(wb.points))
                     .frame(height: 170)
                 Text("Cada línea en desviaciones respecto a su propia media del periodo (0 = su media), para poder comparar unidades distintas.")
-                    .font(.caption2).foregroundStyle(Theme.tertiary)
+                    .dsFont(11, relativeTo: .caption2).foregroundStyle(DS.t3)
                     .fixedSize(horizontal: false, vertical: true)
                 relation
             } else {
@@ -199,14 +199,14 @@ struct CompareTrendsCard: View {
         } label: {
             HStack(spacing: 6) {
                 Circle().fill(color).frame(width: 8, height: 8)
-                Text(current.title).font(.footnote.weight(.semibold)).foregroundStyle(.white).lineLimit(2)
+                Text(current.title).dsFont(13, .semibold, relativeTo: .footnote).foregroundStyle(DS.t1).lineLimit(2)
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: 2)
-                Image(systemName: "chevron.down").font(.caption2.weight(.bold)).foregroundStyle(Theme.secondary)
+                Image(systemName: "chevron.down").font(.caption2.weight(.bold)).foregroundStyle(DS.t2)
             }
             .padding(.horizontal, 10)
             .frame(maxWidth: .infinity, minHeight: 44)
-            .background(Theme.cardHighlight, in: RoundedRectangle(cornerRadius: 10))
+            .background(DS.fill, in: RoundedRectangle(cornerRadius: 10))
         }
         .accessibilityLabel("Métrica: \(current.title)")
     }
@@ -225,7 +225,7 @@ struct CompareTrendsCard: View {
             AxisMarks(position: .leading, values: [-2, -1, 0, 1, 2]) { v in
                 AxisGridLine().foregroundStyle(Theme.hairline)
                 AxisValueLabel {
-                    if let d = v.as(Double.self) { Text(d == 0 ? "media" : String(format: "%+.0f", d)).font(.caption2).foregroundStyle(Theme.secondary) }
+                    if let d = v.as(Double.self) { Text(d == 0 ? "media" : String(format: "%+.0f", d)).dsFont(11, relativeTo: .caption2).foregroundStyle(DS.t2) }
                 }
             }
         }
@@ -233,7 +233,7 @@ struct CompareTrendsCard: View {
             AxisMarks(values: .automatic(desiredCount: 4)) { _ in
                 AxisGridLine().foregroundStyle(Theme.hairline)
                 AxisValueLabel(format: range == .year ? .dateTime.month(.abbreviated) : .dateTime.day().month(.abbreviated))
-                    .foregroundStyle(Theme.secondary)
+                    .foregroundStyle(DS.t2)
             }
         }
         .accessibilityLabel("\(a.title) y \(b.title) superpuestas, \(range.title)")
@@ -255,9 +255,9 @@ struct CompareTrendsCard: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Circle().fill(color).frame(width: 8, height: 8)
-                Text(m.title).font(.footnote.weight(.semibold)).foregroundStyle(.white)
+                Text(m.title).dsFont(13, .semibold, relativeTo: .footnote).foregroundStyle(DS.t1)
                 Spacer()
-                Text("Media \(m.spoken(w.summary))").font(.caption).foregroundStyle(Theme.secondary)
+                Text("Media \(m.spoken(w.summary))").dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t2)
             }
             RangeChart(metric: m, points: w.points, range: range, color: color)
                 .frame(height: 110)
@@ -271,7 +271,7 @@ struct CompareTrendsCard: View {
         let pairs = Relation.pairs(days: ds.map(\.day), ds.map { a.value($0) }, ds.map { b.value($0) }, lagDays: 0)
         if a != b, let fit = Relation.fit(pairs), fit.n >= 10 {
             Text("\(fit.strength) el mismo día (r = \(Fmt.dec(fit.r, 2)), \(fit.n) días). Ir juntas no significa que una cause la otra.")
-                .font(.caption).foregroundStyle(Theme.secondary)
+                .dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t2)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

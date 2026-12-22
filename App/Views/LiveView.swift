@@ -50,8 +50,8 @@ struct StartActivitySheet: View {
             .tint(.white)
             if let plan = IntervalPlan.presets.first(where: { $0.id == planID }) {
                 Text("\(plan.detail) · \(plan.totalSeconds / 60) min. La pulsera vibra en cada cambio y si te sales de la zona\(model.settings.voiceCues ? ", y una voz te guía" : "").")
-                    .font(.caption)
-                    .foregroundStyle(Theme.secondary)
+                    .dsFont(12, relativeTo: .caption1)
+                    .foregroundStyle(DS.t2)
             }
             Button {
                 model.startWorkout(sport: sport, plan: IntervalPlan.presets.first { $0.id == planID })
@@ -62,10 +62,10 @@ struct StartActivitySheet: View {
             .tint(Theme.green)
             .disabled(!model.strapState.isConnected)
             if !model.strapState.isConnected {
-                Text("Conecta la pulsera para registrarla en directo.").font(.caption).foregroundStyle(Theme.yellow)
+                Text("Conecta la pulsera para registrarla en directo.").dsFont(12, relativeTo: .caption1).foregroundStyle(Theme.yellow)
             }
             Button { addingManual = true } label: {
-                Label("¿Ya la hiciste? Añádela a mano", systemImage: "clock.arrow.circlepath").font(.subheadline)
+                Label("¿Ya la hiciste? Añádela a mano", systemImage: "clock.arrow.circlepath").dsFont(15, relativeTo: .subheadline)
             }
             .foregroundStyle(Theme.link)
             .sheet(isPresented: $addingManual, onDismiss: { isPresented = false }) { AddActivitySheet() }
@@ -105,7 +105,7 @@ struct WorkoutDetailView: View {
                             }
                             .pickerStyle(.menu)
                             .tint(.white)
-                            Text("\(Fmt.time(workout.start)) – \(Fmt.time(workout.end))").font(.caption).foregroundStyle(Theme.secondary)
+                            Text("\(Fmt.time(workout.start)) – \(Fmt.time(workout.end))").dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t2)
                         }
                         Spacer()
                         Text(Fmt.one(workout.strain)).font(.largeTitle.bold().monospacedDigit()).foregroundStyle(Theme.strain)
@@ -135,23 +135,23 @@ struct WorkoutDetailView: View {
                         HStack {
                             Text("Zona \(i + 1)").foregroundStyle(Theme.zoneColor(i + 1))
                             Spacer()
-                            Text(Fmt.hm(workout.zoneMinutes[i])).foregroundStyle(.white)
+                            Text(Fmt.hm(workout.zoneMinutes[i])).foregroundStyle(DS.t1)
                         }
-                        .font(.subheadline)
+                        .dsFont(15, relativeTo: .subheadline)
                     }
                 }
                 WorkoutCardiacCard(workout: workout)
                 Card {
                     SectionTitle(title: "Compartir")
                     if let app = Fmt.sourceApp(workout.externalApp) {
-                        Label("Registrado con \(app)", systemImage: "app.connected.to.app.below.fill").font(.caption).foregroundStyle(Theme.secondary)
+                        Label("Registrado con \(app)", systemImage: "app.connected.to.app.below.fill").dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t2)
                     }
                     if let d = workout.distanceMeters {
                         Label("\(Fmt.dec(d / 1000, 2)) km", systemImage: "point.topleft.down.to.point.bottomright.curvepath")
-                            .font(.caption).foregroundStyle(Theme.secondary)
+                            .dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t2)
                     }
                     if workout.externalID("strava") != nil {
-                        Label("En Strava", systemImage: "checkmark.circle.fill").font(.subheadline).foregroundStyle(Theme.green)
+                        Label("En Strava", systemImage: "checkmark.circle.fill").dsFont(15, relativeTo: .subheadline).foregroundStyle(Theme.green)
                     } else if workout.source != .strava {
                         Button {
                             model.uploadToStrava(workout)
@@ -161,7 +161,7 @@ struct WorkoutDetailView: View {
                         .disabled(!model.strava.connected)
                     }
                     if workout.externalID("health") != nil {
-                        Label("En Apple Salud", systemImage: "checkmark.circle.fill").font(.subheadline).foregroundStyle(Theme.green)
+                        Label("En Apple Salud", systemImage: "checkmark.circle.fill").dsFont(15, relativeTo: .subheadline).foregroundStyle(Theme.green)
                     } else if workout.source != .health && model.profile.healthKitEnabled {
                         Button {
                             model.saveWorkoutToHealth(workout)
@@ -180,7 +180,7 @@ struct WorkoutDetailView: View {
                         }
                     }
                     if let status = model.importStatus {
-                        Text(status).font(.caption).foregroundStyle(Theme.secondary)
+                        Text(status).dsFont(12, relativeTo: .caption1).foregroundStyle(DS.t2)
                     }
                 }
                 Button("Eliminar entreno", role: .destructive) { confirmDelete = true }
@@ -219,8 +219,8 @@ struct WorkoutDetailView: View {
 
     private func stat(_ k: String, _ v: String) -> some View {
         VStack(spacing: 2) {
-            Text(v).font(.headline.monospacedDigit()).foregroundStyle(.white)
-            Text(k).font(.caption2).foregroundStyle(Theme.secondary)
+            Text(v).dsFont(17, .semibold, relativeTo: .headline).foregroundStyle(DS.t1)
+            Text(k).dsFont(11, relativeTo: .caption2).foregroundStyle(DS.t2)
         }
         .frame(maxWidth: .infinity)
     }
