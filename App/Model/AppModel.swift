@@ -1134,7 +1134,9 @@ extension AppModel: StrapManagerDelegate {
             let dt = min(5, lastLiveAt.map { date.timeIntervalSince($0) } ?? 1)
             let model = heartRateModel
             w.load += Strain.weight(reserveFraction: model.reserveFraction(Double(heartRate))) * dt / 60
-            w.kcal += max(Calories.bmrPerDay(profile) / 1440, Calories.keytelPerMinute(hr: Double(heartRate), profile)) * dt / 60
+            // Same curve as the day's recompute (raw Keytel ran ~80 kcal over per workout at everyday heart rates).
+            let vo2 = days.last(where: { $0.vo2max != nil })?.vo2max
+            w.kcal += Calories.perMinute(hr: Double(heartRate), profile: profile, model: model, vo2max: vo2) * dt / 60
             w.maxHR = max(w.maxHR, heartRate)
             w.hrSum += Double(heartRate)
             w.hrCount += 1

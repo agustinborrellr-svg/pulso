@@ -150,6 +150,14 @@ public enum Calories {
         p <= 0.26 ? 0 : 1 - exp(-(p - 0.26) / 0.3)
     }
 
+    /// kcal/min at one heart rate, the same curve `compute` applies minute by minute (live workouts use it so their
+    /// total matches what the day's recompute gives the same workout).
+    public static func perMinute(hr: Double, profile: Profile, model: HeartRateModel, vo2max: Double? = nil) -> Double {
+        let restMin = bmrPerDay(profile) * restingFactor / 1440
+        let w = keytelWeight(reserveFraction: model.reserveFraction(hr))
+        return restMin + w * max(0, keytelPerMinute(hr: hr, profile, vo2max: vo2max) - restMin)
+    }
+
     /// Total and active kcal over the epochs; minutes with no data are billed at the resting rate.
     public static func compute(_ epochs: [MinuteEpoch], profile: Profile, model: HeartRateModel,
                                vo2max: Double? = nil) -> (total: Double, active: Double) {
