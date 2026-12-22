@@ -71,7 +71,7 @@ struct ChartPointScrub<X: Plottable>: ViewModifier {
 
     private func readout(_ p: ScrubPoint<X>) -> some View {
         HStack(spacing: 6) {
-            Text(format(p.value)).dsFont(13, .semibold, relativeTo: .caption).foregroundStyle(DS.t1)
+            Text(format(p.value)).dsFont(13, .semibold, relativeTo: .caption1).foregroundStyle(DS.t1)
             Text(p.label).dsFont(12, relativeTo: .caption2).foregroundStyle(DS.t2)
         }
         .padding(.horizontal, 8).padding(.vertical, 4)

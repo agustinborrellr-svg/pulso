@@ -383,7 +383,7 @@ struct BloodPressureView: View {
                 .scrubbable(daily.map { d in
                     let s = (d.systolic.lowerBound + d.systolic.upperBound) / 2
                     let di = (d.diastolic.lowerBound + d.diastolic.upperBound) / 2
-                    return ScrubPoint(x: d.day, value: s, label: "/\(Int(di.rounded())) · " + DSFmt.dayMonth(d.day))
+                    return ScrubPoint(x: d.day, value: Double(s), label: "/\(di) · " + DSFmt.dayMonth(d.day))
                 }, color: DS.cor, format: { "\(Int($0.rounded()))" })
                 .chartXScale(domain: daily.map(\.day))
                 .chartYScale(domain: .automatic(includesZero: false))

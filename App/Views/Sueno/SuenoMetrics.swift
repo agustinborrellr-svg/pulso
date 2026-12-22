@@ -35,11 +35,14 @@ struct SuenoPhaseDetail: View {
     var body: some View {
         let st = stage
         let pairs = SuenoSpec.pairs(model) { Self.minutes($0, st) }
-        var spec = SuenoSpec.make(model: model, pairs: pairs, title: Theme.stageName(st), subtitle: "Fases · anoche",
-                                  format: { DSFmt.duration($0) }, higherIsBetter: st == .awake ? false : (st == .light ? nil : true),
-                                  whatIs: Self.whatIs(st))
-        // Each stage in its own colour, as on the night card (pink deep, purple REM, lavender light, grey awake).
-        spec.color = DS.stageInk(st)
+        let spec: DSMetricSpec = {
+            var s = SuenoSpec.make(model: model, pairs: pairs, title: Theme.stageName(st), subtitle: "Fases · anoche",
+                                   format: { DSFmt.duration($0) }, higherIsBetter: st == .awake ? false : (st == .light ? nil : true),
+                                   whatIs: Self.whatIs(st))
+            // Each stage in its own colour, as on the night card (pink deep, purple REM, lavender light, grey awake).
+            s.color = DS.stageInk(st)
+            return s
+        }()
         let day = model.selected
         let session = day.flatMap { model.sleep(for: $0) }
         let total = day.map { [$0.deepMinutes, $0.remMinutes, $0.lightMinutes, $0.awakeMinutes].compactMap { $0 }.reduce(0, +) } ?? 0
