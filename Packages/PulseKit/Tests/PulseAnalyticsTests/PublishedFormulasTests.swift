@@ -78,17 +78,20 @@ final class PublishedFormulasTests: XCTestCase {
     }
 
     /// Fitted to the user's WHOOP export (see SleepCoach): debt carry-over and the 2025 sleep-score blend.
-    func testDebtAndSleepScoreFits() {
+    func testDebtAndSleepScoreFits() throws {
         XCTAssertEqual(SleepCoach.debt(previousDebt: 100, previousShortfall: 0), 65.1, accuracy: 1e-9)
         XCTAssertEqual(SleepCoach.debt(previousDebt: 100, previousShortfall: 40), 65.1 + 0.501 * 40, accuracy: 1e-9)
         XCTAssertEqual(SleepCoach.debt(previousDebt: 30, previousShortfall: -60), 0, "a long night pays it back")
         XCTAssertEqual(SleepCoach.maxDebt, 127)
         XCTAssertEqual(SleepCoach.debt(previousDebt: 180, previousShortfall: 600), SleepCoach.maxDebt)
-        XCTAssertEqual(SleepCoach.performance(sufficiency: 0.8, consistency: 60, efficiency: 0.9),
+        XCTAssertEqual(try XCTUnwrap(SleepCoach.performance(sufficiency: 0.8, consistency: 60, efficiency: 0.9)),
                        1 / (1 + exp(-(-4.959 + 4.175 * 0.8 + 1.795 * 0.6 + 2.124 * 0.9))), accuracy: 1e-9)
-        let best = SleepCoach.performance(sufficiency: 1, consistency: 90, efficiency: 0.95)
+        let best = try XCTUnwrap(SleepCoach.performance(sufficiency: 1, consistency: 90, efficiency: 0.95))
         XCTAssertTrue((0.85...0.95).contains(best), "a great night scores high but not 100 %, got \(best)")
-        XCTAssertEqual(SleepCoach.performance(sufficiency: 0.7, consistency: nil, efficiency: 0.9), 0.7)
+        XCTAssertNil(SleepCoach.performance(sufficiency: 0.7, consistency: nil, efficiency: 0.9),
+                     "no consistency yet: no score (the sufficiency alone jumped 22.7 points when a consistency of 0 appeared)")
+        let zero = try XCTUnwrap(SleepCoach.performance(sufficiency: 0.7, consistency: 0, efficiency: 0.9))
+        XCTAssertEqual(zero, SleepCoach.performanceCurve(sufficiency: 0.7, consistency: 0, efficiency: 0.9), accuracy: 1e-12)
     }
 
     /// Recovery = 100·σ(a + b·zHRV + c·zRHR + d·sufficiency), fitted to the user's export.

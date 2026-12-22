@@ -337,7 +337,7 @@ enum TrendMetric: String, CaseIterable, Identifiable {
         case .efficiency:
             return ("¿Qué es la eficiencia del sueño?", "El porcentaje del tiempo en cama que pasaste dormido. Por encima del 90 % es muy bueno; si baja mucho, mira cafeína, pantallas o la temperatura del cuarto.")
         case .sleepDebt:
-            return ("¿Qué es la deuda de sueño?", "Lo que te ha faltado por dormir en las últimas noches. No se borra de golpe: se va pagando poco a poco durmiendo algo más que tu necesidad.")
+            return ("¿Qué es la deuda de sueño?", "Lo que te ha faltado por dormir en las últimas noches. Cada noche corta suma la mitad de lo que te faltó; cada noche larga resta dos tercios de lo que duermes de más, así que se paga antes de lo que se acumula. Tope: 2 h 7 min.")
         case .timeInBed:
             return ("¿Qué es el bloque de sueño detectado?", "Lo que otras apps llaman «tiempo en cama»: desde que te duermes hasta que te despiertas, incluidos los ratos despierto. La pulsera no sabe cuándo te tumbas si estás quieto y despierto, así que cuenta desde que te duermes.")
         case .strain:

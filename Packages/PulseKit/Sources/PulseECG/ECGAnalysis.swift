@@ -55,6 +55,12 @@ public struct ECGAnalysis: Equatable, Sendable {
     public var beatCorrelation: Double? = nil
     /// Whether the average beat shows a P wave before the QRS (absent in atrial fibrillation).
     public var pWave: Bool? = nil
+    /// Why this recording got its class when the rhythm's own explanation doesn't say it (very high rate, too few
+    /// clean intervals to judge the rhythm).
+    public var note: String? = nil
+
+    /// The rhythm's explanation plus this recording's note.
+    public var explanation: String { note.map { rhythm.explanation + " " + $0 } ?? rhythm.explanation }
 }
 
 enum Stats {
@@ -224,7 +230,13 @@ public enum ECGAnalyzer {
         public let cleanTPR: Double?
         public let ectopicFraction: Double
         /// Shannon entropy (bits) of the RR histogram in 16 bins between the 5th and 95th percentiles, / 4.
+        /// A weak criterion on its own: the bins span the recording's own 5th–95th percentile range, so even a
+        /// perfectly regular RR (tiny spread, scattered over 16 bins) reads ~0.9, over the 0.65 threshold. The
+        /// irregular class rests on the cleaned RMSSD and turning points; entropy only screens out RR concentrated
+        /// in a few lengths (bigeminy, flutter with fixed conduction).
         public let entropy: Double
+        /// Intervals left after removing the ectopic pairs (the cleaned RMSSD and turning points are read on them).
+        public let cleanCount: Int
     }
 
     public static func rrFeatures(_ rr: [Double]) -> RRFeatures? {
@@ -268,7 +280,7 @@ public enum ECGAnalyzer {
         }
         return RRFeatures(nrmssd: nrmssd(rr), tpr: turningPointRatio(rr), cleanNRMSSD: cleanN,
                           cleanTPR: turningPointRatio(clean), ectopicFraction: Double(drop.count) / Double(rr.count),
-                          entropy: entropy)
+                          entropy: entropy, cleanCount: clean.count)
     }
 
     static func turningPointRatio(_ x: [Double]) -> Double? {
@@ -323,11 +335,25 @@ public enum ECGAnalyzer {
         // ≈ 78 %, specificity ≈ 96 % on all 240 (PhysioNetValidationTests).
         let features = rrFeatures(rr)
         let afLike = features.map { $0.cleanNRMSSD >= 0.08 && ($0.cleanTPR ?? 0) >= 0.45 && $0.entropy >= 0.65 } ?? false
+        // Too few clean intervals (bigeminy leaves ~4 of 40): the rhythm can't be judged on what is left.
+        let tooFewClean = features.map { $0.cleanCount < max(Self.minCleanIntervals, rr.count / 2) } ?? true
         let rhythm: Rhythm
-        if quality < 0.45 || hr < 35 || hr > 160 {
+        var note: String?
+        if quality < 0.45 || hr < 35 || hr > Self.maxRate {
             rhythm = .inconclusive
-        } else if afLike && pWave != true {
+        } else if afLike && pWave != true && hr <= Self.irregularMaxRate {
+            // Before the clean-interval check: atrial fibrillation also trips the ectopic filter, and its class must
+            // not change (sensitivity/specificity were measured with this order).
             rhythm = .irregular
+        } else if tooFewClean {
+            // Not «regular» on 4 intervals out of 40 (bigeminy).
+            rhythm = .inconclusive
+            note = "Muchos latidos de este registro llegan adelantados y seguidos de una pausa: quedan muy pocos intervalos normales para valorar el ritmo. Si se repite, enséñale el registro a un médico."
+        } else if hr > Self.irregularMaxRate {
+            // A fast, clean recording is a high rate (sinus tachycardia at 170 used to read «no concluyente»); at
+            // these rates the intervals are too short to tell an irregular rhythm apart, so it is never called that.
+            rhythm = .highHeartRate
+            note = "A más de \(Int(Self.irregularMaxRate)) lpm Pulse no valora si el ritmo es regular."
         } else if hr < 50 {
             rhythm = .lowHeartRate
         } else if hr > 100 {
@@ -336,8 +362,15 @@ public enum ECGAnalyzer {
             rhythm = .sinus
         }
         return ECGAnalysis(rhythm: rhythm, rPeaks: peaks, heartRate: hr, rr: rr, rmssd: rmssd, normalizedRMSSD: nrmssd,
-                           turningPointRatio: tpr, quality: quality, beatCorrelation: corr, pWave: pWave)
+                           turningPointRatio: tpr, quality: quality, beatCorrelation: corr, pWave: pWave, note: note)
     }
+
+    /// Above this rate a recording is not classified (beyond a plausible heart rate at rest or just after effort).
+    public static let maxRate = 220.0
+    /// Above this rate the irregular class isn't given (the previous cut-off for any class).
+    public static let irregularMaxRate = 160.0
+    /// Fewest clean intervals (after removing ectopic pairs) to judge the rhythm.
+    public static let minCleanIntervals = 8
 
     public static func analyze(_ recording: ECGRecording) -> ECGAnalysis {
         analyze(samples: recording.samples, rate: recording.sampleRate)

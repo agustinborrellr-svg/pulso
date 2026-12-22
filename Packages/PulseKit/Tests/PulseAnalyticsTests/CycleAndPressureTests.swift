@@ -220,9 +220,11 @@ final class FitnessFormulaTests: XCTestCase {
         p.weightKg = 75
         p.sex = .male
         let k = Calories.keytelPerMinute(hr: 150, p, vo2max: 50)
-        let withVO2: Double = (-95.7735 + 95.1 + 20.2 + 29.55 + 8.13) / 4.184
+        // Age with decimals (the one age of the app): 30 − 0.5 + the share of the year gone.
+        let a = p.decimalAge()
+        let withVO2: Double = (-95.7735 + 95.1 + 20.2 + 29.55 + 0.271 * a) / 4.184
         XCTAssertEqual(k, withVO2, accuracy: 1e-9)
-        let plain: Double = (-55.0969 + 94.635 + 14.91 + 6.051) / 4.184
+        let plain: Double = (-55.0969 + 94.635 + 14.91 + 0.2017 * a) / 4.184
         XCTAssertEqual(Calories.keytelPerMinute(hr: 150, p), plain, accuracy: 1e-9)
     }
 

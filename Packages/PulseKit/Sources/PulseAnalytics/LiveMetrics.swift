@@ -432,8 +432,17 @@ public enum LiveMetrics {
 
 extension Strain {
     /// Inverse of `score(load:)`: the load behind a strain value (to keep adding live minutes to it).
+    ///
+    /// Domain: [0, `maxScore`). The score saturates at 21, so every strain ≥ 21 maps to the load of 21 (698.4) and a
+    /// larger load can't be recovered from it: callers must read that result as «at least the maximum». Adding live
+    /// minutes on top of a saturated day keeps it at 21, which is the right display; summing such loads is not.
+    public static let maxScore = 21.0
+
+    /// Whether `score` sits at the top of the scale, where `load(score:)` is only a lower bound.
+    public static func isSaturated(_ score: Double) -> Bool { score >= maxScore }
+
     public static func load(score: Double) -> Double {
         guard score > 0 else { return 0 }
-        return dayKnee * (exp(min(score, 21) / dayScale) - 1)
+        return dayKnee * (exp(min(score, maxScore) / dayScale) - 1)
     }
 }

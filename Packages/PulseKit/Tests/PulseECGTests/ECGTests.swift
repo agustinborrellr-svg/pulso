@@ -36,6 +36,24 @@ final class ECGTests: XCTestCase {
         XCTAssertEqual(ECGAnalyzer.analyze(samples: tachy.generate(), rate: tachy.rate).rhythm, .highHeartRate)
     }
 
+    func testSinusTachycardiaAbove160IsAHighRateNotInconclusive() {
+        let fast = ECGSimulator(heartRate: 170, pattern: .sinus, seed: 5)
+        let a = ECGAnalyzer.analyze(samples: fast.generate(), rate: fast.rate)
+        XCTAssertEqual(a.rhythm, .highHeartRate)
+        XCTAssertNotNil(a.note, "says that regularity isn't judged at that rate")
+        XCTAssertTrue(a.explanation.hasPrefix(Rhythm.highHeartRate.explanation))
+    }
+
+    func testBigeminyLeavesTooFewCleanIntervalsToJudge() throws {
+        // Premature beat + compensatory pause, every other beat: the ectopic filter removes almost everything.
+        let rr = (0..<40).map { $0 % 2 == 0 ? 600.0 : 1100.0 }
+        let f = try XCTUnwrap(ECGAnalyzer.rrFeatures(rr))
+        XCTAssertLessThan(f.cleanCount, ECGAnalyzer.minCleanIntervals)
+        // A regular RR keeps every interval.
+        let regular = (0..<40).map { 800.0 + Double($0 % 3) }
+        XCTAssertEqual(try XCTUnwrap(ECGAnalyzer.rrFeatures(regular)).cleanCount, 40)
+    }
+
     func testAtrialFibrillationLooksIrregular() {
         for seed in [1, 2, 3] as [UInt64] {
             let sim = ECGSimulator(heartRate: 85, pattern: .atrialFibrillation, seed: seed)

@@ -112,7 +112,7 @@ public enum Strain {
 /// Energy expenditure: Mifflin-St Jeor BMR at rest, Keytel (2005) HR equation when active.
 public enum Calories {
     public static func bmrPerDay(_ p: Profile) -> Double {
-        let base = 10 * p.weightKg + 6.25 * p.heightCm - 5 * Double(p.age)
+        let base = 10 * p.weightKg + 6.25 * p.heightCm - 5 * p.decimalAge()
         switch p.sex {
         case .male: return base + 5
         case .female: return base - 161
@@ -123,7 +123,7 @@ public enum Calories {
     /// kcal/min from HR (Keytel et al. 2005, J Sports Sci 23:289–297). With a VO₂max the fitness-adjusted equations
     /// of the same paper are used (they explain more of the variance): kJ/min, divided by 4.184 for kcal.
     public static func keytelPerMinute(hr: Double, _ p: Profile, vo2max: Double? = nil) -> Double {
-        let w = p.weightKg, a = Double(p.age)
+        let w = p.weightKg, a = p.decimalAge()
         var male = (-55.0969 + 0.6309 * hr + 0.1988 * w + 0.2017 * a) / 4.184
         var female = (-20.4022 + 0.4472 * hr - 0.1263 * w + 0.074 * a) / 4.184
         if let v = vo2max, (20...90).contains(v) {

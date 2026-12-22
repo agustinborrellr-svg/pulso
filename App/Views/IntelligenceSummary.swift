@@ -869,26 +869,19 @@ struct IntelSectionView: View {
                 DSDivider()
                 DSStatStrip(stats: [DSStat(label: "Te acuestas", value: IntelSchedulePatternCard.clock(bed)),
                                     DSStat(label: "Te levantas", value: IntelSchedulePatternCard.clock(wake))]
-                            + (Self.weekendShift(model.days).map { [DSStat(label: "Fin de semana", value: $0)] } ?? []))
+                            + (Self.weekendShift(s).map { [DSStat(label: "Fin de semana", value: $0)] } ?? []))
             }
             .dsCard(padding: 16)
         }
         list(s.metrics)
     }
 
-    /// How much later you get up at the weekend than on weekdays (median of the last 28 nights), when both have ≥ 3.
-    static func weekendShift(_ days: [DaySummary]) -> String? {
-        var weekend: [Double] = [], week: [Double] = []
-        for d in days.suffix(28) {
-            guard let end = d.sleepEnd else { continue }
-            let wd = Calendar.current.component(.weekday, from: Date(timeIntervalSince1970: TimeInterval(end)))
-            let h = IntelSchedulePatternCard.hours(end)
-            if wd == 1 || wd == 7 { weekend.append(h) } else { week.append(h) }
-        }
-        guard weekend.count >= 3, week.count >= 3, let a = Stats.median(weekend), let b = Stats.median(week) else { return nil }
-        let m = (a - b) * 60
-        guard abs(m) >= 5 else { return "igual" }
-        return (m >= 0 ? "+" : "−") + DSFmt.duration(abs(m))
+    /// The weekend shift is the engine's social jet lag (|median mid-sleep at the weekend − on weekdays|, the same
+    /// metric listed below), not a second definition: the card and the list used to disagree («1,0 h» vs «igual»).
+    static func weekendShift(_ s: IntelligenceReport.Section) -> String? {
+        guard let h = s.metrics.first(where: { $0.id == "socialJetlag" })?.value else { return nil }
+        let m = h * 60
+        return m < 5 ? "igual" : DSFmt.duration(m)
     }
 
     @ViewBuilder

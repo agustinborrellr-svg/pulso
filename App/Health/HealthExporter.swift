@@ -5,8 +5,8 @@ import PulseIntegrations
 import PulseAnalytics
 
 /// Apple Health bridge.
-/// - Writes Pulso's measurements (HR, resting HR, HRV, breathing, SpO₂, sleep stages) with stable
-///   sync identifiers, so re-exporting replaces instead of duplicating.
+/// - Writes Pulso's measurements (HR, resting HR, HRV, breathing, sleep stages) with stable sync identifiers, so
+///   re-exporting replaces instead of duplicating. SpO₂ is NOT written while the band's byte is unconfirmed.
 /// - Saves workouts as real Health workouts with their heart rate.
 /// - Imports workouts recorded by other apps (Garmin, Strava, Nike, Peloton, gym apps…) and Apple
 ///   Watch ECGs.

@@ -98,6 +98,11 @@ public enum Recovery {
         }
         var tempDev: Double?
         if let skinTemp, let b = baselines.temp, b.isUsable { tempDev = skinTemp - b.center }
+        // Without the night's sleep there is no score: the formula would read the missing sleep as a usual one and a
+        // day at your baselines would come out 74, a good day, from nothing. (The app only scores days with a night.)
+        guard sleepSufficiency != nil else {
+            return Result(score: nil, calibrating: false, contributors: contributors, skinTempDeviation: tempDev)
+        }
         guard hasHRV else {
             return Result(score: nil, calibrating: true, contributors: contributors, skinTempDeviation: tempDev)
         }
@@ -157,9 +162,11 @@ public enum SleepCoach {
     /// σ(−4.959 + 4.175·sufficiency + 1.795·consistency + 2.124·efficiency) with all three as 0–1: the straight line used
     /// before (−28.5 + 0.864·s + 0.357·c + 0.197·e, in %) reached 100 % on good nights that the original scores ~80
     /// (it never went past 87 in six months). Error 6.3 → 5.6 points (6.9 → 5.8 on the last third, fitted without it).
-    /// Without a consistency it is the sufficiency.
-    public static func performance(sufficiency: Double, consistency: Double?, efficiency: Double?) -> Double {
-        guard let c = consistency else { return Stats.clamp(sufficiency, 0, 1) }
+    /// Without a consistency (the first nights) there is no score: falling back to the sufficiency alone ignored the
+    /// efficiency and jumped 22.7 points the night a consistency of 0 appeared. A consistency of 0 is a measured value
+    /// and goes through the curve like any other.
+    public static func performance(sufficiency: Double, consistency: Double?, efficiency: Double?) -> Double? {
+        guard let c = consistency else { return nil }
         return performanceCurve(sufficiency: Stats.clamp(sufficiency, 0, 1), consistency: c / 100, efficiency: efficiency ?? 0.9)
     }
 

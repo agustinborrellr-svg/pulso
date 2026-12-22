@@ -92,6 +92,15 @@ final class AnalyticsTests: XCTestCase {
         let cold = Recovery.compute(hrv: 60, rhr: 52, resp: nil, skinTemp: nil, spo2: nil, sleepSufficiency: 0.9, baselines: Baselines())
         XCTAssertTrue(cold.calibrating)
         XCTAssertNil(cold.score)
+        // A day exactly at your baselines with a usual night is 74 (the logit's neutral is 1.051, not 0); the same day
+        // without a night has no score instead of that 74.
+        let center = exp(b.lnHRV!.center), rest = b.rhr!.center
+        let usual = Recovery.compute(hrv: center, rhr: rest, resp: nil, skinTemp: nil, spo2: nil,
+                                     sleepSufficiency: Recovery.usualSufficiency, baselines: b)
+        XCTAssertEqual(usual.score, 74)
+        let noSleep = Recovery.compute(hrv: center, rhr: rest, resp: nil, skinTemp: nil, spo2: nil, sleepSufficiency: nil, baselines: b)
+        XCTAssertNil(noSleep.score)
+        XCTAssertFalse(noSleep.calibrating)
     }
 
     func testFullPipelineOnSyntheticWeek() throws {

@@ -207,7 +207,7 @@ struct SuenoNeedDetail: View {
             spec.side = [("Dormido", DSFmt.duration(slept)),
                          (short >= 0 ? "Te faltaron" : "Te sobraron", DSFmt.duration(abs(short)))]
         }
-        spec.footnote = "La deuda guarda parte de lo que te faltó cada noche y se va borrando si duermes más."
+        spec.footnote = "La deuda guarda la mitad de lo que te faltó cada noche y se borra más deprisa de lo que se acumula: una noche larga devuelve dos tercios de lo que duermes de más. Nunca pasa de 2 h 7 min."
         return SuenoMetricScreen(spec: spec, suffix: suffix, chart: false) {
             EmptyView()
         } extra: {

@@ -242,7 +242,7 @@ struct ECGDetailContent: View {
                         Spacer()
                         if let hr = a.heartRate { HoyValue(value: "\(Int(hr.rounded()))", unit: "lpm", size: 34) }
                     }
-                    Text(a.rhythm.explanation).dsFont(16).foregroundStyle(DS.t1).fixedSize(horizontal: false, vertical: true)
+                    Text(a.explanation).dsFont(16).foregroundStyle(DS.t1).fixedSize(horizontal: false, vertical: true)
                 }
                 .dsCard(padding: 16)
             }

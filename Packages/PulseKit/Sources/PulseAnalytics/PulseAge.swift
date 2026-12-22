@@ -187,12 +187,8 @@ public enum PulseAge {
     /// Age with decimals, as the original app shows it (27.4 = 25.3 + 2.1). Only the birth year is known, so the birthday
     /// is taken as mid-year: the whole-year age was up to a year off.
     static func decimalAge(birthYear: Int, on day: String, calendar: Calendar) -> Double? {
-        guard let date = DayKey.date(day, calendar: calendar),
-              let year = calendar.dateComponents([.year], from: date).year,
-              let dayOfYear = calendar.ordinality(of: .day, in: .year, for: date),
-              let length = calendar.range(of: .day, in: .year, for: date)?.count else { return nil }
-        let now = Double(year) + Double(dayOfYear - 1) / Double(length)
-        return Stats.clamp(now - Double(birthYear) - 0.5, 12, 100)
+        guard let date = DayKey.date(day, calendar: calendar) else { return nil }
+        return Profile.decimalAge(birthYear: birthYear, on: date, calendar: calendar)
     }
 
     /// Average per day, or minutes per week for `.total`, of the days in [from, to] that have a value.

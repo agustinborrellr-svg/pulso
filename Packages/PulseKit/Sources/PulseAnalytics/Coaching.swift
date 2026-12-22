@@ -43,7 +43,8 @@ public enum TrainingLoad {
         }
     }
 
-    /// Load (TRIMP-like) that produced `strain` (inverse of `Strain.score`).
+    /// Load (TRIMP-like) that produced `strain` (inverse of `Strain.score`). Valid for strain in [0, 21): at 21 and above
+    /// it returns the load of 21 (698.4), a lower bound, not the load itself; see `Strain.load(score:)`.
     public static func load(fromStrain strain: Double) -> Double {
         guard strain > 0 else { return 0 }
         return Strain.load(score: strain)
@@ -64,7 +65,8 @@ public enum TrainingLoad {
         let last = through ?? sorted.last!.day
         let byDay = Dictionary(sorted.map { ($0.day, $0) }, uniquingKeysWith: { a, _ in a })
         let ratios = sorted.compactMap { d -> Double? in
-            guard d.source == "strap", let s = d.strain, s > 1 else { return nil }
+            // A saturated day (21) only gives a lower bound of its load: it would skew the ratio.
+            guard d.source == "strap", let s = d.strain, s > 1, !Strain.isSaturated(s) else { return nil }
             let t = trimp(d), l = load(fromStrain: s)
             return t > 0 && l > 0 ? t / l : nil
         }

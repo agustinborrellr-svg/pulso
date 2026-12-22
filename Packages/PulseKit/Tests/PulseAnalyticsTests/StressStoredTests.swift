@@ -14,3 +14,14 @@ final class StressStoredTests: XCTestCase {
         XCTAssertEqual(Stress.stored(2.004), 2.0)
     }
 }
+
+/// The strain inverse is only defined below the top of the scale.
+final class StrainDomainTests: XCTestCase {
+    func testInverseSaturatesAtTheTopAndSaysSo() {
+        XCTAssertEqual(Strain.load(score: 21), Strain.load(score: 30))
+        XCTAssertEqual(Strain.load(score: 21), 698.4, accuracy: 0.1)
+        XCTAssertTrue(Strain.isSaturated(21))
+        XCTAssertFalse(Strain.isSaturated(20.9))
+        XCTAssertEqual(Strain.score(load: Strain.load(score: 12)), 12, accuracy: 1e-6, "round trip inside the domain")
+    }
+}

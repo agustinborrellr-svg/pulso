@@ -88,10 +88,23 @@ public struct Profile: Codable, Equatable, Sendable {
 
     private static let defaults = Profile()
 
-    public var age: Int {
-        let year = Calendar(identifier: .gregorian).component(.year, from: Date())
-        return max(12, min(100, year - birthYear))
+    /// Age with decimals on `date`. Only the birth year is known, so the birthday is taken as mid-year (2 July):
+    /// the one definition for every calculation (BMR, calories, The Pulse) and every screen. It used to be two: the
+    /// whole years since 1 January here, a year off for half the year, and a decimal one only in The Pulse.
+    public static func decimalAge(birthYear: Int, on date: Date, calendar: Calendar = Calendar(identifier: .gregorian)) -> Double {
+        let year = calendar.component(.year, from: date)
+        let dayOfYear = calendar.ordinality(of: .day, in: .year, for: date) ?? 1
+        let length = calendar.range(of: .day, in: .year, for: date)?.count ?? 365
+        let now = Double(year) + Double(dayOfYear - 1) / Double(length)
+        return max(12, min(100, now - Double(birthYear) - 0.5))
     }
+
+    public func decimalAge(on date: Date = Date(), calendar: Calendar = Calendar(identifier: .gregorian)) -> Double {
+        Self.decimalAge(birthYear: birthYear, on: date, calendar: calendar)
+    }
+
+    /// Whole years of `decimalAge` (what a person says when asked).
+    public var age: Int { Int(decimalAge().rounded(.down)) }
 }
 
 public enum SleepStage: Int, Codable, CaseIterable, Sendable {
