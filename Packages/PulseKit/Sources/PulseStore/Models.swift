@@ -484,6 +484,23 @@ public enum DayKey {
         return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
     }
 
+    /// Means by calendar week (Monday to Sunday in `calendar`), each placed on its Thursday: the 6-month charts.
+    /// Calendar weeks, not 7 × 86 400 s blocks from the first point, which slid a day after the spring change.
+    public static func weeklyMeans(_ points: [(date: Date, value: Double)], calendar: Calendar = .current) -> [(date: Date, value: Double)] {
+        var cal = calendar
+        cal.firstWeekday = 2
+        var weeks: [Date: (sum: Double, n: Int)] = [:]
+        for p in points {
+            guard let start = cal.dateInterval(of: .weekOfYear, for: p.date)?.start else { continue }
+            let cur = weeks[start] ?? (0, 0)
+            weeks[start] = (cur.sum + p.value, cur.n + 1)
+        }
+        return weeks.keys.sorted().map { start in
+            let w = weeks[start]!
+            return (cal.date(byAdding: .day, value: 3, to: start) ?? start, w.sum / Double(w.n))
+        }
+    }
+
     /// The day's [00:00, next 00:00) in seconds: 23 or 25 hours on the days the clocks change.
     public static func bounds(_ key: String, calendar: Calendar = .current) -> (start: Int, end: Int)? {
         guard let d = date(key, calendar: calendar), let n = calendar.date(byAdding: .day, value: 1, to: d) else { return nil }

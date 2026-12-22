@@ -117,25 +117,57 @@ public final class StravaClient: @unchecked Sendable {
     public static let scope = "read,activity:read_all,activity:write"
 
     let transport: HTTPTransport
-    public var credentials: StravaCredentials
-    public private(set) var tokens: StravaTokens?
     /// Called whenever tokens change (persist them in the Keychain).
     public var onTokens: ((StravaTokens?) -> Void)?
 
+    // Uploads, imports and a disconnect can run at once on the same client: every piece of mutable state below is
+    // read and written under `lock` (also `refreshTask` and `pendingState`).
+    private let lock = NSLock()
+    private var _credentials: StravaCredentials
+    private var _tokens: StravaTokens?
+    private var _rateLimitedUntil: Date?
+    /// Bumped by every disconnect and new connection: a refresh that started before it can't write its tokens back
+    /// (a disconnect while a refresh was in flight used to be undone by it, tokens and Keychain included).
+    private var generation = 0
+
     public init(credentials: StravaCredentials, tokens: StravaTokens?, transport: HTTPTransport = URLSessionTransport()) {
-        self.credentials = credentials
-        self.tokens = tokens
+        self._credentials = credentials
+        self._tokens = tokens
         self.transport = transport
     }
 
+    private func locked<T>(_ body: () throws -> T) rethrows -> T {
+        lock.lock()
+        defer { lock.unlock() }
+        return try body()
+    }
+
+    public var credentials: StravaCredentials {
+        get { locked { _credentials } }
+        set { locked { _credentials = newValue } }
+    }
+    public var tokens: StravaTokens? { locked { _tokens } }
     public var isConnected: Bool { tokens != nil }
+
+    /// Stores `t` and tells `onTokens`. With `generation` given, only if no disconnect or new connection happened
+    /// since then; `bump` starts a new generation (disconnect, new connection). Returns whether it was stored.
+    @discardableResult
+    private func setTokens(_ t: StravaTokens?, ifGeneration gen: Int? = nil, bump: Bool = false) -> Bool {
+        let stored: Bool = locked {
+            if let gen, gen != generation { return false }
+            if bump { generation &+= 1 }
+            _tokens = t
+            return true
+        }
+        if stored { onTokens?(t) }
+        return stored
+    }
 
     /// One refresh at a time: Strava rotates the refresh token, so two parallel refreshes would invalidate
     /// each other and drop the connection.
     private var refreshTask: Task<StravaTokens, Error>?
-    private let lock = NSLock()
     /// After a 429 every request waits until this moment (Strava's limits are 15-minute windows).
-    public private(set) var rateLimitedUntil: Date?
+    public var rateLimitedUntil: Date? { locked { _rateLimitedUntil } }
     static let rateLimitPause: TimeInterval = 15 * 60
 
     /// `app == false`: the web page for an ASWebAuthenticationSession (callback scheme `pulso`).
@@ -241,8 +273,7 @@ public final class StravaClient: @unchecked Sendable {
 
     public func exchange(code: String) async throws {
         let t = try await tokenRequest(["code": code, "grant_type": "authorization_code"])
-        tokens = t
-        onTokens?(t)
+        setTokens(t, bump: true)
     }
 
     /// A valid access token, refreshing it if needed (`force` after a 401).
@@ -254,6 +285,7 @@ public final class StravaClient: @unchecked Sendable {
 
     private func sharedRefresh(_ t: StravaTokens) async throws -> StravaTokens {
         lock.lock()
+        let gen = generation
         if let running = refreshTask {
             lock.unlock()
             return try await running.value
@@ -270,13 +302,12 @@ public final class StravaClient: @unchecked Sendable {
         }
         do {
             let fresh = try await task.value
-            tokens = fresh
-            onTokens?(fresh)
+            // Disconnected (or reconnected) while refreshing: these tokens belong to a connection that is gone.
+            guard setTokens(fresh, ifGeneration: gen) else { throw StravaError.notConnected }
             return fresh
         } catch StravaError.http(let code, _) where code == 400 || code == 401 {
             // The refresh token itself was revoked: disconnect cleanly so the app asks to reconnect.
-            tokens = nil
-            onTokens?(nil)
+            setTokens(nil, ifGeneration: gen, bump: true)
             throw StravaError.notConnected
         }
     }
@@ -291,13 +322,12 @@ public final class StravaClient: @unchecked Sendable {
             let (data, status) = try await transport.send(req)
             switch status {
             case 429:
-                rateLimitedUntil = Date().addingTimeInterval(Self.rateLimitPause)
+                locked { _rateLimitedUntil = Date().addingTimeInterval(Self.rateLimitPause) }
                 throw StravaError.rateLimited
             case 401 where attempt == 0:
                 continue
             case 401:
-                tokens = nil
-                onTokens?(nil)
+                setTokens(nil, bump: true)
                 throw StravaError.notConnected
             default:
                 guard (200..<300).contains(status) else { throw StravaError.http(status, String(decoding: data.prefix(300), as: UTF8.self)) }
@@ -308,14 +338,15 @@ public final class StravaClient: @unchecked Sendable {
     }
 
     public func disconnect() async {
-        if let t = tokens {
+        // Cleared first, in a new generation: a refresh still in flight can't bring the tokens back.
+        let old = tokens
+        setTokens(nil, bump: true)
+        if let t = old {
             var req = URLRequest(url: URL(string: "https://www.strava.com/oauth/deauthorize")!)
             req.httpMethod = "POST"
             req.setValue("Bearer \(t.accessToken)", forHTTPHeaderField: "Authorization")
             _ = try? await transport.send(req)
         }
-        tokens = nil
-        onTokens?(nil)
     }
 
     /// Every activity that started after `after` (unix). Strava returns them oldest first with `after`, so

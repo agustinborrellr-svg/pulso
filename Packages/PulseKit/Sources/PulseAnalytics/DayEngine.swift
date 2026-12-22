@@ -451,7 +451,7 @@ public final class DayEngine {
             for w in Stress.everyMinute(samples: samples, epochs: epochs, calmHR: refHR, calmHRV: Stats.median(calmHRVs),
                                         stillThreshold: stillThr, workouts: workouts.map { $0.start...$0.end }) {
                 let i = (w.ts - origin) / 60
-                if i >= 0 && i < minutes.count { minutes[i] = (w.score * 100).rounded() / 100 }
+                if i >= 0 && i < minutes.count { minutes[i] = Stress.stored(w.score) }
             }
             while let last = minutes.last, last == nil { minutes.removeLast() }
             if minutes.contains(where: { $0 != nil }) {

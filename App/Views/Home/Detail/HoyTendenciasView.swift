@@ -117,13 +117,8 @@ struct HoyTendenciasView: View {
         let start = DayKey.shift(end, days: -(period.days - 1))
         let raw = model.days.filter { $0.day >= start && $0.day <= end }
             .compactMap { d in HoyVitalSpec.value(r.id, d).flatMap { v in DayKey.date(d.day).map { DSPoint(date: $0, value: v) } } }
-        guard period.days > 31, let first = raw.first?.date else { return raw }
-        var weeks: [Int: [Double]] = [:]
-        for p in raw { weeks[Int(p.date.timeIntervalSince(first) / (7 * 86_400)), default: []].append(p.value) }
-        return weeks.keys.sorted().map { w in
-            let v = weeks[w] ?? []
-            return DSPoint(date: first.addingTimeInterval(Double(w * 7 + 3) * 86_400), value: v.reduce(0, +) / Double(max(v.count, 1)))
-        }
+        guard period.days > 31 else { return raw }
+        return DSPoint.weeklyMeans(raw)
     }
 
     /// Mean of the last 30 nights against the 30 before: "+3 %" (green when it is the good direction), "igual",

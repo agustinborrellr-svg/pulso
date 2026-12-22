@@ -140,15 +140,7 @@ enum SuenoSpec {
         var series: [DSPeriod: [DSPoint]] = [.week: points(days: 7), .month: points(days: 30)]
         if periods.contains(.halfYear) {
             let half = points(days: 182)
-            if let first = half.first?.date {
-                var weeks: [Int: [Double]] = [:]
-                for p in half { weeks[Int(p.date.timeIntervalSince(first) / (7 * 86_400)), default: []].append(p.value) }
-                series[.halfYear] = weeks.keys.sorted().map { w in
-                    let vals = weeks[w] ?? []
-                    return DSPoint(date: first.addingTimeInterval(Double(w * 7 + 3) * 86_400),
-                                   value: vals.reduce(0, +) / Double(max(vals.count, 1)))
-                }
-            }
+            if !half.isEmpty { series[.halfYear] = DSPoint.weeklyMeans(half) }
         }
         spec.series = series
         return spec

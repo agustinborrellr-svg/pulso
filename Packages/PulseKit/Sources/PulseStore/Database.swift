@@ -36,28 +36,59 @@ public final class PulseDatabase {
     /// Schema version this build writes (`PRAGMA user_version`).
     public static let schemaVersion = 2
 
+    /// One step of a schema change.
+    public enum MigrationStep: Sendable {
+        /// Plain SQL (new tables and indexes, written `IF NOT EXISTS`).
+        case sql(String)
+        /// A new column on an existing table: added only if it isn't there yet, so a step that ran before (or a
+        /// table created with it) is left alone. `definition` is the column's type and default, e.g.
+        /// "TEXT" or "INTEGER NOT NULL DEFAULT 0" (SQLite needs a default for a NOT NULL column it adds).
+        case addColumn(table: String, column: String, definition: String)
+    }
+
     /// Ordered schema changes. Append, never edit: each one runs once, in its own transaction, on databases
-    /// created by older versions. Version 0 is the original schema below.
-    static let migrations: [(version: Int, sql: String)] = [
-        (1, "CREATE INDEX IF NOT EXISTS days_updated ON days(updated); CREATE INDEX IF NOT EXISTS sleeps_end ON sleeps(end);"),
-        (2, "CREATE TABLE IF NOT EXISTS undecoded_records(id INTEGER PRIMARY KEY AUTOINCREMENT, received INTEGER NOT NULL, version INTEGER NOT NULL, frame BLOB NOT NULL UNIQUE);"),
+    /// created by older versions (and on new ones, which start from the original schema below at version 0). A new
+    /// column always goes here as `.addColumn`, never only into `createBaseSchema`: there it would exist in new
+    /// databases and be missing in every updated one, and inserts naming it would fail only on those.
+    static let migrations: [(version: Int, steps: [MigrationStep])] = [
+        (1, [.sql("CREATE INDEX IF NOT EXISTS days_updated ON days(updated); CREATE INDEX IF NOT EXISTS sleeps_end ON sleeps(end);")]),
+        (2, [.sql("CREATE TABLE IF NOT EXISTS undecoded_records(id INTEGER PRIMARY KEY AUTOINCREMENT, received INTEGER NOT NULL, version INTEGER NOT NULL, frame BLOB NOT NULL UNIQUE);")]),
     ]
+
+    /// Whether `table` has `column` (PRAGMA table_info).
+    public static func columnExists(_ sql: SQLiteConnection, table: String, column: String) throws -> Bool {
+        try sql.query("PRAGMA table_info(\(table));") { $0.text(1) ?? "" }.contains(column)
+    }
+
+    /// Runs the steps of every migration newer than the file's `user_version`, each migration in one transaction.
+    static func apply(_ list: [(version: Int, steps: [MigrationStep])], to sql: SQLiteConnection) throws -> Int {
+        var v = Int(try sql.scalarInt("PRAGMA user_version;") ?? 0)
+        for m in list where m.version > v {
+            _ = try sql.transaction { () -> Int in
+                for step in m.steps {
+                    switch step {
+                    case .sql(let text):
+                        try sql.execute(text)
+                    case .addColumn(let table, let column, let definition):
+                        if try !columnExists(sql, table: table, column: column) {
+                            try sql.execute("ALTER TABLE \(table) ADD COLUMN \(column) \(definition);")
+                        }
+                    }
+                }
+                try sql.execute("PRAGMA user_version = \(m.version);")
+                return m.version
+            }
+            v = m.version
+        }
+        return v
+    }
 
     /// Version found on disk after opening (newer than `schemaVersion` if a newer build wrote it).
     public private(set) var diskSchemaVersion = 0
 
     private func migrate() throws {
         try createBaseSchema()
-        var v = Int(try sql.scalarInt("PRAGMA user_version;") ?? 0)
-        for m in Self.migrations where m.version > v {
-            _ = try sql.transaction { () -> Int in
-                try sql.execute(m.sql)
-                try sql.execute("PRAGMA user_version = \(m.version);")
-                return m.version
-            }
-            v = m.version
-        }
-        diskSchemaVersion = v
+        diskSchemaVersion = try Self.apply(Self.migrations, to: sql)
     }
 
     private func createBaseSchema() throws {

@@ -195,7 +195,7 @@ public enum Rhythms {
         let all = days.sorted { $0.day < $1.day }.compactMap { d in d.extraBeats.map { (day: d.day, beats: $0) } }
         let complete = all.filter { $0.day < today }
         let partial = all.last { $0.day >= today }
-        let partialText = partial.map { " Hoy, en lo que va de día: \(Int($0.beats).formatted()) (sin comparar: el día no ha terminado)." } ?? ""
+        let partialText = partial.map { " Hoy, en lo que va de día: \(Num.grouped(Int($0.beats))) (sin comparar: el día no ha terminado)." } ?? ""
         guard complete.count >= 5, let last = complete.last, let med = Num.median(complete.dropLast().suffix(28).map(\.beats)), med > 0 else {
             return .insufficient("cardiacCost", "Coste cardíaco del día", unit: "latidos",
                                  need: "5 días completos medidos por Pulse (los importados no traen el pulso minuto a minuto)", have: complete.count,
@@ -203,7 +203,7 @@ public enum Rhythms {
         }
         let rel = (last.beats / med - 1) * 100
         let when = last.day == DayKey.shift(today, days: -1) ? "Ayer" : "El \(Deviation.shortDate(last.day))"
-        let text = "\(when) tu corazón hizo \(Int(last.beats).formatted()) latidos de más fuera de los entrenos" +
+        let text = "\(when) tu corazón hizo \(Num.grouped(Int(last.beats))) latidos de más fuera de los entrenos" +
             (abs(rel) < 10 ? ", lo normal para ti." : String(format: ", un %+.0f %% frente a tu día típico.", locale: Num.spanish, rel)) + partialText +
             " Estrés, calor, cafeína o enfermedad lo suben. No mide calorías."
         return MetricResult(id: "cardiacCost", name: "Coste cardíaco del día", value: last.beats.rounded(), unit: "latidos", summary: text,

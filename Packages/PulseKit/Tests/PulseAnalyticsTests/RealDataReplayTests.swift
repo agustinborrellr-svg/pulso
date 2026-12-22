@@ -13,7 +13,9 @@ final class RealDataReplayTests: XCTestCase {
         guard let bounds = try db.sampleBounds() else { return XCTFail("no samples") }
         let now = Date(timeIntervalSince1970: TimeInterval(bounds.last + 60))
         let days = try DayEngine(db: db).recompute(fromDay: nil, now: now)
-        func t(_ ts: Int?) -> String { ts.map { Date(timeIntervalSince1970: TimeInterval($0)).formatted(date: .omitted, time: .shortened) } ?? "–" }
+        let clock = DateFormatter()
+        clock.dateFormat = "HH:mm"
+        func t(_ ts: Int?) -> String { ts.map { clock.string(from: Date(timeIntervalSince1970: TimeInterval($0))) } ?? "–" }
         for d in days {
             print("DAY \(d.day) cycle \(t(d.cycleStart))→\(t(d.cycleEnd)) recovery \(d.recovery.map { "\($0)" } ?? "nil") strain \(d.strain ?? -1) steps \(d.steps ?? -1) kcal \(Int(d.kcal ?? -1)) sleep \(d.sleepMinutes ?? -1) naps \(d.napMinutes ?? 0) stressAvg \(d.stressAvg ?? -1) high \(d.stressHighMinutes ?? -1) maxHR \(d.maxHR ?? -1)")
             func f(_ v: Double?) -> String { v.map { String(format: "%.1f", $0) } ?? "–" }

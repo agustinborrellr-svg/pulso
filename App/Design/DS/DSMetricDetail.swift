@@ -1,5 +1,6 @@
 import SwiftUI
 import Charts
+import PulseStore
 
 // The metric-detail template of the redesign (studio A-hoy 01/05, B-sueno 03-09, C 50-54, D 22-23, E 05):
 //   1. DS nav bar «‹ Parent · Title · subtitle»
@@ -30,6 +31,11 @@ struct DSPoint: Identifiable, Equatable {
     let date: Date
     let value: Double
     var id: Date { date }
+
+    /// One point per calendar week (its mean), for the 6-month charts.
+    static func weeklyMeans(_ points: [DSPoint]) -> [DSPoint] {
+        DayKey.weeklyMeans(points.map { ($0.date, $0.value) }).map { DSPoint(date: $0.date, value: $0.value) }
+    }
 }
 
 /// One «Qué lo mueve» row: what moves the metric in you and how much (effect −1…1: left lowers it, right raises it).

@@ -101,6 +101,19 @@ enum Num {
     /// Decimal comma in every sentence shown to the user.
     static let spanish = Locale(identifier: "es_ES")
 
+    /// Whole number with Spanish thousands grouping («12.345»; four digits stay «1234», as iOS writes them).
+    /// Manual on purpose: `Int.formatted()` doesn't exist in Foundation on Linux and depends on the phone's locale.
+    static func grouped(_ n: Int) -> String {
+        let digits = String(abs(n))
+        guard digits.count > 4 else { return n < 0 ? "-" + digits : digits }
+        var out = ""
+        for (i, c) in digits.enumerated() {
+            if i > 0 && (digits.count - i) % 3 == 0 { out.append(".") }
+            out.append(c)
+        }
+        return n < 0 ? "-" + out : out
+    }
+
     static func mean(_ x: [Double]) -> Double? { x.isEmpty ? nil : x.reduce(0, +) / Double(x.count) }
 
     static func median(_ x: [Double]) -> Double? {

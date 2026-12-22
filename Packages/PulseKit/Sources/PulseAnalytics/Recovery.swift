@@ -223,6 +223,14 @@ public enum SleepCoach {
 /// still, awake moments over the last two weeks (`stillWindows`, `calmReference`). The day's numbers come from those
 /// minutes in `StressSummary.daily`.
 public enum Stress {
+    /// The minute as stored: two decimals, but never rounded across a level's edge (every half point: 1 = medium,
+    /// 2 = high, 2.5 the top of the scale's colours). The levels are read from the stored value, so a raw 1.996
+    /// rounded to 2.00 counted as a minute of high stress.
+    public static func stored(_ raw: Double) -> Double {
+        let r = (raw * 100).rounded() / 100
+        return (r * 2).rounded(.down) == (raw * 2).rounded(.down) ? r : (raw * 100).rounded(.down) / 100
+    }
+
     public struct Window: Equatable {
         public var ts: Int
         public var score: Double

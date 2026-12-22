@@ -1,0 +1,37 @@
+name: Núcleo en Linux (PulseKit)
+
+# PulseKit is pure Swift and portable: its 7 libraries and their tests must build and pass on Linux with the oldest
+# supported toolchain (5.10) and the current one. Ubuntu runners are free on a public repo, so this runs on every
+# push and costs no macOS minutes.
+
+on:
+  push:
+    paths: ["Packages/**", ".github/workflows/linux.yml"]
+  pull_request:
+    paths: ["Packages/**", ".github/workflows/linux.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        swift: ["5.10-noble", "6.2-noble"]
+    runs-on: ubuntu-24.04
+    container: swift:${{ matrix.swift }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: SQLite
+        run: apt-get update -qq && apt-get install -y -qq libsqlite3-dev
+      - name: Compilar y probar
+        working-directory: Packages/PulseKit
+        # Release with testing enabled: debug takes several times longer on the synthetic-week pipelines.
+        run: swift test -c release -Xswiftc -enable-testing --parallel

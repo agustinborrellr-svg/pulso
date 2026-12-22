@@ -174,6 +174,15 @@ final class FitnessFormulaTests: XCTestCase {
         p.weightKg = 70
         let runner = light.map { d -> DaySummary in var d = d; d.zoneMinutes = [20, 35, 0, 0, 0]; return d }
         XCTAssertGreaterThan(Fitness.passiveVO2(restingHR: 45, recent: runner, profile: p)!, 54)
+        // No days, or fewer than a week: no estimate (it gave ~42 from the profile alone, and 3 days of 60 min in
+        // zone 2 were stretched to 420 min a week and the top activity points).
+        XCTAssertNil(Fitness.passiveVO2(restingHR: 50, recent: [], profile: p))
+        let threeDays = (0..<3).map { i -> DaySummary in
+            var d = DaySummary(day: DayKey.shift("2026-11-04", days: -i))
+            d.zoneMinutes = [0, 60, 0, 0, 0]
+            return d
+        }
+        XCTAssertNil(Fitness.passiveVO2(restingHR: 50, recent: threeDays, profile: p))
         XCTAssertEqual(Fitness.activityPoints(aerobicPerWeek: 0, lightPerWeek: 0, stepsPerDay: 2000), 0)
         XCTAssertEqual(Fitness.activityPoints(aerobicPerWeek: 30, lightPerWeek: 0, stepsPerDay: nil), 1.06)
     }

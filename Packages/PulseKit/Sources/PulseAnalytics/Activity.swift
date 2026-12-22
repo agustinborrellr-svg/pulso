@@ -271,9 +271,13 @@ public enum Fitness {
     }
 
     /// The daily estimate: Jurca's model with the resting HR given and the activity of `recent` days (the last four
-    /// weeks).
+    /// weeks). Needs a week of days at least: with none it used to give ~42 from the profile alone, and with three
+    /// days of 60 min the week was stretched from them (`max(1, n) / 7`) to the top activity points.
+    public static let passiveMinDays = 7
+
     public static func passiveVO2(restingHR: Double, recent: [DaySummary], profile: Profile) -> Double? {
-        let weeks = max(1, Double(recent.count)) / 7
+        guard recent.count >= passiveMinDays else { return nil }
+        let weeks = Double(recent.count) / 7
         let aerobic = recent.reduce(0) { $0 + $1.zoneMinutes.dropFirst().reduce(0, +) } / weeks
         let light = recent.reduce(0) { $0 + ($1.zoneMinutes.first ?? 0) } / weeks
         let steps = Stats.mean(recent.compactMap(\.steps).map(Double.init))
