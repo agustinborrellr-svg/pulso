@@ -22,7 +22,7 @@ extension AppModel {
     /// Salud and Análisis share it instead of each blocking the screen on entry.
     func loadBehaviorReport() async -> Behaviors.Report {
         if let c = behaviorCache, c.version == daysVersion { return c.report }
-        let db = workDB
+        let db = readDB
         let days = self.days
         let version = daysVersion
         let report = await Task.detached(priority: .userInitiated) { () -> Behaviors.Report in

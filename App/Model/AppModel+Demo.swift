@@ -128,6 +128,7 @@ extension AppModel {
         db = newDB
         workDB = AppMode.demoSession ? newDB : ((try? newDB.reopen()) ?? newDB)
         ingestDB = AppMode.demoSession ? newDB : ((try? newDB.reopen()) ?? newDB)
+        readDB = AppMode.demoSession ? newDB : ((try? newDB.reopen()) ?? newDB)
         engine = DayEngine(db: workDB)
         sleepQuestionsCache = nil
         workoutsCache = [:]

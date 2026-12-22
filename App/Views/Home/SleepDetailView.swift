@@ -209,7 +209,7 @@ struct SleepDetailView: View {
 
     /// The night's pulse minute by minute (30 min either side, drawn dimmed), read off the main thread.
     private func loadNightHR(_ s: SleepSession) async {
-        let db = model.workDB
+        let db = model.readDB
         let from = s.start - 30 * 60, to = s.end + 30 * 60
         let pts: [NightMinute] = await Task.detached(priority: .userInitiated) {
             let samples = (try? db.samples(from: from, to: to)) ?? []

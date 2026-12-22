@@ -158,6 +158,9 @@ final class AppModel: ObservableObject {
     /// Second connection to the same file for the analysis queue (recompute, intelligence, backups): its long
     /// per-day transactions never hold the lock the UI's reads take on `db`.
     lazy var workDB: PulseDatabase = dbIsTemporary ? db : ((try? db.reopen()) ?? db)
+    /// Connection for reads that run alongside the analysis (night pulse, behaviours, exports): with WAL a reader never
+    /// waits for a writer, but sharing `workDB` made them wait for the whole day the recompute was writing.
+    lazy var readDB: PulseDatabase = dbIsTemporary ? db : ((try? db.reopen()) ?? db)
     /// Third connection for what arrives from the strap (history chunks on the Bluetooth queue, live beats).
     lazy var ingestDB: PulseDatabase = dbIsTemporary ? db : ((try? db.reopen()) ?? db)
     /// Serial queue for live-beat writes (batched, off the main thread).
@@ -225,6 +228,11 @@ final class AppModel: ObservableObject {
         // A restored light copy has no seconds yet, but the merge queued above brings them back first.
         if db.get(Int.self, for: DayEngine.derivedVersionKey) != DayEngine.derivedVersion {
             if ((try? db.hasSamples()) == true || mergingRestore) && !AppMode.screenshots {
+                // The last two weeks first (on the saved history), so Hoy shows the new numbers in seconds; then the
+                // full pass from the first day, which rewrites everything in order and stamps the version.
+                if !mergingRestore, db.get(String.self, for: DayEngine.resumeKey) == nil {
+                    recompute(fromDay: DayKey.shift(currentDayKey, days: -13))
+                }
                 recompute(fromDay: nil)
             } else {
                 try? db.set(DayEngine.derivedVersion, for: DayEngine.derivedVersionKey)
@@ -881,7 +889,7 @@ final class AppModel: ObservableObject {
     /// per-second CSV is tens of MB as text and about an eighth of that compressed.
     /// Builds the CSV export (.zip) off the main thread, reading the seconds a day at a time so memory stays low.
     func exportFiles(rawDays: Int = 7) async -> [URL] {
-        let db = workDB
+        let db = readDB
         let fallback = days
         return await Task.detached(priority: .userInitiated) {
             Self.buildExport(db: db, fallbackDays: fallback, rawDays: rawDays)
