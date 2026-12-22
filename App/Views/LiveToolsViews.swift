@@ -27,23 +27,6 @@ struct BeatingHeart: View {
     }
 }
 
-/// Big round score.
-struct LiveRing: View {
-    let value: Double
-    let text: String
-    let color: Color
-
-    var body: some View {
-        ZStack {
-            Circle().stroke(Color.white.opacity(0.08), lineWidth: 14)
-            Circle().trim(from: 0, to: max(0.01, min(1, value)))
-                .stroke(color, style: StrokeStyle(lineWidth: 14, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-            Text(text).scaledFont(44, weight: .bold, design: .rounded, relativeTo: .largeTitle, maxScale: 1.3).monospacedDigit().foregroundStyle(.white)
-        }
-    }
-}
-
 private func row(_ k: String, _ v: String, _ note: String? = nil) -> some View {
     HStack {
         Text(k).foregroundStyle(Theme.secondary)
@@ -57,66 +40,6 @@ private func row(_ k: String, _ v: String, _ note: String? = nil) -> some View {
 private func signed(_ v: Double?, _ unit: String) -> String? {
     guard let v else { return nil }
     return (v >= 0 ? "+" : "−") + "\(Int(abs(v).rounded())) \(unit) vs tu normal"
-}
-
-/// Countdown of the running phase (from the model, so it is right after navigating away and back).
-private struct RunClock: View {
-    let run: LiveRun
-    let title: String
-    let hint: String
-
-    var body: some View {
-        TimelineView(.periodic(from: run.phaseStart, by: 0.5)) { ctx in
-            VStack(spacing: 14) {
-                if let total = run.phaseSeconds, let left = run.remaining(at: ctx.date) {
-                    LiveRing(value: 1 - left / max(total, 1), text: LiveView.duration(left.rounded(.up)), color: Theme.link)
-                        .frame(width: 190, height: 190)
-                } else {
-                    Text(LiveView.duration(ctx.date.timeIntervalSince(run.phaseStart)))
-                        .font(.title3.monospacedDigit()).foregroundStyle(Theme.secondary)
-                }
-                Text(title).font(.title3.bold()).foregroundStyle(.white)
-                Text(hint).font(.footnote).foregroundStyle(Theme.secondary).multilineTextAlignment(.center)
-            }
-        }
-    }
-}
-
-/// R-R beats received in the running phase, and a warning when pulse arrives without them.
-private struct PhaseBeatsNote: View {
-    let run: LiveRun
-
-    var body: some View {
-        if run.phaseLacksRR {
-            Label("Llega pulso pero sin intervalos R-R en esta fase: no servirá para el cálculo. Ajusta la pulsera.",
-                  systemImage: "exclamationmark.triangle")
-                .font(.caption).foregroundStyle(Theme.yellow)
-        } else {
-            Text("Latidos con R-R en esta fase: \(run.beatsInPhase())").font(.caption).foregroundStyle(Theme.tertiary)
-        }
-    }
-}
-
-/// Numbered steps of a guided test; done steps are ticked, the current one highlighted.
-private struct PhaseSteps: View {
-    let steps: [String]
-    let current: Int
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            ForEach(Array(steps.enumerated()), id: \.offset) { i, s in
-                HStack(spacing: 8) {
-                    Image(systemName: i < current ? "checkmark.circle.fill" : i == current ? "circle.inset.filled" : "circle")
-                        .foregroundStyle(i < current ? Theme.green : i == current ? Theme.link : Theme.tertiary)
-                    Text(s).font(.subheadline.weight(i == current ? .semibold : .regular))
-                        .foregroundStyle(i == current ? .white : i < current ? Theme.secondary : Theme.tertiary)
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
-    }
 }
 
 private extension View {
@@ -182,27 +105,6 @@ private func failure(_ outcome: LiveOutcome?) -> some View {
 private func cancelButton(_ model: AppModel) -> some View {
     Button("Cancelar test") { model.cancelLiveTest() }
         .buttonStyle(SecondaryCapsuleStyle())
-}
-
-/// Live heart rate while a test runs: the heart only beats with fresh data.
-private struct LiveHRReadout: View {
-    @EnvironmentObject var model: AppModel
-    @ObservedObject private var liveFeed = AppModel.shared.live
-
-    var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { _ in
-            let fresh = model.liveToolBlocker == nil
-            VStack(spacing: 6) {
-                BeatingHeart(bpm: fresh ? model.liveHR : nil, color: fresh ? Theme.red : Theme.secondary).frame(width: 64, height: 64)
-                Text("\(fresh ? model.liveHR.map(String.init) ?? "--" : "--") lpm")
-                    .scaledFont(52, weight: .bold, design: .rounded, relativeTo: .largeTitle, maxScale: 1.3).monospacedDigit()
-                    .foregroundStyle(fresh ? .white : Theme.secondary)
-                if !fresh, let at = model.lastLiveAt {
-                    Text("Sin señal desde las \(Fmt.clock(at))").font(.caption).foregroundStyle(Theme.yellow)
-                }
-            }
-        }
-    }
 }
 
 // MARK: - Running test banner

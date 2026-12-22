@@ -88,28 +88,6 @@ struct ConnectionStatus: Equatable {
     }
 }
 
-/// "● CONECTADA" pill. While busy the dot becomes a small pulse trace.
-struct ConnectionBadge: View {
-    let status: ConnectionStatus
-
-    var body: some View {
-        HStack(spacing: 7) {
-            if status.busy {
-                PulseLoader(phase: .running(progress: nil), style: .compact, tint: status.color)
-                    .frame(width: 22, height: 12)
-            } else {
-                Circle().fill(status.color).frame(width: 7, height: 7)
-            }
-            Caps(status.title, size: 11, color: status.color, weight: .semibold)
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .background(status.color.opacity(0.12), in: Capsule())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Pulsera: \(status.title)")
-    }
-}
-
 // MARK: - Empty / error / loading
 
 /// Nothing to show yet, with an optional way forward.

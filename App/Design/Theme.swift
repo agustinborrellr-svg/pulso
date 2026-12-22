@@ -148,39 +148,6 @@ struct SectionTitle: View {
     }
 }
 
-/// One-line strap status: link + data freshness + battery. Same wording as `ConnectionBadge`.
-struct StrapStatusLine: View {
-    @EnvironmentObject var model: AppModel
-
-    var body: some View {
-        let status = ConnectionStatus(model)
-        HStack(spacing: 6) {
-            Circle().fill(status.color).frame(width: 7, height: 7)
-            Text(status.line).font(.caption).foregroundStyle(Theme.secondary)
-            if let b = model.battery {
-                Image(systemName: BatteryGlyph.symbol(b, charging: model.charging == true)).font(.caption)
-                    .foregroundStyle(b < 20 ? Theme.red : Theme.secondary)
-                Text("\(Int(b))%").font(.caption).monospacedDigit().foregroundStyle(Theme.secondary)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(status.accessibilityText(battery: model.battery))
-    }
-}
-
-enum BatteryGlyph {
-    static func symbol(_ b: Double, charging: Bool) -> String {
-        if charging { return "battery.100.bolt" }
-        switch b {
-        case ..<15: return "battery.0"
-        case ..<40: return "battery.25"
-        case ..<65: return "battery.50"
-        case ..<90: return "battery.75"
-        default: return "battery.100"
-        }
-    }
-}
-
 /// Horizontal stacked bar of minutes per zone / stage.
 struct StackedBar: View {
     let parts: [(value: Double, color: Color)]

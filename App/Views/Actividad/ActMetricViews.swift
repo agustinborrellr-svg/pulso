@@ -137,6 +137,10 @@ struct ZonesDetailView: View {
                         .cornerRadius(3)
                 }
             }
+            .scrubbable(bars.enumerated().map { i, b in
+                ScrubPoint(x: i, value: b.light + b.hard,
+                           label: (period == .week ? "" : "Desde ") + DSFmt.dayMonth(b.label))
+            }, color: DS.zone(5), dot: false, format: { DSFmt.duration($0) })
             .chartXScale(domain: -0.6...(Double(bars.count) - 0.4))
             .chartYScale(domain: 0...(top / 60) * 1.1)
             .chartXAxis {
@@ -245,6 +249,9 @@ struct LoadDetailView: View {
                     PointMark(x: .value("d", pts.count - 1), y: .value("v", l.atl)).foregroundStyle(DS.act).symbolSize(40)
                 }
             }
+            .scrubbable(pts.enumerated().map { i, p in
+                ScrubPoint(x: i, value: p.atl, label: "aguda · crónica \(Int(p.ctl.rounded())) · " + DSFmt.dayMonth(p.day))
+            }, color: DS.act, format: { "\(Int($0.rounded()))" })
             .chartXScale(domain: 0...max(1, pts.count - 1))
             .chartYScale(domain: lo...max(hi, lo + 1))
             .chartXAxis(.hidden)

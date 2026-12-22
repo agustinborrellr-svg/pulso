@@ -90,6 +90,8 @@ struct HoyPulseAgeView: View {
                         }
                 }
             }
+            .scrubbable(pts.map { ScrubPoint(x: $0.date, value: $0.age, label: ScrubLabel.week($0.date)) },
+                        color: DS.bien, format: { Fmt.dec($0) + " años" })
             .chartYScale(domain: lo...hi)
             .chartXAxis {
                 AxisMarks(values: .stride(by: .month)) { v in

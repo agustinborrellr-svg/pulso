@@ -119,6 +119,8 @@ struct ActHRChart: View {
                             .symbol { ZStack { Circle().fill(color.opacity(0.3)).frame(width: 18, height: 18); Circle().fill(color).frame(width: 8, height: 8) } }
                     }
                 }
+                .scrubbable(points.map { ScrubPoint(x: $0.t, value: $0.v, label: ScrubLabel.time($0.t)) },
+                            color: color, format: { "\(Int($0.rounded())) lpm" })
                 .chartYScale(domain: lo...hi)
                 .chartXAxis(.hidden)
                 .chartYAxis {

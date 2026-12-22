@@ -388,28 +388,3 @@ struct PlanEditor: View {
     }
 }
 
-/// Small summary on Inicio.
-struct PlanSummaryCard: View {
-    @EnvironmentObject var model: AppModel
-
-    var body: some View {
-        let p = model.planProgress
-        NavigationLink { WeeklyPlanView() } label: {
-            PCard {
-                CardHeader(title: "Plan semanal", chevron: true)
-                if p.isEmpty {
-                    Text("Ponte metas para esta semana: esfuerzo, sueño, pasos o hábitos.").font(.subheadline).foregroundStyle(Theme.secondary)
-                } else {
-                    let met = p.filter(\.met).count
-                    Text("\(met) de \(p.count) metas cumplidas").font(.headline).foregroundStyle(.white)
-                    HStack(spacing: 4) {
-                        ForEach(p, id: \.goal.id) { g in
-                            Capsule().fill([Theme.worse, Color(white: 0.7), Theme.better][g.level]).frame(height: 5)
-                        }
-                    }
-                }
-            }
-        }
-        .buttonStyle(.plain)
-    }
-}

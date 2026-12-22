@@ -305,6 +305,11 @@ struct HRHistoryChart: View {
                 }
             }
         }
+        .scrubbable(series.points.map { p in
+            let mid = Date(timeIntervalSince1970: TimeInterval(p.start) + Double(series.width) / 2)
+            let when = series.to - series.from > 86_400 ? ScrubLabel.day(mid) + " " + ScrubLabel.time(mid) : ScrubLabel.time(mid)
+            return ScrubPoint(x: mid, value: p.mean, label: "\(p.min)–\(p.max) · " + when)
+        }, color: Theme.red, format: { "\(Int($0.rounded())) lpm" })
         .chartXScale(domain: from...to)
         .chartYScale(domain: lo...hi)
         .chartYAxis {

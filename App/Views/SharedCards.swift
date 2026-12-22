@@ -55,60 +55,6 @@ struct ImpactBar: View {
     }
 }
 
-struct JournalCard: View {
-    @EnvironmentObject var model: AppModel
-    let day: String
-    @State private var expanded = false
-
-    var body: some View {
-        let entries = model.journal(for: day)
-        Card {
-            Button {
-                withAnimation { expanded.toggle() }
-            } label: {
-                HStack {
-                    SectionTitle(title: "Diario", subtitle: entries.isEmpty ? "¿Qué hiciste hoy? Aprende qué te afecta" : "\(entries.count) registrados")
-                    Spacer()
-                    Image(systemName: expanded ? "chevron.up" : "chevron.down").foregroundStyle(Theme.secondary)
-                }
-            }
-            .buttonStyle(.plain)
-            if expanded {
-                FlowChips(day: day, entries: entries)
-            }
-        }
-    }
-}
-
-struct FlowChips: View {
-    @EnvironmentObject var model: AppModel
-    let day: String
-    let entries: [String: Double]
-
-    var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 8)], spacing: 8) {
-            ForEach(JournalCatalog.items) { item in
-                let on = (entries[item.key] ?? 0) > 0
-                Button {
-                    model.setJournal(day: day, key: item.key, on: !on)
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: item.icon)
-                        Text(item.label).lineLimit(1).minimumScaleFactor(0.8)
-                        Spacer(minLength: 0)
-                    }
-                    .font(.caption.weight(.semibold))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 9)
-                    .foregroundStyle(on ? Color.black : Color.white)
-                    .background(on ? Theme.green : Theme.cardHighlight, in: RoundedRectangle(cornerRadius: 10))
-                }
-                .buttonStyle(.plain)
-            }
-        }
-    }
-}
-
 /// Tonight's alarm, and big snooze / stop buttons while it rings.
 struct AlarmBanner: View {
     @EnvironmentObject var model: AppModel

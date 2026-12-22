@@ -40,46 +40,6 @@ extension VitalReading {
     var monitorIcon: String { level == .green || level == .none ? "checkmark" : "exclamationmark" }
 }
 
-/// Inicio's half-width health monitor: a check or a warning for each vital of last night. Opens the monitor page.
-struct HomeHealthMonitorTile: View {
-    @EnvironmentObject var model: AppModel
-
-    var body: some View {
-        let all = model.vitalReadings()
-        let readings = HealthMonitorView.order.compactMap { id in all.first { $0.id == id } }
-        NavigationLink { HealthMonitorView() } label: {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Caps("Monitor de salud", size: 10.5, weight: .semibold)
-                    Spacer()
-                    Image(systemName: "chevron.right").font(.caption2.weight(.bold)).foregroundStyle(Theme.tertiary)
-                }
-                HStack(spacing: 0) {
-                    ForEach(readings) { r in
-                        VStack(spacing: 6) {
-                            Image(systemName: r.icon).font(.caption).foregroundStyle(Theme.secondary)
-                            Image(systemName: r.monitorIcon).font(.system(size: 9, weight: .heavy)).foregroundStyle(r.color)
-                                .frame(width: 18, height: 18)
-                                .background(r.color.opacity(0.2), in: RoundedRectangle(cornerRadius: 4, style: .continuous))
-                        }
-                        .frame(maxWidth: .infinity)
-                    }
-                }
-                // Only the icons and their marks: a line of text made the tile taller than the stress one beside it.
-                if readings.isEmpty {
-                    Text("Tras tu primera noche con la pulsera")
-                        .scaledFont(11, weight: .medium, relativeTo: .caption1).foregroundStyle(Theme.secondary).lineLimit(2)
-                }
-            }
-            .padding(12)
-            // Fills the row's height: side by side on Inicio, both tiles are always the size of the taller one.
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        }
-        .buttonStyle(.plain)
-    }
-}
-
 /// "MONITOR DE SALUD": your pulse live, a tile per vital of last night and the printable report. A tile opens its
 /// panel, and the panel its trends.
 struct HealthMonitorView: View {

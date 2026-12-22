@@ -405,34 +405,6 @@ struct SuenoStepper: View {
     }
 }
 
-/// Lays children left to right and wraps (journal chips).
-struct SuenoFlow: Layout {
-    var spacing: CGFloat = 8
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let width = proposal.width ?? 340
-        var x: CGFloat = 0, y: CGFloat = 0, row: CGFloat = 0
-        for s in subviews {
-            let size = s.sizeThatFits(.unspecified)
-            if x > 0 && x + size.width > width { x = 0; y += row + spacing; row = 0 }
-            x += size.width + spacing
-            row = max(row, size.height)
-        }
-        return CGSize(width: width, height: y + row)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        var x = bounds.minX, y = bounds.minY, row: CGFloat = 0
-        for s in subviews {
-            let size = s.sizeThatFits(.unspecified)
-            if x > bounds.minX && x + size.width > bounds.maxX { x = bounds.minX; y += row + spacing; row = 0 }
-            s.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
-            x += size.width + spacing
-            row = max(row, size.height)
-        }
-    }
-}
-
 /// Seven (or thirty) nights of hours as bars over the «tu normal» band, the shown night in violet.
 struct SuenoNightBars: View {
     struct Bar: Identifiable {
@@ -474,6 +446,11 @@ struct SuenoNightBars: View {
                 }
             }
         }
+        .scrubbable(bars.compactMap { b in
+            b.minutes.map { m in
+                ScrubPoint(x: b.day, value: m, label: (b.mark.map { "de \(DSFmt.duration($0)) · " } ?? "") + DSFmt.dayMonth(b.day))
+            }
+        }, color: DS.sueno, dot: false, format: { DSFmt.duration($0) })
         .chartYScale(domain: lo...max(hi, lo + 60))
         .chartXScale(domain: bars.map(\.day))
         .chartYAxis {

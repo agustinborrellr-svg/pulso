@@ -263,6 +263,9 @@ struct HRVTrendCard: View {
                     PointMark(x: .value("Día", DayKey.date(last.day) ?? Date()), y: .value("VFC", last.rolling))
                         .foregroundStyle(color(last.status)).symbolSize(70)
                 }
+                .scrubbable(s.compactMap { p in
+                    DayKey.date(p.day).map { ScrubPoint(x: $0, value: p.rolling, label: "media 7 noches · " + ScrubLabel.day($0)) }
+                }, color: Theme.hrv, format: { "\(Int($0.rounded())) ms" })
                 .chartYScale(domain: .automatic(includesZero: false))
                 .frame(height: 150)
                 Text("Una noche suelta dice poco; lo que importa es si tu media de 7 noches sale de la banda gris.")

@@ -479,17 +479,6 @@ struct ShareRangeBar: View {
     }
 }
 
-/// One stage across the night: filled where it happens, hatched elsewhere.
-struct StageStrip: View {
-    let session: SleepSession
-    let stage: SleepStage
-    let active: Bool
-
-    var body: some View {
-        SuenoStageStrip(session: session, filled: { $0 == stage }, color: active ? DS.stage(stage) : DS.fill2)
-    }
-}
-
 /// Asleep (or awake) minutes as a strip.
 struct AsleepStrip: View {
     let session: SleepSession

@@ -123,6 +123,10 @@ struct TuBatteryView: View {
                         .foregroundStyle(DS.t1).symbolSize(28)
                 }
             }
+            .scrubbable(pts.filter { $0.t >= from }.map { p in
+                let d = date(p.t)
+                return ScrubPoint(x: d, value: Double(p.pct), label: period == .day ? ScrubLabel.time(d) : ScrubLabel.day(d) + " " + ScrubLabel.time(d))
+            }, color: DS.t1, format: { "\(Int($0)) %" })
             .chartXScale(domain: date(from)...date(now))
             .chartYScale(domain: 0...122)
             .chartYAxis {

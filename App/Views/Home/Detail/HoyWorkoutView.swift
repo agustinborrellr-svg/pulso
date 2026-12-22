@@ -211,6 +211,9 @@ struct HoyWorkoutView: View {
                 }
                 RuleMark(x: .value("s", 60)).lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 3])).foregroundStyle(DS.t3)
             }
+            .scrubbable(rec.curve.map { p in
+                ScrubPoint(x: p.t, value: p.hr, label: p.t < 60 ? "a los \(p.t) s" : "a los \(p.t / 60):\(String(format: "%02d", p.t % 60)) min")
+            }, color: DS.cor, format: { "\(Int($0.rounded())) lpm" })
             .chartYScale(domain: .automatic(includesZero: false))
             .chartYAxis(.hidden)
             .chartXAxis {
