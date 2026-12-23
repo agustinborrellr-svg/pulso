@@ -1,0 +1,8 @@
+commit=4be6b04d8297fe9c66944adc8a23523d460cab0d
+run=https://github.com/agustinborrellr-svg/pulso/actions/runs/51307095421
+date=2026-12-23T11:02:29Z
+tests=success
+build=success
+package=success
+ipa_bytes=8985374
+ipa_sha256=3194ba84bc9c2c63166441977961148be1dc066254219329dde7f686a12b6a25

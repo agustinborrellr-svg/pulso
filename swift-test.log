@@ -1,0 +1,400 @@
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+1 | class NSLock {
+2 | open func unlock()}
+  |           `- note: 'unlock()' declared here
+3 | 
+
+/Users/runner/work/pulso/pulso/Packages/PulseKit/Sources/PulseIntegrations/Strava.swift:299:18: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+297 |         lock.unlock()
+298 |         defer {
+299 |             lock.lock()
+    |                  `- warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+300 |             refreshTask = nil
+301 |             lock.unlock()
+
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+1 | class NSLock {
+2 | open func lock()}
+  |           `- note: 'lock()' declared here
+3 | 
+
+/Users/runner/work/pulso/pulso/Packages/PulseKit/Sources/PulseIntegrations/Strava.swift:301:18: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+299 |             lock.lock()
+300 |             refreshTask = nil
+301 |             lock.unlock()
+    |                  `- warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+302 |         }
+303 |         do {
+
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+1 | class NSLock {
+2 | open func unlock()}
+  |           `- note: 'unlock()' declared here
+3 | 
+[23/27] Compiling PulseECG ECGAnalysis.swift
+[24/28] Compiling PulseIntegrationsTests IntegrationsTests.swift
+/Users/runner/work/pulso/pulso/Packages/PulseKit/Tests/PulseIntegrationsTests/IntegrationsTests.swift:21:14: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 19 | 
+ 20 |     func send(_ request: URLRequest) async throws -> (Data, Int) {
+ 21 |         lock.lock(); defer { lock.unlock() }
+    |              `- warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 22 |         requests.append(request)
+ 23 |         guard !responses.isEmpty else { return (Data(), 500) }
+
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+1 | class NSLock {
+2 | open func lock()}
+  |           `- note: 'lock()' declared here
+3 | 
+
+/Users/runner/work/pulso/pulso/Packages/PulseKit/Tests/PulseIntegrationsTests/IntegrationsTests.swift:21:35: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 19 | 
+ 20 |     func send(_ request: URLRequest) async throws -> (Data, Int) {
+ 21 |         lock.lock(); defer { lock.unlock() }
+    |                                   `- warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 22 |         requests.append(request)
+ 23 |         guard !responses.isEmpty else { return (Data(), 500) }
+
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+1 | class NSLock {
+2 | open func unlock()}
+  |           `- note: 'unlock()' declared here
+3 | 
+[25/28] Compiling PulseECGTests ECGTests.swift
+[26/28] Compiling PulseAnalytics Activity.swift
+[27/31] Compiling PulseFeatures Alarms.swift
+[28/32] Compiling PulseFeaturesTests BatteryLogTests.swift
+[29/32] Compiling PulseIntelligence Behaviors.swift
+[30/33] Compiling PulseIntelligenceTests AnalysisHonestyTests.swift
+[31/33] Compiling PulseAnalyticsTests AnalysisToolsTests.swift
+/Users/runner/work/pulso/pulso/Packages/PulseKit/Tests/PulseAnalyticsTests/RealDataReplayTests.swift:39:97: warning: left side of nil coalescing operator '??' has non-optional type 'Double', so the right side is never used
+37 |         }
+38 |         for w in try db.workouts(from: bounds.first, to: bounds.last + 60) {
+39 |             print("WORKOUT \(t(w.start))–\(t(w.end)) \(w.sport) \(w.source) strain \(w.strain ?? -1)")
+   |                                                                                               `- warning: left side of nil coalescing operator '??' has non-optional type 'Double', so the right side is never used
+40 |         }
+41 |         let merged = HistoryMerge.days(measured: days, imported: try db.importedDays(), profile: db.profile)
+[32/34] Compiling PulseKitPackageTests runner.swift
+[32/34] Write Objects.LinkFileList
+[33/34] Linking PulseKitPackageTests
+Build complete! (85.25s)
+[1/316] Testing PulseIntelligenceTests.AnalysisHonestyTests/testCardiacCostComparesCompleteDaysOnly
+[2/316] Testing PulseIntelligenceTests.AnalysisHonestyTests/testCoherenceExplainsItselfHonestly
+[3/316] Testing PulseIntelligenceTests.AnalysisHonestyTests/testCeilingKeepsDaysThatNeverRecover
+[4/316] Testing PulseIntelligenceTests.AnalysisHonestyTests/testFisherInterval
+[5/316] Testing PulseIntelligenceTests.AnalysisHonestyTests/testEveryMetricHasItsGuide
+[6/316] Testing PulseIntelligenceTests.AnalysisHonestyTests/testCoherenceSaysWhichSignalLastNightLacks
+[7/316] Testing PulseIntelligenceTests.AnalysisHonestyTests/testImportedJournalPairsWithTheFollowingRecovery
+[8/316] Testing PulseIntelligenceTests.AnalysisHonestyTests/testOverloadIsCensoredNotDropped
+[9/316] Testing PulseIntelligenceTests.AnalysisHonestyTests/testRareHabitStaysOutOfTheSimulator
+[10/316] Testing PulseAnalyticsTests.AnalysisToolsTests/testMonthlyReport
+[11/316] Testing PulseAnalyticsTests.AnalysisToolsTests/testRelation
+[12/316] Testing PulseAnalyticsTests.AnalysisToolsTests/testStreaksAndRecords
+[13/316] Testing PulseAnalyticsTests.AnalysisToolsTests/testWaterfallAddsUpToTheScore
+[14/316] Testing PulseIntelligenceTests.AnalysisHonestyTests/testHabitsCompareOnlyDaysTheQuestionWasAsked
+[15/316] Testing PulseIntelligenceTests.AnalysisHonestyTests/testMultipleComparisonsGuard
+[16/316] Testing PulseAnalyticsTests.AnalyticsTests/testHRVMath
+[17/316] Testing PulseAnalyticsTests.AnalyticsTests/testInsights
+[18/316] Testing PulseAnalyticsTests.AnalyticsTests/testRealWhoopExportIfAvailable
+[19/316] Testing PulseAnalyticsTests.AnalyticsTests/testJournalLabelHidesImportPrefix
+[20/316] Testing PulseAnalyticsTests.AnalyticsTests/testRespiratoryRateFromRSA
+[21/316] Testing PulseAnalyticsTests.AnalyticsTests/testRecoveryRespondsToHRV
+[22/316] Testing PulseAnalyticsTests.AnalyticsTests/testRRRunsBreakOnMissedBeatButNotOnEmptySeconds
+[23/316] Testing PulseAnalyticsTests.AnalyticsTests/testStrainScale
+[24/316] Testing PulseAnalyticsTests.AnalyticsTests/testWhoopCSVImport
+[25/316] Testing PulseAnalyticsTests.AnalyticsTests/testWhoopExportAllFilesTogether
+[26/316] Testing PulseAnalyticsTests.AnalyticsTests/testWhoopExportAnySubsetWorks
+[27/316] Testing PulseAnalyticsTests.AnalyticsTests/testWhoopExportRecognisesSpanishFiles
+[28/316] Testing PulseAnalyticsTests.AnalyticsTests/testWhoopTimeZones
+[29/316] Testing PulseAnalyticsTests.AnalyticsTests/testWhoopImportTwiceChangesNothing
+[30/316] Testing PulseAnalyticsTests.ArousalTests/testAPulseRiseKeepsTheWake
+[31/316] Testing PulseAnalyticsTests.ArousalTests/testMovementKeepsTheWake
+[32/316] Testing PulseAnalyticsTests.ArousalTests/testNoDeepSleepRightAfterFallingAsleep
+[33/316] Testing PulseAnalyticsTests.ArousalTests/testStillWakeWithoutAPulseRiseIsLightSleep
+[34/316] Testing PulseAnalyticsTests.ArousalTests/testWakeAtTheEdgesIsLeftAlone
+[35/316] Testing PulseStoreTests.BackupArchiveTests/testArchiveIsRefreshedWhenAValueChangesWithoutChangingAnyCount
+[36/316] Testing PulseStoreTests.BackupArchiveTests/testArchiveIsRewrittenWhenItsMonthGetsMoreSecondsAndNeverShrinks
+[37/316] Testing PulseStoreTests.BackupArchiveTests/testDamagedArchiveIsSetAsideNotDeleted
+[38/316] Testing PulseStoreTests.BackupArchiveTests/testEraseTwiceNeverLosesCurrentMonthSeconds
+[39/316] Testing PulseStoreTests.BackupArchiveTests/testMonthArchiveHoldsOnlyThatMonthAndPassesIntegrity
+[40/316] Testing PulseStoreTests.BackupArchiveTests/testPolicyParsesNewAndOldNames
+[41/316] Testing PulseStoreTests.BackupArchiveTests/testMonthBoundariesFollowTheLocalCalendarAcrossDaylightSaving
+[42/316] Testing PulseStoreTests.BackupArchiveTests/testRestoreMergeBringsBackSecondsFromArchivesAndTheReplacedDatabase
+[43/316] Testing PulseStoreTests.BackupArchiveTests/testRestoreMergeBringsBackWhatYouWroteAfterTheCopy
+[44/316] Testing PulseStoreTests.BackupArchiveTests/testRetentionNeverPrunesSecondsOfAMonthWithoutItsArchive
+[45/316] Testing PulseStoreTests.BackupArchiveTests/testRotationKeepsFullSafetyCopiesByCountAndNeverDeletesArchives
+[46/316] Testing PulseFeaturesTests.BatteryLogTests/testAppendSkipsRepeatsAndOldReadings
+[47/316] Testing PulseStoreTests.BackupArchiveTests/testWeeklyCopyHoldsCurrentMonthSecondsAndEverythingElse
+[48/316] Testing PulseFeaturesTests.BatteryLogTests/testDrainNeedsEnoughTime
+[49/316] Testing PulseFeaturesTests.BatteryLogTests/testDrainFindsAChargeSeenInSmallSteps
+[50/316] Testing PulseFeaturesTests.BatteryLogTests/testDrainSinceLastChargeSplitsLiveAndIdle
+[51/316] Testing PulseFeaturesTests.BatteryLogTests/testJitterAndSteppedChargeDoNotInflateThePace
+[52/316] Testing PulseIntelligenceTests.BehaviorsTests/testAutomaticAndJournalBehaviours
+[53/316] Testing PulseFeaturesTests.BatteryLogTests/testSmallWobblesAreNotCharges
+[54/316] Testing PulseIntelligenceTests.BehaviorsTests/testWorkoutTiming
+[55/316] Testing PulseAnalyticsTests.BreathworkTests/testActivityNamesAreTheBreathingActivities
+[56/316] Testing PulseAnalyticsTests.BreathworkTests/testAlertRoundsCountDownAndEndInAHold
+[57/316] Testing PulseAnalyticsTests.BreathworkTests/testStressAlertFromDownloadedMinutes
+[58/316] Testing PulseAnalyticsTests.BreathworkTests/testSummaryOfASession
+[59/316] Testing PulseAnalyticsTests.BreathworkTests/testStressAlertNeedsFiveStillHighMinutesAndAQuietHour
+[60/316] Testing PulseStoreTests.CalendarDayTests/testDayBoundsLastTwentyThreeAndTwentyFiveHoursWhenTheClocksChange
+[61/316] Testing PulseAnalyticsTests.BreathworkTests/testTimedSessionsLastTheChosenMinutes
+[62/316] Testing PulseStoreTests.CalendarDayTests/testWeeklyMeansFollowCalendarWeeksAcrossTheAutumnChange
+[63/316] Testing PulseStoreTests.CalendarDayTests/testWeeklyMeansFollowCalendarWeeksAcrossTheSpringChange
+[64/316] Testing PulseAnalyticsTests.CoachingTests/testBedtimePlan
+[65/316] Testing PulseAnalyticsTests.CoachingTests/testCoachTargets
+[66/316] Testing PulseAnalyticsTests.CoachingTests/testCycleTrackerFindsBiphasicShift
+[67/316] Testing PulseAnalyticsTests.CoachingTests/testIllnessAlertNeedsSeveralSignals
+[68/316] Testing PulseAnalyticsTests.CoachingTests/testImportedDaysWithoutZonesStillCount
+[69/316] Testing PulseAnalyticsTests.CoachingTests/testSleepGoalWaitsForNeed
+[70/316] Testing PulseAnalyticsTests.CoachingTests/testStrainLoadInverse
+[71/316] Testing PulseAnalyticsTests.CoachingTests/testSmartWakeWaitsInDeepSleepAndWakesOnMovement
+[72/316] Testing PulseAnalyticsTests.CoachingTests/testTrends
+[73/316] Testing PulseAnalyticsTests.CoachingTests/testTrainingLoadStatus
+[74/316] Testing PulseAnalyticsTests.CoachingTests/testWorkoutMerge
+[75/316] Testing PulseAnalyticsTests.CoachingTests/testWeeklySummary
+[76/316] Testing PulseAnalyticsTests.CycleAndPressureTests/testBloodPressure
+[77/316] Testing PulseStoreTests.ColumnMigrationTests/testAddColumnOnAnUpdatedDatabaseKeepsOldAndNewInsertsWorking
+[78/316] Testing PulseAnalyticsTests.CycleAndPressureTests/testPeriodAverages
+[79/316] Testing PulseAnalyticsTests.CycleAndPressureTests/testCyclePhases
+[80/316] Testing PulseAnalyticsTests.DaytimeNapRuleTests/testARealNapIsTaken
+[81/316] Testing PulseAnalyticsTests.DaytimeNapRuleTests/testWatchingTVWithLowHeartRateIsRejected
+[82/316] Testing PulseAnalyticsTests.AnalyticsTests/testFullPipelineOnSyntheticWeek
+[83/316] Testing PulseFeaturesTests.DoubleTapTests/testOldSettingsStillDecode
+[84/316] Testing PulseFeaturesTests.DoubleTapTests/testRoutingNewActions
+[85/316] Testing PulseFeaturesTests.DoubleTapTests/testWebhookRequest
+[86/316] Testing PulseECGTests.ECGTests/testAtrialFibrillationLooksIrregular
+[87/316] Testing PulseECGTests.ECGTests/testBigeminyLeavesTooFewCleanIntervalsToJudge
+[88/316] Testing PulseECGTests.ECGTests/testBradyAndTachy
+[89/316] Testing PulseECGTests.ECGTests/testMGDecoderIsInertUntilConfigured
+[90/316] Testing PulseECGTests.ECGTests/testNoiseAndFlatlineAreInconclusive
+[91/316] Testing PulseECGTests.ECGTests/testPDFReportIsValid
+[92/316] Testing PulseECGTests.ECGTests/testRPeaksLandOnTheRWave
+[93/316] Testing PulseECGTests.ECGTests/testSessionBuilder
+[94/316] Testing PulseECGTests.ECGTests/testSinusRhythmDetected
+[95/316] Testing PulseECGTests.ECGTests/testSinusTachycardiaAbove160IsAHighRateNotInconclusive
+[96/316] Testing PulseFeaturesTests.FeaturesTests/testAlarmDecodingIsTolerant
+[97/316] Testing PulseFeaturesTests.FeaturesTests/testAlarmDecodingSurvivesUnknownEnumCases
+[98/316] Testing PulseFeaturesTests.FeaturesTests/testAlertPreferencesCodable
+[99/316] Testing PulseFeaturesTests.FeaturesTests/testBedtimeScheduledAndQuietHoursDeferral
+[100/316] Testing PulseFeaturesTests.FeaturesTests/testCustomHapticFrameMatchesKnownBuzz
+[101/316] Testing PulseFeaturesTests.FeaturesTests/testDaysText
+[102/316] Testing PulseFeaturesTests.FeaturesTests/testDSTDayKeepsLocalAlarmTime
+[103/316] Testing PulseFeaturesTests.FeaturesTests/testFixedSessionRingsAtTimeAndBuzzesOnSchedule
+[104/316] Testing PulseFeaturesTests.FeaturesTests/testGestureRouting
+[105/316] Testing PulseFeaturesTests.FeaturesTests/testHapticPlans
+[106/316] Testing PulseFeaturesTests.FeaturesTests/testIntervalRunnerCues
+[107/316] Testing PulseFeaturesTests.FeaturesTests/testMissedAlarmNeverRingsLate
+[108/316] Testing PulseFeaturesTests.FeaturesTests/testMorningReportAndIllness
+[109/316] Testing PulseFeaturesTests.FeaturesTests/testNextOccurrenceRespectsWeekdaysAndSkip
+[110/316] Testing PulseFeaturesTests.FeaturesTests/testPerDayTimes
+[111/316] Testing PulseFeaturesTests.FeaturesTests/testRingingWithoutAnswerAutoSnoozesThenHandsOverToPhone
+[112/316] Testing PulseFeaturesTests.FeaturesTests/testSmartSessionMonitorsSyncsAndWakesEarly
+[113/316] Testing PulseFeaturesTests.FeaturesTests/testSnoozeAndStopFlow
+[114/316] Testing PulseFeaturesTests.FeaturesTests/testStoppedSmartAlarmDoesNotRingAgainSameMorning
+[115/316] Testing PulseFeaturesTests.FeaturesTests/testStrainTargetAndOffWristAndInactivity
+[116/316] Testing PulseFeaturesTests.FeaturesTests/testUpcomingAndEarliestAmongMany
+[117/316] Testing PulseAnalyticsTests.FitnessFormulaTests/testCaloriesCurveAgainstTheOriginalStrapsWorkouts
+[118/316] Testing PulseAnalyticsTests.FitnessFormulaTests/testKeytelWithVO2max
+[119/316] Testing PulseAnalyticsTests.FitnessFormulaTests/testPassiveVO2MatchesTheOriginalBandNotUth
+[120/316] Testing PulseAnalyticsTests.FitnessFormulaTests/testPeakIsTheHighestThreeSecondMedian
+[121/316] Testing PulseAnalyticsTests.FitnessFormulaTests/testRunningVO2ReplacesRestingEstimate
+[122/316] Testing PulseAnalyticsTests.FitnessFormulaTests/testVO2maxFromRun
+[123/316] Testing PulseAnalyticsTests.HRVReplayTests/testNightHRVVariants
+[124/316] Testing PulseAnalyticsTests.HRVTrendTests/testRollingAverageAgainstSmallestWorthwhileChange
+[125/316] Testing PulseAnalyticsTests.HealthDaysTests/testAfternoonSleepIsNotANight
+[126/316] Testing PulseAnalyticsTests.HealthDaysTests/testOnlyDaysWithoutTheStrap
+[127/316] Testing PulseAnalyticsTests.HealthDaysTests/testTheNightComesFromOneSourceOnly
+[128/316] Testing PulseAnalyticsTests.HealthReportTests/testAerobicMinutesComeFromTheWorkoutZones
+[129/316] Testing PulseAnalyticsTests.HealthReportTests/testAMonthNeedsAWeekOfData
+[130/316] Testing PulseAnalyticsTests.HealthReportTests/testThirtyDaysInsideASixMonthWindow
+[131/316] Testing PulseIntelligenceTests.ImportedHistoryTests/testImportedHistoryFeedsIntelligenceAndVO2
+[132/316] Testing PulseIntelligenceTests.ImportedHistoryTests/testImportedNightKeepsStagesAndVitals
+[133/316] Testing PulseIntegrationsTests.IntegrationsTests/testAuthorizationStateGuardsTheCallback
+[134/316] Testing PulseIntegrationsTests.IntegrationsTests/testAuthorizeURLAndCallback
+[135/316] Testing PulseIntegrationsTests.IntegrationsTests/testDuplicateUploadAndErrors
+[136/316] Testing PulseIntegrationsTests.IntegrationsTests/testExpiredTokenRefreshesOnceForParallelCalls
+[137/316] Testing PulseIntegrationsTests.IntegrationsTests/testFirstImportPagesThroughEverything
+[138/316] Testing PulseIntegrationsTests.IntegrationsTests/testFITCRCProperty
+[139/316] Testing PulseIntegrationsTests.IntegrationsTests/testFITStructure
+[140/316] Testing PulseIntegrationsTests.IntegrationsTests/testFITWritesFileForPythonCheck
+[141/316] Testing PulseIntegrationsTests.IntegrationsTests/testHeartRateBroadcastRoundTrip
+[142/316] Testing PulseIntegrationsTests.IntegrationsTests/testRateLimitPausesFurtherRequests
+[143/316] Testing PulseIntegrationsTests.IntegrationsTests/testSportMapping
+[144/316] Testing PulseIntegrationsTests.IntegrationsTests/testTCXIsWellFormed
+[145/316] Testing PulseIntegrationsTests.IntegrationsTests/testTokenExchangeRefreshAndActivities
+[146/316] Testing PulseIntegrationsTests.IntegrationsTests/testTrackFromSamplesPrefersStoredSeconds
+[147/316] Testing PulseIntegrationsTests.IntegrationsTests/testUnauthorizedRefreshesAndRetriesThenDisconnectsCleanly
+[148/316] Testing PulseIntegrationsTests.IntegrationsTests/testUploadPollsUntilActivity
+[149/316] Testing PulseIntelligenceTests.IntelligenceTests/testDebtAccumulatesAndDecays
+[150/316] Testing PulseIntelligenceTests.IntelligenceTests/testDeviationFlagsIllnessAndUnusualCombinations
+[151/316] Testing PulseIntelligenceTests.IntelligenceTests/testHabitImpactWithInterval
+[152/316] Testing PulseIntelligenceTests.IntelligenceTests/testImportedNightsCountForTimingButNotForAwakenings
+[153/316] Testing PulseIntelligenceTests.IntelligenceTests/testLoadResponseMeasuresRecovery
+[154/316] Testing PulseIntelligenceTests.IntelligenceTests/testPredictorBeatsReferenceAndScenariosMoveTheRightWay
+[155/316] Testing PulseAnalyticsTests.DemoDataTests/testDemoFillsEveryScreen
+[156/316] Testing PulseAnalyticsTests.DemoDataTests/testDemoNumbersArePlausible
+[157/316] Testing PulseIntelligenceTests.IntelligenceTests/testSleepEffectsRecoversAwakeningCost
+[158/316] Testing PulseIntelligenceTests.IntelligenceTests/testSleepRegularityIndex
+[159/316] Testing PulseIntelligenceTests.IntelligenceTests/testWorkoutRecoveryCurveAndDrift
+[160/316] Testing PulseIntelligenceTests.IntelligenceTests/testStatisticsToolkit
+[161/316] Testing PulseAnalyticsTests.LiveMetricsTests/testLapsAndStrainInverse
+[162/316] Testing PulseAnalyticsTests.LiveMetricsTests/testCoherenceHighWhenBreathingSlowly
+[163/316] Testing PulseAnalyticsTests.LiveMetricsTests/testOrthostaticRiseAndRatio
+[164/316] Testing PulseAnalyticsTests.LiveMetricsTests/testPoincareSD1MatchesRMSSD
+[165/316] Testing PulseAnalyticsTests.LiveMetricsTests/testScanAgainstBaseline
+[166/316] Testing PulseAnalyticsTests.LiveMetricsTests/testRecoveryAndPeak
+[167/316] Testing PulseAnalyticsTests.LiveSessionTests/testBreathingSessionSummary
+[168/316] Testing PulseAnalyticsTests.LiveMetricsTests/testZoneGuard
+[169/316] Testing PulseAnalyticsTests.LiveSessionTests/testEmptyAndSparsePeriods
+[170/316] Testing PulseAnalyticsTests.LiveSessionTests/testHistoryBinsKeepGapsAndStats
+[171/316] Testing PulseAnalyticsTests.LiveSessionTests/testOrthostaticCoverageNamesThePhaseWithoutRR
+[172/316] Testing PulseAnalyticsTests.LiveSessionTests/testMergePrefersFullerSourceAndRebinAlignsToLocalTime
+[173/316] Testing PulseAnalyticsTests.LossyListTests/testEachVersionKeepsWhatItCannotRead
+[174/316] Testing PulseAnalyticsTests.LiveSessionTests/testRecoveryProblemSaysWhatWasMissing
+[175/316] Testing PulseAnalyticsTests.LossyListTests/testOneBadElementDoesNotEmptyTheList
+[176/316] Testing PulseAnalyticsTests.LossyListTests/testSavingKeepsUnreadableAsideAndAnotherVersionGetsThemBack
+[177/316] Testing PulseAnalyticsTests.MaxHRAnchorTests/testOneSpuriousPeakDoesNotSetTheMax
+[178/316] Testing PulseAnalyticsTests.LossyListTests/testSleepDecisionsAreNotCapped
+[179/316] Testing PulseAnalyticsTests.NightStatusTests/testMorningCoveredButNoSleepIsNotDetected
+[180/316] Testing PulseAnalyticsTests.NightStatusTests/testMorningWithoutDownloadedNightIsAwaitingData
+[181/316] Testing PulseAnalyticsTests.NightStatusTests/testStillAwakeAfterMidnightIsYesterdaysCycle
+[182/316] Testing PulseAnalyticsTests.NightStatusTests/testTodaysCycleIsAlwaysOK
+[183/316] Testing PulseAnalyticsTests.NightStatusTests/testUsesTheUsualWakeTime
+[184/316] Testing PulseIntelligenceTests.NumFormatTests/testGroupedMatchesSpanishWriting
+[185/316] Testing PulseAnalyticsTests.OtherExportsTests/testFitbitTakeout
+[186/316] Testing PulseAnalyticsTests.OtherExportsTests/testGarminExport
+[187/316] Testing PulseAnalyticsTests.OtherExportsTests/testOnlyUsefulFilesAreUnpacked
+[188/316] Testing PulseAnalyticsTests.OtherExportsTests/testOuraExport
+[189/316] Testing PulseAnalyticsTests.OtherExportsTests/testOuraRecordWrappedInQuotes
+[190/316] Testing PulseAnalyticsTests.OtherExportsTests/testStoreFillsAnEarlierImportWithoutLosingIt
+[191/316] Testing PulseAnalyticsTests.OtherExportsTests/testUnrelatedFilesAreNotRecognised
+[192/316] Testing PulseAnalyticsTests.PaceReplayTests/testPaceByWeek
+[193/316] Testing PulseECGTests.PhysioNetValidationTests/testAtrialFibrillationDetectionOnRealECGs
+[194/316] Testing PulseAnalyticsTests.PlanAndNormsTests/testNormalHelpers
+[195/316] Testing PulseAnalyticsTests.PlanAndNormsTests/testPlanProgress
+[196/316] Testing PulseAnalyticsTests.PlanAndNormsTests/testVO2Norms
+[197/316] Testing PulseAnalyticsTests.PlanAndNormsTests/testWeekStartsOnMonday
+[198/316] Testing PulseStoreTests.ProfileAgeTests/testWholeYearsFollowTheDecimalAgeNotTheFirstOfJanuary
+[199/316] Testing WhoopProtocolTests.ProtocolTests/testChecksumStandardVectors
+[200/316] Testing WhoopProtocolTests.ProtocolTests/testClientHelloIsByteIdentical
+[201/316] Testing WhoopProtocolTests.ProtocolTests/testClockPayloadLayout
+[202/316] Testing WhoopProtocolTests.ProtocolTests/testCorruptFrameIsIgnoredByOffload
+[203/316] Testing WhoopProtocolTests.ProtocolTests/testDeframerReassemblesFragmentsAndSkipsGarbage
+[204/316] Testing WhoopProtocolTests.ProtocolTests/testForbiddenOpcodesCannotBeBuilt
+[205/316] Testing WhoopProtocolTests.ProtocolTests/testGen5CommandsArePaddedToFourBytes
+[206/316] Testing WhoopProtocolTests.ProtocolTests/testGetDataRangeCarriesExplicitRequestByte
+[207/316] Testing WhoopProtocolTests.ProtocolTests/testHapticRepeatByteCountsPulsesAfterTheFirst
+[208/316] Testing WhoopProtocolTests.ProtocolTests/testHelloDecode
+[209/316] Testing WhoopProtocolTests.ProtocolTests/testNegativeSkinTemperatureIsNotMisreadAsHot
+[210/316] Testing WhoopProtocolTests.ProtocolTests/testOffloadSessionChunksAndCompletes
+[211/316] Testing WhoopProtocolTests.ProtocolTests/testPublishedReferenceFrameValidates
+[212/316] Testing WhoopProtocolTests.ProtocolTests/testRealHistoryEndGivesTokenAndAck
+[213/316] Testing WhoopProtocolTests.ProtocolTests/testRealtimeDecode
+[214/316] Testing WhoopProtocolTests.ProtocolTests/testRealV18RecordDecodes
+[215/316] Testing WhoopProtocolTests.ProtocolTests/testRecordWithResetClockIsKeptRawNotDecoded
+[216/316] Testing WhoopProtocolTests.ProtocolTests/testSendHistoricalDataCarriesExplicitRequestByte
+[217/316] Testing WhoopProtocolTests.ProtocolTests/testStandardHeartRateMeasurement
+[218/316] Testing WhoopProtocolTests.ProtocolTests/testUndecodedHistoryRecordsTravelWithTheirChunk
+[219/316] Testing PulseAnalyticsTests.PublishedFormulasTests/testBaselineWeighsRecentNights
+[220/316] Testing PulseAnalyticsTests.PublishedFormulasTests/testConsistencyIsStateMatchingAtClockTime
+[221/316] Testing PulseAnalyticsTests.PublishedFormulasTests/testDebtAndSleepScoreFits
+[222/316] Testing PulseAnalyticsTests.PublishedFormulasTests/testPlannerGoals
+[223/316] Testing PulseAnalyticsTests.PublishedFormulasTests/testRecoveryFollowsTheFittedModel
+[224/316] Testing PulseAnalyticsTests.PublishedFormulasTests/testStrainSleepNeedMatchesTheAPIExample
+[225/316] Testing PulseAnalyticsTests.PublishedFormulasTests/testWeightedMedianAndRegression
+[226/316] Testing PulseAnalyticsTests.PublishedFormulasTests/testZonesFollowTheWhitePaper
+[227/316] Testing PulseAnalyticsTests.PulseAgeTests/testAHabitMeasuredOnlyLatelyStillCounts
+[228/316] Testing PulseAnalyticsTests.PulseAgeTests/testHealthyHabitsMakeYouYounger
+[229/316] Testing PulseAnalyticsTests.PulseAgeTests/testImportedDaysUseWorkouts
+[230/316] Testing PulseAnalyticsTests.PulseAgeTests/testRecentMonthSetsThePace
+[231/316] Testing PulseAnalyticsTests.PulseAgeTests/testTheOriginalAppsBreakdown
+[232/316] Testing PulseAnalyticsTests.PulseAgeTests/testTooLittleDataGivesNoAge
+[233/316] Testing PulseAnalyticsTests.PulseAgeTests/testWhitePaperMedianMembers
+[234/316] Testing PulseAnalyticsTests.PulseAgeTests/testYearsFollowTheWhitePaper
+[235/316] Testing PulseAnalyticsTests.RRCorrectionTests/testCleanRhythmIsUntouched
+[236/316] Testing PulseAnalyticsTests.RRCorrectionTests/testEctopicMissedAndExtraBeatsAreCorrected
+[237/316] Testing PulseAnalyticsTests.RealDataReplayTests/testReplayRealBackup
+[238/316] Testing PulseAnalyticsTests.RejectedWorkoutTests/testADeletedAutoWorkoutStaysDeleted
+[239/316] Testing PulseAnalyticsTests.RejectedWorkoutTests/testLowMotionWithHighHRIsNotCalledCycling
+[240/316] Testing PulseAnalyticsTests.RelationByDateTests/testNextDayPairsByDateAcrossGaps
+[241/316] Testing PulseIntelligenceTests.IntelligenceTests/testReportOnDemoData
+[242/316] Testing PulseAnalyticsTests.SleepConfidenceNapTests/testDecisionsMatchByOverlap
+[243/316] Testing PulseAnalyticsTests.SleepConfidenceNapTests/testAnEditedNapIsNeverDuplicatedByDetection
+[244/316] Testing PulseAnalyticsTests.MetricsTruthTests/testMetricsMatchTheKnownPhysiology
+[245/316] Testing PulseAnalyticsTests.SleepConfidenceNapTests/testLyingInBedWatchingTVIsNotANap
+[246/316] Testing PulseAnalyticsTests.SleepConfidenceNapTests/testLongDaytimeSleepCountsAsSleep
+[247/316] Testing PulseAnalyticsTests.SleepConfidenceNapTests/testNoDormiSuppressesTheDetectionForGood
+[248/316] Testing PulseAnalyticsTests.SleepConfidenceNapTests/testNightHasConfidenceWithReasons
+[249/316] Testing PulseAnalyticsTests.SleepConfidenceNapTests/testSittingStillOnTheSofaIsNotANap
+[250/316] Testing PulseAnalyticsTests.SleepConfidenceNapTests/testShortDaytimeSleepIsANapAndLowersTomorrowsNeed
+[251/316] Testing PulseAnalyticsTests.SleepConfidenceNapTests/testTVWithTheStrapFlagStillNeedsRealStillness
+[252/316] Testing PulseAnalyticsTests.SleepConfidenceNapTests/testWithoutNightDataADaytimeRestNeverBecomesLastNight
+[253/316] Testing PulseAnalyticsTests.SleepFactorsTests/testLevels
+[254/316] Testing PulseAnalyticsTests.SleepOnsetWatchTests/testAGapInTheBeatsRestartsTheCount
+[255/316] Testing PulseAnalyticsTests.SleepOnsetWatchTests/testALateFinishIsCappedAtWhenItShouldHaveEnded
+[256/316] Testing PulseAnalyticsTests.SleepOnsetWatchTests/testATurnInBedBreaksTheRun
+[257/316] Testing PulseAnalyticsTests.SleepOnsetWatchTests/testDownloadedOnsetIsTheFirstAsleepMinuteOfTheMatchingSleep
+[258/316] Testing PulseAnalyticsTests.SleepOnsetWatchTests/testNoOnsetUntilItHasLastedFiveMinutes
+[259/316] Testing PulseAnalyticsTests.SleepOnsetWatchTests/testOnsetIsTheStartOfFiveMinutesWithThePulseDown
+[260/316] Testing PulseAnalyticsTests.SleepOnsetWatchTests/testStaysAwakeWithASteadyPulse
+[261/316] Testing PulseAnalyticsTests.SleepOnsetWatchTests/testWhenToLetGoOfTheLiveStream
+[262/316] Testing PulseAnalyticsTests.StageDumpTests/testDumpStageFeatures
+[263/316] Testing PulseAnalyticsTests.StepsTests/testACounterResetIsNotSteps
+[264/316] Testing PulseAnalyticsTests.StepsTests/testStepsAcrossADataGapAreKept
+[265/316] Testing PulseAnalyticsTests.SleepConfidenceNapTests/testTwoNapsTheSameDayBothCount
+[266/316] Testing PulseAnalyticsTests.StorageAndCycleTests/testOldDatabaseIsMigratedWithoutLosingData
+[267/316] Testing PulseAnalyticsTests.StorageAndCycleTests/testRowsFromOlderVersionsStillDecode
+[268/316] Testing PulseStoreTests.StoreExtrasTests/testBackupIsAValidCopy
+[269/316] Testing PulseStoreTests.StoreExtrasTests/testBackupRotation
+[270/316] Testing PulseStoreTests.StoreExtrasTests/testECGRoundTripAndListWithoutSamples
+[271/316] Testing PulseStoreTests.StoreExtrasTests/testLightBackupKeepsEverythingButSeconds
+[272/316] Testing PulseStoreTests.StoreExtrasTests/testOldWorkoutJSONStillDecodes
+[273/316] Testing PulseStoreTests.StoreExtrasTests/testProfileFromOlderVersionKeepsValues
+[274/316] Testing PulseStoreTests.StoreExtrasTests/testReDownloadNeverErasesStoredValues
+[275/316] Testing PulseStoreTests.StoreExtrasTests/testWorkoutExternalIDsAndLookup
+[276/316] Testing PulseStoreTests.StoreTests/testDaysSleepsWorkoutsJournalKV
+[277/316] Testing PulseStoreTests.StoreTests/testSamplesRoundTripAndDedup
+[278/316] Testing PulseAnalyticsTests.StrainDomainTests/testInverseSaturatesAtTheTopAndSaysSo
+[279/316] Testing PulseIntegrationsTests.StravaConcurrencyTests/testARefreshWithoutDisconnectStoresTheNewTokens
+[280/316] Testing PulseIntegrationsTests.StravaConcurrencyTests/testDisconnectDuringARefreshIsNotUndoneByIt
+[281/316] Testing PulseAnalyticsTests.StressStoredTests/testRoundingNeverCrossesALevelEdge
+[282/316] Testing PulseAnalyticsTests.StressSummaryTests/testDailyHourlyFollowsTheLocalClock
+[283/316] Testing PulseAnalyticsTests.StressSummaryTests/testDailyLeavesOutWorkoutsTheirRecoveryAndSleep
+[284/316] Testing PulseAnalyticsTests.StressSummaryTests/testDailyWithoutReadings
+[285/316] Testing PulseAnalyticsTests.StressSummaryTests/testHighMinutesSplitByWhatWasGoingOn
+[286/316] Testing PulseAnalyticsTests.StressSummaryTests/testNightBeforeWakingCountsAsSleep
+[287/316] Testing PulseAnalyticsTests.StressSummaryTests/testUsualSleepWindowAcrossMidnight
+[288/316] Testing PulseAnalyticsTests.StressTests/testAnOrdinaryDayReadsLowNotPermanentlyStressed
+[289/316] Testing PulseAnalyticsTests.StressTests/testAnOrdinaryWalkIsNotStress
+[290/316] Testing PulseAnalyticsTests.StressTests/testAOneMinuteSpikeDoesNotJumpTheLine
+[291/316] Testing PulseAnalyticsTests.StressTests/testARacingPulseWhileSittingIsStress
+[292/316] Testing PulseAnalyticsTests.StressTests/testEveryWornMinuteGetsAReading
+[293/316] Testing PulseAnalyticsTests.StressTests/testSleepReadsLowAndAWorkoutReadsAsEffort
+[294/316] Testing PulseStoreTests.TransactionTests/testANestedTransactionIsASavepoint
+[295/316] Testing PulseAnalyticsTests.TrendExplorerTests/testImportedDaysDoNotCountAsWorn
+[296/316] Testing PulseAnalyticsTests.TrendExplorerTests/testMissingDaysStayMissing
+[297/316] Testing PulseAnalyticsTests.TrendExplorerTests/testMonthSummarySeparatesImportedAndMissing
+[298/316] Testing PulseAnalyticsTests.TrendExplorerTests/testRangesAndYearBuckets
+[299/316] Testing PulseAnalyticsTests.TrendExplorerTests/testRecentChangeFlagsOnlyBeyondNormalSwing
+[300/316] Testing PulseAnalyticsTests.TrendExplorerTests/testStandardized
+[301/316] Testing PulseAnalyticsTests.TrendExplorerTests/testVO2RecordIsLabelledEstimated
+[302/316] Testing PulseAnalyticsTests.TrendSeriesTests/testEmptyHistory
+[303/316] Testing PulseAnalyticsTests.TrendSeriesTests/testHalfYearIsWeekly
+[304/316] Testing PulseAnalyticsTests.TrendSeriesTests/testTotalsAreWeekly
+[305/316] Testing PulseAnalyticsTests.TrendSeriesTests/testWeekWindowAverageAndPrevious
+[306/316] Testing PulseAnalyticsTests.WalkStepsTests/testAnArmMovementIsNotAWalk
+[307/316] Testing PulseAnalyticsTests.WalkStepsTests/testAWalkCountsFromItsFirstStep
+[308/316] Testing PulseAnalyticsTests.WalkStepsTests/testShortPausesKeepTheWalkTogether
+[309/316] Testing PulseAnalyticsTests.WalkStepsTests/testStepsAcrossAGapStillCount
+[310/316] Testing PulseAnalyticsTests.ZipReaderTests/testDeflatedEntry
+[311/316] Testing PulseAnalyticsTests.ZipReaderTests/testNotAZip
+[312/316] Testing PulseAnalyticsTests.ZipReaderTests/testStoredEntriesSkipFoldersAndMacMetadata
+[313/316] Testing PulseAnalyticsTests.ZipWriterTests/testCompressionThatDoesNotHelpIsStored
+[314/316] Testing PulseAnalyticsTests.ZipWriterTests/testLayoutOfAStoredAndADeflatedEntry
+[315/316] Testing PulseAnalyticsTests.StorageAndCycleTests/testHoursAfterMidnightBelongToYesterdayUntilYouSleep
+[316/316] Testing PulseAnalyticsTests.SleepConfidenceNapTests/testTheUsersAnswerWins
+◇ Test run started.
+↳ Testing Library Version: 1501
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
