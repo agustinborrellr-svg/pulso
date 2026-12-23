@@ -124,11 +124,6 @@ struct ScoreArc: View {
     var body: some View {
         let p = gradient == nil ? target : shown
         ZStack {
-            if halo, let g = gradient, let c = g.last {
-                Circle().fill(RadialGradient(colors: [c.opacity(0.17), c.opacity(0)], center: .center,
-                                             startRadius: 0, endRadius: size * 0.72))
-                    .frame(width: size * 1.45, height: size * 1.45)
-            }
             Circle().trim(from: 0, to: Self.sweep)
                 .stroke(Hoy.fill, style: StrokeStyle(lineWidth: line, lineCap: .round))
                 .rotationEffect(.degrees(135))
@@ -173,6 +168,15 @@ struct ScoreArc: View {
                 .animation(reduceMotion ? nil : .snappy(duration: 0.5), value: value)
         }
         .frame(width: size, height: size)
+        // The glow sits behind without taking part in the layout (inside the ZStack it made the arc grow).
+        .background {
+            if halo, let c = gradient?.last {
+                Circle().fill(RadialGradient(colors: [c.opacity(0.17), c.opacity(0)], center: .center,
+                                             startRadius: 0, endRadius: size * 0.72))
+                    .frame(width: size * 1.45, height: size * 1.45)
+                    .allowsHitTesting(false)
+            }
+        }
         .accessibilityHidden(true)
         .onAppear {
             guard gradient != nil else { return }
