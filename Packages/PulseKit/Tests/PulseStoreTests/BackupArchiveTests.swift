@@ -92,6 +92,21 @@ final class BackupArchiveTests: XCTestCase {
         XCTAssertEqual(try arch.liveHR(from: 0, to: Int.max).count, 1)
     }
 
+    func testArchiveIsRefreshedWhenAValueChangesWithoutChangingAnyCount() throws {
+        let d = try populated()
+        let dir = try tempDir()
+        let now = Date(timeIntervalSince1970: TimeInterval(ts(2026, 11, 15)))
+        while try d.archiveNextMonth(in: dir, now: now, calendar: utc, refresh: false) != nil {}
+        XCTAssertNil(try d.archiveNextMonth(in: dir, now: now, calendar: utc, refresh: true), "up to date")
+
+        // A re-download overwrites a stored pulse with another value: same rows, same counts.
+        try d.insert([sample(ts(2026, 10, 1, 0) + 2, hr: 88)])
+        XCTAssertEqual(try d.archiveNextMonth(in: dir, now: now, calendar: utc, refresh: true), "2026-10")
+        XCTAssertNil(try d.archiveNextMonth(in: dir, now: now, calendar: utc, refresh: true), "up to date again")
+        let arch = try PulseDatabase(path: dir + "/Pulso-segundos-2026-10.sqlite")
+        XCTAssertEqual(try arch.samples(from: ts(2026, 10, 1, 0) + 2, to: ts(2026, 10, 1, 0) + 3).first?.hr, 88)
+    }
+
     func testDamagedArchiveIsSetAsideNotDeleted() throws {
         let d = try populated()
         let dir = try tempDir()

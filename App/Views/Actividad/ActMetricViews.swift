@@ -10,7 +10,8 @@ import PulseAnalytics
 
 struct StepsDetailView: View {
     var body: some View {
-        DSTrendMetricDetail(metric: .steps, title: "Pasos", back: "Actividad", color: DS.act)
+        DSTrendMetricDetail(metric: .steps, title: "Pasos", back: "Actividad", color: DS.act,
+                            whatIs: "Pasos andando de verdad: Pulse cuenta los tramos de al menos 13 pasos seguidos y descarta los gestos sueltos del brazo. El cálculo está en ajuste: se afina con más días comparados.")
     }
 }
 

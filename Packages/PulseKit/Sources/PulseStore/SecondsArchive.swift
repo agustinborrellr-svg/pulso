@@ -5,6 +5,9 @@ import Foundation
 public struct SecondsCount: Codable, Equatable, Sendable {
     public var rows = 0, hr = 0, rr = 0, motion = 0, temp = 0, spo2 = 0, steps = 0, live = 0
     public var last: Int?
+    /// A cheap fingerprint of the values (weighted sums of every column): a re-download can overwrite a value
+    /// without changing any count. Nil in archives written before it existed.
+    public var sig: Double?
 
     public init() {}
 
@@ -13,6 +16,15 @@ public struct SecondsCount: Codable, Equatable, Sendable {
     public func hasMoreThan(_ archived: SecondsCount) -> Bool {
         rows > archived.rows || hr > archived.hr || rr > archived.rr || motion > archived.motion || temp > archived.temp
             || spo2 > archived.spo2 || steps > archived.steps || live > archived.live || (last ?? .min) > (archived.last ?? .min)
+            || changedValues(archived)
+    }
+
+    /// Same seconds on both sides but different values (only comparable when nothing was pruned or merged in, so
+    /// the rows match). An archive without a fingerprint is refreshed once to get one.
+    func changedValues(_ archived: SecondsCount) -> Bool {
+        guard rows == archived.rows, live == archived.live, rows + live > 0, let sig else { return false }
+        guard let old = archived.sig else { return true }
+        return abs(sig - old) > 1e-9 * max(1, abs(sig))
     }
 }
 
@@ -139,6 +151,15 @@ extension PulseDatabase {
             n.temp = Int(r.int(4) ?? 0); n.spo2 = Int(r.int(5) ?? 0); n.steps = Int(r.int(6) ?? 0); n.last = r.int(7).map(Int.init)
         }
         n.live = Int(try c.scalarInt("SELECT COUNT(*) FROM \(schema).live_hr \(filter)") ?? 0)
+        var sig = 0.0
+        _ = try c.query("""
+            SELECT TOTAL((ts % 997 + 1) * (COALESCE(hr, 0) * 1.0 + COALESCE(length(rr), 0) * 3.0 + COALESCE(gx, 0) * 5.0
+                + COALESCE(gy, 0) * 7.0 + COALESCE(gz, 0) * 11.0 + COALESCE(dyn, 0) * 13.0 + COALESCE(temp, 0) * 17.0
+                + COALESCE(spo2, 0) * 19.0 + COALESCE(steps, 0) * 23.0 + COALESCE(act, 0) * 29.0 + COALESCE(sstate, 0) * 31.0
+                + COALESCE(quality, 0) * 37.0 + poor * 41.0 + off * 43.0)) FROM \(schema).samples \(filter)
+            """) { r in sig += r.double(0) ?? 0 }
+        _ = try c.query("SELECT TOTAL((ts % 997 + 1) * hr * 47.0) FROM \(schema).live_hr \(filter)") { r in sig += r.double(0) ?? 0 }
+        n.sig = sig
         return n
     }
 

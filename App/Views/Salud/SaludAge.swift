@@ -46,7 +46,7 @@ struct SaludPaceView: View {
         let r = model.pulseAge ?? PulseAge.compute(days: [], profile: model.profile, today: AppModel.weekStart(model.currentDayKey))
         var s = DSMetricSpec(title: "Ritmo de envejecimiento", value: r.pace.map { ($0 < 0 ? "−" : "") + Fmt.dec(abs($0)) } ?? "–",
                              unit: r.pace == nil ? "" : "x")
-        s.subtitle = "The Pulse · cada lunes"
+        s.subtitle = "The Pulse · cada lunes · en ajuste"
         s.back = "Salud"
         s.color = DS.bien
         if let p = r.pace {
