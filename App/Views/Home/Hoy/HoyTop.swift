@@ -72,14 +72,19 @@ struct HoyHeader: View {
 
 // MARK: - Scores
 
-/// Gradients of the three scores on Hoy, in plain colours: deep at the start of the arc, bright at its tip. Sleep is
-/// violet, effort orange, and recharge goes by how it is: red low, yellow middling, green good (like the health monitor).
+/// Colours of the three scores on Hoy, flat and saturated: sleep blue, effort orange, and recharge by how it is
+/// (red low, yellow middling, green good). Two equal stops so the arc reads as one colour.
 enum HoyArcColors {
-    static let sueno = [Color(hex: 0x5A49D8), Color(hex: 0x9A8BF3)]
-    static let esfuerzo = [Color(hex: 0xD9621F), Color(hex: 0xFFA552)]
-    static let rojo = [Color(hex: 0xB8432E), Color(hex: 0xF07A5F)]
-    static let amarillo = [Color(hex: 0xC99A1E), Color(hex: 0xF6D46A)]
-    static let verde = [Color(hex: 0x3B8A3F), Color(hex: 0x7FD474)]
+    static let blue = Color(hex: 0x3A6CDB)
+    static let orange = Color(hex: 0xE5701F)
+    static let red = Color(hex: 0xD93B2E)
+    static let yellow = Color(hex: 0xE2A81E)
+    static let green = Color(hex: 0x3DA94F)
+    static let sueno = [blue, blue]
+    static let esfuerzo = [orange, orange]
+    static let rojo = [red, red]
+    static let amarillo = [yellow, yellow]
+    static let verde = [green, green]
 
     static func recarga(_ score: Double) -> [Color] {
         switch HoyLevel(score: score) {
@@ -103,6 +108,10 @@ struct ScoreArc: View {
     var gradient: [Color]?
     /// Fill-in spring and breathing tip (off for the small copies in the pinned row).
     var animated = true
+    /// A soft glow of the arc's colour behind the number (the big arcs on Hoy's background).
+    var halo = false
+    /// The bright breathing dot at the tip of the arc.
+    var tip = true
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown: Double = 0
@@ -115,6 +124,11 @@ struct ScoreArc: View {
     var body: some View {
         let p = gradient == nil ? target : shown
         ZStack {
+            if halo, let g = gradient, let c = g.last {
+                Circle().fill(RadialGradient(colors: [c.opacity(0.17), c.opacity(0)], center: .center,
+                                             startRadius: 0, endRadius: size * 0.72))
+                    .frame(width: size * 1.45, height: size * 1.45)
+            }
             Circle().trim(from: 0, to: Self.sweep)
                 .stroke(Hoy.fill, style: StrokeStyle(lineWidth: line, lineCap: .round))
                 .rotationEffect(.degrees(135))
@@ -127,6 +141,7 @@ struct ScoreArc: View {
                 // The start cap in the first colour (the gradient wraps its last colour there).
                 Circle().fill(g[0]).frame(width: line, height: line)
                     .offset(x: size / 2).rotationEffect(.degrees(135))
+                if tip {
                 Circle().fill(g[g.count - 1])
                     .frame(width: line + 3, height: line + 3)
                     // A fixed glow; only scale and opacity breathe (an animated shadow radius re-blurs every frame).
@@ -135,6 +150,7 @@ struct ScoreArc: View {
                     .scaleEffect(breathe ? 1.12 : 0.94)
                     .offset(x: size / 2)
                     .rotationEffect(.degrees(135 + 270 * p))
+                }
             } else if gradient == nil {
                 Circle().trim(from: 0, to: Self.sweep * p)
                     .stroke(color, style: StrokeStyle(lineWidth: line, lineCap: .round))
@@ -203,12 +219,13 @@ private struct ScoreColumn: View {
                 .background(GeometryReader { g in
                     Color.clear.preference(key: HoyArcFrames.self, value: [index: HoyArcFrames.clamped(g.frame(in: .named(HoyArcFrames.space)))])
                 })
-                .padding(.bottom, 4)
-            Text(title).hoyFont(17, .semibold, relativeTo: .headline).foregroundStyle(Hoy.t1)
+                .padding(.bottom, 10)
+            Text(title.uppercased()).hoyFont(13, .semibold, relativeTo: .caption1).tracking(1.2).foregroundStyle(Hoy.t2)
+                .padding(.bottom, 2)
             if let level {
                 HStack(spacing: 5) {
                     if let dot = level.dot { HoyDot(color: dot) }
-                    Text(level.text).hoyFont(15, .semibold, relativeTo: .subheadline).foregroundStyle(level.color)
+                    Text(level.text).hoyFont(16, .semibold, relativeTo: .subheadline).foregroundStyle(level.color)
                         .lineLimit(1).minimumScaleFactor(0.75)
                 }
             }
@@ -223,12 +240,16 @@ private struct ScoreColumn: View {
     }
 }
 
-/// Recarga, Sueño and Esfuerzo with the folded health monitor underneath.
+/// Sueño, Recarga and Esfuerzo straight on the background, and under them the health monitor tray and the stress
+/// gauge, also without a card.
 struct HoyScoresCard: View {
     @EnvironmentObject var model: AppModel
     let day: DaySummary?
     /// 0 at rest; above 0 the arcs are drawn by `HoyPinnedScores` on their way to the top.
     var collapse: CGFloat = 0
+
+    static let arcSize: CGFloat = 94
+    static let arcLine: CGFloat = 9
 
     var body: some View {
         let prev = day.flatMap { model.day(DayKey.shift($0.day, days: -1)) }
@@ -239,55 +260,62 @@ struct HoyScoresCard: View {
                 RouteLink(.metric(.esfuerzo)) { esfuerzo(prev) }
             }
             .buttonStyle(.plain)
-            .padding(.horizontal, 8)
-            .padding(.top, 16)
-            .padding(.bottom, 14)
-            Rectangle().fill(Hoy.sep).frame(height: 1)
-            RouteLink(.hoy(.monitor)) { HoyMonitor(day: day) }
+            .padding(.top, 22)
+            HStack(alignment: .bottom, spacing: 0) {
+                RouteLink(.hoy(.monitor)) { HoyMonitorTray(day: day) }
+                    .frame(maxWidth: .infinity)
+                RouteLink(.metric(.estres)) { HoyStressGauge(level: day?.stressPoints.last?.v) }
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 26)
+            .padding(.bottom, 6)
         }
-        .background(Hoy.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
     private func recarga(_ prev: DaySummary?) -> some View {
         let r = day?.recovery
         let lv = r.map(HoyLevel.init(score:))
-        return ScoreColumn(title: "Recarga", arc: Self.recargaArc(day),
-                           level: lv.map { ScoreLevel($0.word, Hoy.t1, dot: HoyArcColors.recarga(r ?? 0)[1]) } ?? (day?.calibrating == true ? ScoreLevel("Calibrando", Hoy.t3) : nil),
+        let c = HoyArcColors.recarga(r ?? 0)[1]
+        return ScoreColumn(title: "Recarga", arc: Self.recargaArc(day, size: Self.arcSize, line: Self.arcLine, big: true),
+                           level: lv.map { ScoreLevel($0.word, c) } ?? (day?.calibrating == true ? ScoreLevel("Calibrando", Hoy.t3) : nil),
                            yesterday: prev?.recovery.map { "\(Int($0.rounded()))" }, index: 1, arcHidden: collapse > 0)
     }
 
     private func sueno(_ prev: DaySummary?) -> some View {
-        let s = day?.sleepPerformance.map { $0 * 100 }
-        let lv = s.map(HoyLevel.init(score:))
-        return ScoreColumn(title: "Sueño", arc: Self.suenoArc(day), level: lv.map(ScoreLevel.init),
+        let slept = day?.sleepMinutes.map(DSFmt.duration)
+        return ScoreColumn(title: "Sueño", arc: Self.suenoArc(day, size: Self.arcSize, line: Self.arcLine, big: true),
+                           level: slept.map { ScoreLevel($0, HoyArcColors.blue) },
                            yesterday: prev?.sleepPerformance.map { "\(Int(($0 * 100).rounded()))" }, index: 0, arcHidden: collapse > 0)
     }
 
     private func esfuerzo(_ prev: DaySummary?) -> some View {
         let target = Self.strainTarget(day, model: model)
         let text = target.map { "Objetivo \(Int($0.lowerBound))–\(Int($0.upperBound))" }
-        return ScoreColumn(title: "Esfuerzo", arc: Self.esfuerzoArc(day, target: target), level: text.map { ScoreLevel($0, Hoy.t2) },
+        return ScoreColumn(title: "Esfuerzo", arc: Self.esfuerzoArc(day, target: target, size: Self.arcSize, line: Self.arcLine, big: true),
+                           level: text.map { ScoreLevel($0, HoyArcColors.orange) },
                            yesterday: prev?.strain.map { Fmt.dec($0) }, index: 2, arcHidden: collapse > 0)
     }
 
     // MARK: Arcs (shared with the pinned row)
 
-    static func recargaArc(_ day: DaySummary?, size: CGFloat = 76, line: CGFloat = 7) -> ScoreArc {
+    static func recargaArc(_ day: DaySummary?, size: CGFloat = 76, line: CGFloat = 7, big: Bool = false) -> ScoreArc {
         let r = day?.recovery
         return ScoreArc(progress: (r ?? 0) / 100, color: Hoy.recarga,
                         value: r.map { "\(Int($0.rounded()))" } ?? (day?.calibrating == true ? "…" : "–"),
-                        size: size, line: line, gradient: HoyArcColors.recarga(r ?? 0))
+                        size: size, line: line, gradient: HoyArcColors.recarga(r ?? 0), halo: big, tip: false)
     }
 
-    static func suenoArc(_ day: DaySummary?, size: CGFloat = 76, line: CGFloat = 7) -> ScoreArc {
+    static func suenoArc(_ day: DaySummary?, size: CGFloat = 76, line: CGFloat = 7, big: Bool = false) -> ScoreArc {
         let s = day?.sleepPerformance.map { $0 * 100 }
         return ScoreArc(progress: (s ?? 0) / 100, color: Hoy.sueno, value: s.map { "\(Int($0.rounded()))" } ?? "–",
-                        size: size, line: line, gradient: HoyArcColors.sueno)
+                        size: size, line: line, gradient: HoyArcColors.sueno, halo: big, tip: false)
     }
 
-    static func esfuerzoArc(_ day: DaySummary?, target: ClosedRange<Double>?, size: CGFloat = 76, line: CGFloat = 7) -> ScoreArc {
+    static func esfuerzoArc(_ day: DaySummary?, target: ClosedRange<Double>?, size: CGFloat = 76, line: CGFloat = 7, big: Bool = false) -> ScoreArc {
         ScoreArc(progress: (day?.strain ?? 0) / 21, color: Hoy.act, value: Fmt.dec(day?.strain),
-                 notch: target.map { $0.lowerBound / 21 }, size: size, line: line, gradient: HoyArcColors.esfuerzo)
+                 notch: target.map { $0.lowerBound / 21 }, size: size, line: line, gradient: HoyArcColors.esfuerzo,
+                 halo: big, tip: false)
     }
 
     /// The day's target from the coach (a range on the 0–21 scale), only once there is a recovery to base it on.
@@ -355,7 +383,7 @@ struct HoyPinnedScores: View {
     }
 
     private func item(_ i: Int, p: CGFloat, line: CGFloat, target: ClosedRange<Double>?) -> some View {
-        let big = frames[i] ?? CGRect(x: width * (CGFloat(i) + 0.5) / 3 - 38, y: -200, width: 76, height: 76)
+        let big = frames[i] ?? CGRect(x: width * (CGFloat(i) + 0.5) / 3 - 47, y: -200, width: 94, height: 94)
         let small = Self.smallSize
         let size = big.width + (small - big.width) * p
         let label = Self.labelWidth[i] * p
@@ -389,6 +417,110 @@ struct HoyPinnedScores: View {
 
     private static func route(_ i: Int) -> Route {
         i == 0 ? .sueno(.noche(day: nil)) : (i == 1 ? .metric(.recarga) : .metric(.esfuerzo))
+    }
+}
+
+// MARK: - Glance row (monitor tray + stress gauge)
+
+/// Five small pills, one per vital of last night, with its icon underneath in the same colour: green in your range,
+/// yellow a little out, red well out, grey while calibrating. No numbers: the colour is the whole message.
+struct HoyMonitorTray: View {
+    @EnvironmentObject var model: AppModel
+    let day: DaySummary?
+
+    var body: some View {
+        let all = model.vitalReadings()
+        let readings = HoyMonitor.order.map { id in all.first { $0.id == id } }
+        VStack(spacing: 9) {
+            HStack(spacing: 6) {
+                ForEach(Array(HoyMonitor.order.enumerated()), id: \.offset) { i, id in
+                    let c = Self.color(readings[i])
+                    VStack(spacing: 6) {
+                        Capsule().fill(c).frame(width: 25, height: 8)
+                        Image(systemName: HoyMonitor.icons[id] ?? "circle")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(readings[i] == nil || readings[i]?.level == VitalReading.Level.none ? Hoy.t3 : c)
+                            .frame(height: 14)
+                    }
+                }
+            }
+            Text("MONITOR DE SALUD").hoyFont(11, .semibold, relativeTo: .caption2).tracking(1.1).foregroundStyle(Hoy.t2)
+        }
+        .frame(minHeight: 64, alignment: .bottom)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Monitor de salud")
+        .accessibilityValue(summary(readings.compactMap { $0 }))
+        .accessibilityHint("Abre el monitor de salud")
+    }
+
+    static func color(_ r: VitalReading?) -> Color {
+        switch r?.level {
+        case .green: return HoyArcColors.green
+        case .orange: return HoyArcColors.yellow
+        case .red: return HoyArcColors.red
+        default: return Hoy.fill2
+        }
+    }
+
+    private func summary(_ readings: [VitalReading]) -> String {
+        if readings.isEmpty { return "tras tu primera noche" }
+        let off = readings.filter { $0.level == .orange || $0.level == .red }
+        if off.isEmpty { return readings.allSatisfy { $0.level == .none } ? "calibrando" : "todo en rango" }
+        return off.map(\.short).joined(separator: ", ") + " fuera de rango"
+    }
+}
+
+/// A small speedometer for the current stress: three coloured thirds (calm blue, middling yellow, high red) with only
+/// the one under the needle lit. No number and no word.
+struct HoyStressGauge: View {
+    /// Stress on its 0–3 scale; nil when there is none yet.
+    let level: Double?
+    var width: CGFloat = 76
+
+    static let calm = Color(hex: 0x4E8BCB)
+
+    private static func color(_ v: Double) -> Color {
+        v < 1 ? calm : (v < 2 ? HoyArcColors.yellow : HoyArcColors.red)
+    }
+
+    var body: some View {
+        let r = width * 0.40
+        let line = width * 0.085
+        let v = level.map { min(max($0, 0), 3) }
+        VStack(spacing: 4) {
+            ZStack {
+                ForEach(0..<3, id: \.self) { i in
+                    let lit = v.map { Int(min($0, 2.999)) == i } ?? false
+                    Circle()
+                        .trim(from: 0.5 + Double(i) / 6 + 0.007, to: 0.5 + Double(i + 1) / 6 - 0.007)
+                        .stroke([Self.calm, HoyArcColors.yellow, HoyArcColors.red][i],
+                                style: StrokeStyle(lineWidth: line, lineCap: .round))
+                        .frame(width: r * 2, height: r * 2)
+                        .opacity(lit ? 1 : 0.3)
+                }
+                if let v {
+                    Capsule().fill(Hoy.t1)
+                        .frame(width: r - line * 1.1, height: width * 0.03)
+                        .offset(x: (r - line * 1.1) / 2)
+                        .rotationEffect(.degrees(180 + min(max(v, 0.08), 2.92) * 60))
+                    Circle().fill(Self.color(v)).frame(width: width * 0.11, height: width * 0.11)
+                        .overlay(Circle().stroke(Hoy.bg, lineWidth: width * 0.025))
+                }
+            }
+            // Only the top half of the circle is drawn: keep the half below the hub out of the layout.
+            .frame(width: r * 2, height: r * 2)
+            .padding(.top, line / 2 + 1)
+            .frame(width: width, height: r + line + 1 + width * 0.06, alignment: .top)
+            .clipped()
+            Text("ESTRÉS").hoyFont(11, .semibold, relativeTo: .caption2).tracking(1.1).foregroundStyle(Hoy.t2)
+        }
+        .frame(minHeight: 64, alignment: .bottom)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Estrés")
+        .accessibilityValue(v.map { $0 < 1 ? "bajo" : ($0 < 2 ? "medio" : "alto") } ?? "sin datos")
+        .accessibilityHint("Abre el estrés")
     }
 }
 
